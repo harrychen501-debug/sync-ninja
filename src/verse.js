@@ -26,6 +26,7 @@
     type:    [.096, .169, 1.02, -.052, 750,  .068],
     poem:    [.069, .125, 1.30,  .045, 400, -.075],
     cut:     [.126, .214, 1.09, -.027, 630,  .066],
+    slogan:  [.49,  .645, 1.03, -.032, 760, -.072],
     minimal: [.052, .091, 1.18, -.018, 520, -.078]
   };
   let previousRows, previousIndex = -1, previousTime = -Infinity;
@@ -34,7 +35,8 @@
 
   // Keep offsets into the joined text, since a syllable marker need not be a
   // word break. Neither "dan<...>cing" nor a timed "New York" may lose timing.
-  function lineData(row, timed) {
+  function lineData(row, timed, source=false) {
+    if(!source)row=lyricForDisplay(row);
     if (!timed || !(row.words?.length > 1))
       return {text: row.text.replace(/\s+/gu, ' ').trim(), runs: []};
     const runs = [];
@@ -85,6 +87,160 @@
       if (/\b(?:a|an|the) $/i.test(text.slice(Math.max(0,at-5),at))) penalty += .021;
       return {at, penalty};
     }).concat({at: text.length, penalty: 0});
+  }
+
+  // Split at word boundaries, never at an arbitrary syllable marker. Keep
+  // original rows untouched so Mini, deck selection and other layouts can
+  // still refer to the entire sentence.
+  // A repeated hook has priority over the normal minimum hold. Compare
+  // whole Latin words and individual CJK characters, keeping string offsets
+  // so a three-character chant works even without intervening spaces.
+  function repeatsIn(text){
+    const out=new Map();
+    if(text.length>6000)return out;
+    const tokens=[...text.matchAll(/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]\p{M}*|[\p{Script=Latin}\p{M}\p{N}]+(?:[’'-][\p{Script=Latin}\p{M}\p{N}]+)*|[\p{L}\p{M}]+/gu)];
+    if(tokens.length<3||tokens.length>400)return out;
+    const keys=tokens.map(m=>m[0].toLowerCase().normalize('NFC'));
+    for(let i=0;i<tokens.length;){
+      let count=0,width=1;
+      for(;width<=6&&i+width*3<=tokens.length;width++){
+        let j=i+width;
+        while(j<tokens.length&&keys[j]===keys[i+(j-i)%width])j++;
+        count=Math.floor((j-i)/width);
+        if(count>=3)break;
+      }
+      if(count<3){i++;continue}
+      for(let n=0;n<count;n++){
+        const start=i===0?0:tokens[i].index;
+        i+=width;
+        const end=tokens[i]?.index??text.length;
+        out.set(start,end);
+      }
+    }
+    return out;
+  }
+  function chantRow(rows,i){
+    const key=r=>r?.text?.toLowerCase().replace(/[\s\p{P}]/gu,'');
+    const row=key(rows[i]);
+    if(!row||row.length>35)return false;
+    let count=1;
+    for(const step of [-1,1]){
+      let j=i+step;
+      while(count<3&&key(rows[j])===row&&Math.abs(rows[j].start-rows[j-step].start)<3){
+        j+=step;count++;
+      }
+    }
+    return count>=3;
+  }
+
+  const phraseCache=new WeakMap();
+  function makePhrases(row,cue,tempo){
+    const {text,runs}=lineData(row,true,true),begin=cue.start,end=cue.end;
+    const repeat=repeatsIn(text);
+    const raw=new Set([0,...cuts(text).map(p=>p.at)]);
+    for(const [a,b] of repeat){
+      for(const k of raw)if(k>a&&k<b)raw.delete(k);
+      raw.add(a);raw.add(b);
+    }
+    const points=[...raw].sort((a,b)=>a-b);
+    const count=points.length-1;
+    const beat=tempo>0?60/clamp(tempo,55,210):0;
+    const target=beat?clamp(beat*2,.63,1.24):.94;
+    const minTime=clamp((beat||.48)*.67,.28,.48);
+    const parts=[],dur=[0],units=[0];
+    let run=0;
+    for(let i=0;i<count;i++){
+      const lo=points[i],hi=points[i+1],word=text.slice(lo,hi).trim();
+      const at=lo+Number(text[lo]===' ');
+      while(run<runs.length-1&&runs[run].to<=at)run++;
+      const r=runs[run],cjkSize=word.match(new RegExp(cjk,'gu'))?.length||0;
+      const stop=/[。！？；，、…,:;!?。.]$/u.test(word);
+      const chars=[...word.replace(/[，。．、､｡,.…!?！？;；]/gu,'')].length;
+      // Weight untimed words by likely length. A real timestamp always wins.
+      dur.push(dur[i]+(cjkSize?cjkSize:clamp(Math.sqrt(chars)*.84,1,3))+(stop && !repeat.has(lo) ? .65 : 0));
+      units.push(units[i]+(cjkSize?cjkSize*.53:1));
+      const frac=r?clamp((at-r.from)/(r.to-r.from)):0;
+      const start=r?r.word.start+(r.word.end-r.word.start)*frac:NaN;
+      const gap=run>0&&r&&frac===0?r.word.start-runs[run-1].word.end:0;
+      parts.push({word,stop,start,gap,inside:frac>0});
+    }
+    const times=[begin];
+    for(let i=1;i<count;i++){
+      let t=parts[i].start;
+      if(!Number.isFinite(t)){
+        t=begin+(end-begin)*dur[i]/dur[count];
+        if(beat&&!repeat.size){
+          const subdivision=beat/2;
+          const grid=begin+Math.round((t-begin)/subdivision)*subdivision;
+          if(Math.abs(grid-t)<.125)t=grid;
+        }
+      }
+      times.push(clamp(t,times[i-1],end));
+    }
+    times.push(end);
+    const cost=Array(count+1).fill(Infinity),jump=[];
+    cost[count]=0;
+    for(let i=count-1;i>=0;i--){
+      if(repeat.has(points[i])){cost[i]=cost[i+1];jump[i]=i+1;continue}
+      let crossed=0;
+      for(let j=i+1;j<=Math.min(count,i+14);j++){
+        if(repeat.has(points[j-1]))break;
+        const last=parts[j-1],next=parts[j],span=times[j]-times[i];
+        const size=units[j]-units[i];
+        const ending=last.stop||next?.gap>.22;
+        let price=.62+Math.pow(size-2.22,2)*.54+Math.max(0,size-3)**2;
+        price+=Math.min(3,Math.abs(span/target-1))**2*.62+crossed;
+        if(span<minTime)price+=12+60*(minTime-span);
+        if(next&&!ending){
+          // Keep articles, contractions, prepositions and particles with
+          // their partners. A short standalone exclamation is intentional.
+          if(/^(a|an|the|to|my|your|our|their|his|her|in|on|at|of|and|or|for|with|i|i'm|i’ll|we|it's)$/i.test(last.word))price+=7;
+          if(/^[的了呢吗吧啊着过地得子们麼嘛啦呀]/u.test(next.word)||/[在把被向的与和就很最让]$/u.test(last.word))price+=6;
+          if(next.inside)price+=1.9;
+          if(cjk.test(last.word)&&size<.9)price+=3;
+        }
+        if(count<=2&&next&&!ending)price+=10;
+        if(j===count&&i>0&&size<=1&&!parts[i-1].stop)price+=1.1;
+        price+=cost[j];
+        if(price<cost[i]){cost[i]=price;jump[i]=j}
+        if(ending)crossed+=6;
+      }
+    }
+    const out=[];
+    for(let i=0;i<count;){
+      const j=jump[i]||count;
+      const phrase=text.slice(points[i],points[j]).trim();
+      const hit=repeat.has(points[i]);
+      out.push({text:hit?phrase.replace(/[,，、；;]+$/u,''):phrase,hit,start:times[i],end:times[j],units:units[j]-units[i],number:out.length});
+      i=j;
+    }
+    return out;
+  }
+  function sloganAt(rows,cue,t,tempo){
+    const row=rows[cue.index];
+    let entry=phraseCache.get(row);
+    if(!entry||entry.tempo!==tempo||entry.start!==cue.start||entry.end!==cue.end){
+      entry={tempo,start:cue.start,end:cue.end,list:makePhrases(row,cue,tempo)};
+      if(entry.list.length===1&&chantRow(rows,cue.index))entry.list[0].hit=true;
+      phraseCache.set(row,entry);
+    }
+    const list=entry.list;
+    let i=0;
+    while(i+1<list.length&&list[i+1].start<=t)i++;
+    return list[i];
+  }
+  function punch(phrase,p,t,motion,design){
+    if(!focus)return;
+    const k=motion&&p.playing&&design.lyricFX!=='off'?Math.min(motion,1.25):0;
+    const length=phrase.hit?clamp((phrase.end-phrase.start)*.62,.045,.19):clamp((phrase.end-phrase.start)*.27,.075,.16);
+    const q=clamp((t-phrase.start)/length);
+    const pulse=!!(k&&phrase.hit&&q<.40);
+    if(focus.classList.contains('vn-hit')!==pulse)focus.classList.toggle('vn-hit',pulse);
+    if(!k||q===1){focus.style.transform='';return}
+    // The deck clock drives the attack. Rewinding and looping retrigger it.
+    const hit=(1-q)**2*(.33-1.25*q);
+    const size=1-k*hit*(phrase.hit?1.26:1);
+    focus.style.transform='translateY('+(2.4*k*(1-q)**3)+'vh) scale('+size+')';
   }
 
   // For each possible number of rows, minimize deviation from equal measured
@@ -168,13 +324,19 @@
 
   function layoutLine(group, row, active, style, design, w, h, space, familyList) {
     const text = lineData(row,active);
-    const han = cjk.test(text.text), caps = style==='cut';
+    const han = cjk.test(text.text), caps = style==='cut'||style==='slogan';
     let [x,y,leading,tracking,weight] = formats[style];
     const scale = clamp(design.size ?? 100, 60, 160) / 100;
     const sideArt = design.back === 'vinyl' || design.sideArt;
     if (han) {
       tracking = style==='poem' ? .107 : .011;
       leading = Math.max(leading,1.16);
+    }
+    if(style==='slogan'){
+      if(han){tracking=-.018;leading=1.10}
+      const count=row.units;
+      if(count>2.3){x=.26;y=.32}
+      else if(count>1.18){x=.39;y=.47}
     }
     if (!active) { x = .029; y = .052; weight = 530; leading = 1.2; }
     let stretch = 1;
@@ -192,7 +354,7 @@
     }
     if (caps) group.style.textTransform = 'uppercase';
     const size = Math.min(w*x,h*y) * (active ? scale : Math.sqrt(scale)) * (sideArt ? .82 : 1);
-    const height = h * (!active ? .103 : style==='flow' ? .37 : .65);
+    const height = h * (!active ? .103 : style==='flow' ? .37 : style==='slogan' ? .625 : .65);
     group.style.fontWeight = weight;
     group.style.lineHeight = leading;
     group.style.letterSpacing = tracking+'em';
@@ -231,12 +393,12 @@
   function lyricFamilies(d,style) {
     const zh=d.zhFont||(style==='poem'?'Songti SC':'PingFang SC');
     const serif=/Songti|Serif|Kaiti|宋体|楷体/i.test(zh);
-    const en=d.enFont||(style==='cut'?'Oswald':style==='poem'?'Georgia':style==='ktv'?'Helvetica Neue':'Space Grotesk');
+    const en=d.enFont||(['cut','slogan'].includes(style)?'Oswald':style==='poem'?'Georgia':style==='ktv'?'Helvetica Neue':'Space Grotesk');
     return [...new Set([en,zh,serif?'Noto Serif CJK TC':'Noto Sans CJK TC',
       'PingFang HK','PingFang TC','PingFang SC','Hiragino Sans','Plangothic P1','Plangothic P2','Apple Symbols'])].map(family).join(', ')+', sans-serif';
   }
 
-  function rebuild(rows,cue,style,design,scroll) {
+  function rebuild(rows,cue,style,design,scroll,phrase) {
     const {index,waiting,hasPast,hasNext} = cue;
     cancelScroll();
     chooseFonts(design);
@@ -260,12 +422,13 @@
       groups.push({...layoutLine(content,row,active,style,design,w,h,width*.976,fonts),el});
     };
     if (waiting) {
-      add('next',rows[index]);
+      add('next',phrase||rows[index]);
       focus=moving=null;
       entire=[];
     } else {
       if (style==='flow' && hasPast) add('past',rows[index-1]);
-      add('focus',rows[index],true);
+      add('focus',phrase||rows[index],true);
+      if(phrase)focus.dataset.phrase=String(phrase.number);
       if (style==='flow' && hasNext) add('next',rows[index+1]);
       entire = [...focus.querySelectorAll('.vn-entire')];
     }
@@ -321,14 +484,80 @@
       return art?.base&&light/(luminance(art.base)+.05)>=4.5?art.base:'#000';
     return art?.highlight&&(luminance(art.highlight)+.05)/light>=4.5?art.highlight:'#fff';
   }
+  // Keep the selected hue for a whole phrase. If a moving background
+  // genuinely changes from dark to light, correct luminance, not hue.
+  let adaptive=null;
+  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  const validColor=v=>/^#[0-9a-f]{6}$/i.test(v);
+  function fitContrast(hex,background,primary){
+    const lum=luminance(hex),dark=background<.179;
+    const limit=dark?Math.max(primary ? .49 : .35,4.51*(background+.05)-.05):
+      Math.min(primary ? .089 : .138,(background+.05)/4.51-.05);
+    if(dark?lum>=limit:lum<=limit)return hex;
+    const values=rgb(hex),to=dark?255:0;
+    let a=0,b=1,answer=dark?'#ffffff':'#000000';
+    for(let i=0;i<9;i++){
+      const k=(a+b)/2;
+      const v='#'+values.map(c=>Math.round(c+(to-c)*k).toString(16).padStart(2,'0')).join('');
+      if(dark?luminance(v)>=limit:luminance(v)<=limit){b=k;answer=v}else a=k;
+    }
+    return answer;
+  }
+  function automaticInk(design,cue,phrase,p){
+    if(design.colorMode!=='auto'){adaptive=null;return design}
+    const key=[p.track,design.seed,design.back,design.style,cue.index,cue.start,phrase?.number,
+      design.sideArt,design.albumFit,design.lyricPalette?.join(''),design.current,design.sungOpacity,
+      window.sampleLyricBackdrop?.revision].join('|');
+    const now=Number.isFinite(p.stamp)?p.stamp:performance.now();
+    const fresh=adaptive?.key!==key;
+    if(!fresh&&now>=adaptive.checked&&now-adaptive.checked<340)return adaptive.colors;
+    let bg;
+    try{bg=window.sampleLyricBackdrop?.(design)}catch{}
+    if(!Number.isFinite(bg))bg=design.back==='trance' ? .85 : .03;
+    if(!fresh){
+      adaptive.checked=now;
+      // Ignore isolated flashes, beats and small oscillations near the cutoff.
+      const y=luminance(adaptive.colors.current);
+      const ratio=(Math.max(y,bg)+.05)/(Math.min(y,bg)+.05);
+      if(ratio>=3.6){adaptive.pending=false;return adaptive.colors}
+      if(!adaptive.pending){adaptive.pending=true;return adaptive.colors}
+    }
+    const swatches=[...new Set((design.lyricPalette||design.spectrum||[]).filter(validColor))];
+    if(!swatches.length)swatches.push(...[design.current,design.upcoming,design.sung].filter(validColor));
+    if(!swatches.length)swatches.push('#ffffff');
+    // Preserve chromatic variety when pale or monochrome swatches dominate.
+    const vivid=swatches.filter(hex=>{
+      const v=rgb(hex);return Math.max(...v)-Math.min(...v)>35;
+    });
+    const colors=vivid.length>=3?vivid:swatches,n=colors.length;
+    const offset=((design.seed||0)>>>0)+cue.index+(phrase?.number||0);
+    const ink=(step,main=false)=>fitContrast(colors[(offset+step)%n],bg,main);
+    const current=ink(0,true);
+    let upcoming=ink(1),sung=ink(2),best=-1;
+    for(let i=1;i<n;i++){
+      const color=ink(i),v=rgb(color);
+      const distance=rgb(current).reduce((s,c,k)=>s+(c-v[k])**2,0);
+      if(distance>best){best=distance;upcoming=color}
+    }
+    if(sung===upcoming&&n>2)sung=ink(1);
+    const result={...design,current,upcoming,sung};
+    adaptive={key,checked:now,colors:result,pending:false};
+    if(window!==parent)parent.postMessage({liveInk:{current,upcoming,sung},track:p.track},'*');
+    return result;
+  }
+
   function updateColors(design) {
     const current = design.current || '#91b3ff';
     const accent = design.sung || current;
     const alpha = clamp(design.sungOpacity ?? 42, 15, 85)/100;
     const upcoming = design.upcoming || '#b1b3ba';
-    const key = [accent,current,upcoming,alpha,design.artColors?.base,design.artColors?.highlight].join('|');
+    const key = [design.colorMode,accent,current,upcoming,alpha,design.artColors?.base,design.artColors?.highlight].join('|');
     if (colorKey === key) return;
     colorKey = key;
+    for(const [name,value] of [['--cover-ink',current],['--next-ink',upcoming],['--echo-ink',accent]]){
+      if(design.colorMode==='auto')host.style.setProperty(name,value);
+      else host.style.removeProperty(name);
+    }
     host.style.setProperty('--vn-alt',accent);
     host.style.setProperty('--vn-sung-alpha',String(alpha));
     host.style.setProperty('--vn-now',current);
@@ -561,6 +790,8 @@
     const t = Number.isFinite(p.lyricTime) ? p.lyricTime : p.time;
     const cue = visibleLyricCue(rows,t);
     if (!cue) {
+      if(adaptive&&window!==parent)parent.postMessage({liveInk:null,track:p.track},'*');
+      adaptive=null;
       if (previousRows) {
         cancelScroll(); clearMotion(); host.replaceChildren();
         previousRows=score=focus=moving=null;
@@ -571,23 +802,25 @@
     }
     const power = !design.fx ? 0 : clamp((design.intensity??100)*.01,0,1.6);
     const motion = cue.singing ? power : 0;
-    if(design.style==='ktv'){updateColors(design);retro(rows,cue,t,design,p,motion);return}
+    if(design.style==='ktv'){updateColors(automaticInk(design,cue,null,p));retro(rows,cue,t,design,p,motion);return}
     ktvRows=[];
     const {index,waiting} = cue;
     const style = Object.hasOwn(formats,design.style) ? design.style : 'flow';
-    const signature = [style,waiting,design.back,design.sideArt,design.size,design.zhFont,design.enFont,design.fontRev].join('|');
-    updateColors(design);
+    const phrase=style==='slogan'?sloganAt(rows,cue,t,design.phraseTempo||0):null;
+    const signature = [style,waiting,phrase?.number,phrase?.text,design.back,design.sideArt,design.size,design.zhFont,design.enFont,design.fontRev].join('|');
+    updateColors(automaticInk(design,cue,phrase,p));
     const same = previousRows===rows && signature===layoutKey && !dirty;
     const jump = t-previousTime;
     if (!same || index!==previousIndex) {
-      const scroll = same && cue.hasPast && power>0 && p.playing && index===previousIndex+1 && jump>0 && jump<.52;
-      rebuild(rows,cue,style,design,scroll);
+      const scroll = !phrase && same && cue.hasPast && power>0 && p.playing && index===previousIndex+1 && jump>0 && jump<.52;
+      rebuild(rows,cue,style,design,scroll,phrase);
       previousRows=rows; previousIndex=index; layoutKey=signature;
       dirty=false;
     }
     if (!power || !p.playing || jump<0 || jump>.52) cancelScroll();
     previousTime=t;
-    if (!waiting) timing(t,cue);
+    if(phrase&&!waiting)punch(phrase,p,t,motion,design);
+    if (!waiting) timing(t,phrase||cue);
     drive(p,design,motion,t,style,moving);
   };
 

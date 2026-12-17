@@ -176,18 +176,29 @@ body:is(.ascii,.psy,.flight) #verse .vn-focus .vn-glyphs::before { opacity:.3 }
 #verse .vn-wipe::before{z-index:-1;color:#010318;-webkit-text-stroke:.119em #010318}
 #verse .vn-wipe::after{color:#104dff;-webkit-text-stroke:.001em #124fff;clip-path:inset(-25% var(--sweep,105%) -25% -3%)}
 /* Keep the traditional two-row mask and outline when the sweep follows a sleeve. */
-body:is(.sampled,.manual-ink) #verse .vn-ktv{
+body:is(.sampled,.manual-ink,.auto-ink) #verse .vn-ktv{
   color:var(--next-ink);--vn-now:var(--cover-ink);--vn-alt:var(--echo-ink)
 }
-body:is(.sampled,.manual-ink) #verse .vn-wipe,
-body:is(.sampled,.manual-ink) #verse .vn-wipe::after{
+body:is(.sampled,.manual-ink,.auto-ink) #verse .vn-wipe,
+body:is(.sampled,.manual-ink,.auto-ink) #verse .vn-wipe::after{
   /* The outer .119em outline stays continuous across the sweep. */
   paint-order:stroke fill;
   -webkit-text-stroke:.036em var(--vn-future-edge);
 }
-body:is(.sampled,.manual-ink) #verse .vn-wipe::before{
+body:is(.sampled,.manual-ink,.auto-ink) #verse .vn-wipe::before{
   color:var(--art-base,#010318);-webkit-text-stroke-color:var(--art-base,#010318);
 }
-body:is(.sampled,.manual-ink) #verse .vn-wipe::after{
+body:is(.sampled,.manual-ink,.auto-ink) #verse .vn-wipe::after{
   color:var(--cover-ink);-webkit-text-stroke-color:var(--vn-inverse);
 }
+
+/* A short inverse ink block makes identical words register as distinct
+   hits. Its size follows the shaped word. The original stays opaque. */
+#verse .vn-slogan .vn-hit .vn-glyphs {
+  background:var(--vn-now);
+  color:var(--vn-inverse);
+  box-shadow:0 0 0 .028em var(--vn-now);
+  -webkit-text-stroke:0;
+  text-shadow:none;
+}
+#verse .vn-slogan .vn-hit .vn-glyphs::before { content:none }

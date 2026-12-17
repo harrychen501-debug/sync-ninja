@@ -7,18 +7,34 @@ const set=(el,v)=>{if(el.textContent!==v)el.textContent=v};
 const fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(Math.max(0,n)).padStart(2,'0')).join(':');
 const mixer=new ThemeMixer($('#planes'),$('#mixBase'),$('#intrusion'),monitor);
 const artwork=new Map(),loading=new Set();
-let rows=[],design={},info={},previous,canFlash=false,flashTimer,lastArt;
-const hideFlash=()=>{clearTimeout(flashTimer);$('#strobe').hidden=true};
+let rows=[],design={},info={},previous,flashTimer,flashTrack,flashUntil=0,lastArt;
+const strobe=$('#strobe');
+function hideFlash(){
+  if(!flashTimer&&strobe.hidden)return;
+  clearTimeout(flashTimer);flashTimer=null;flashTrack=null;
+  strobe.hidden=true;
+}
 function effect(p){
   if(p.name==='black'){
     $('#blackout').hidden=false;
     mixer.reset();
   }
-  if(p.name==='stop'||p.name==='black'){canFlash=false;hideFlash();return}
-  if(!design.fx||!design.intensity||!$('#blackout').hidden)return;
-  if(p.name==='loop'&&canFlash&&!document.hidden&&!monitor){
-    hideFlash();$('#strobe').hidden=false;flashTimer=setTimeout(hideFlash,clamp(p.period*270,18,80));
+  hideFlash();
+}
+function pulse(p){
+  if(!p.playing||!p.loop||p.blackout||!design.fx||!design.intensity||p.mix===0||document.hidden){
+    hideFlash();return;
   }
+  if(flashTrack!==p.track||p.stamp>=flashUntil)hideFlash();
+  const flash=p.loopFlash;
+  if(!flash||!/^#[0-9a-f]{6}$/i.test(flash.color)||!Number.isFinite(flash.ms))return;
+  hideFlash();
+  const span=clamp(flash.ms,12,92);
+  flashTrack=p.track;flashUntil=p.stamp+span;
+  strobe.style.backgroundColor=flash.color;
+  strobe.hidden=false;
+  // Timer only extinguishes the pulse. No ticker can continue after signal loss.
+  flashTimer=setTimeout(hideFlash,span);
 }
 function preload({slot,id,src}){
   if(!src||!id)return;
@@ -28,10 +44,13 @@ function preload({slot,id,src}){
   artwork.set(slot,{id,src,img});
   img.onload=()=>{
     if(!previous||artwork.get(slot)?.img!==img||previous.blackout||!$('#blackout').hidden)return;
+    sampleBackdrop.revision++;
     // Refresh the actual deck, even if its lyrics are currently on the other side.
     if((info.slot===slot&&info.artId===id)||
-       previous.blend?.scenes?.some(v=>v.slot===slot&&v.artId===id))
+       previous.blend?.scenes?.some(v=>v.slot===slot&&v.artId===id)){
       paint(previous,true);
+      if(design.colorMode==='auto'&&design.showLyrics!==false)drawVerse(previous,rows,design);
+    }
   };
   img.src=src;
 }
@@ -52,6 +71,7 @@ function heading(){
   setSceneTone(body,design);
   setSceneMode(body,design.back,design);
   body.classList.toggle('manual-ink',design.colorMode==='manual');
+  body.classList.toggle('auto-ink',design.colorMode==='auto');
   body.style.setProperty('--cover-ink',design.current);
   body.style.setProperty('--next-ink',design.upcoming);
   body.style.setProperty('--echo-ink',design.sung);
@@ -71,6 +91,78 @@ function scene(v,p){
   const mode=missing?'static':v.mode;
   return {...v,mode,id:v.track+'|'+mode,stamp:p.stamp,hasSong:!!info.title,custom,art:current};
 }
+// Downsample the visible layers only when a caption changes or the scene
+// needs a contrast check. No screen capture and no full-resolution readback.
+let probe,planeProbe,customImage;
+function thumbnail(){
+  const c=document.createElement('canvas');
+  c.width=36;c.height=20;
+  return c.getContext('2d',{willReadFrequently:true});
+}
+function sampleBackdrop(design){
+  const g=probe??=thumbnail(),u=planeProbe??=thumbnail();
+  if(!g||!u)return null;
+  const w=g.canvas.width,h=g.canvas.height;
+  const fill=(c,color)=>{c.fillStyle=color;c.fillRect(0,0,w,h)};
+  const draw=(image,cover=false)=>{
+    if(!image||!(image.naturalWidth||image.width))return;
+    if(!cover){u.drawImage(image,0,0,w,h);return}
+    const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;
+    const r=Math.max(innerWidth/iw,innerHeight/ih),sw=innerWidth/r,sh=innerHeight/r;
+    u.drawImage(image,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);
+  };
+  const photo=(image,shade)=>{
+    draw(image,true);
+    fill(u,'rgba(2,3,6,'+shade+')');
+  };
+  const list=mixer.layers.filter(l=>!l.root.hidden&&l.view)
+    .sort((a,b)=>Number(a.root.style.zIndex)-Number(b.root.style.zIndex));
+  if(!list.length)return null;
+  fill(g,'#000');
+  for(const l of list){
+    const n=l.nodes,art=l.view.art?.img;
+    fill(u,'#000');
+    if(l.mode==='custom'||l.mode==='album'||l.mode==='vinyl'){
+      if(l.mode==='custom'&&l.view.custom&&customImage?.src!==l.view.custom){
+        customImage=new Image();
+        customImage.onload=()=>{sampleBackdrop.revision++};
+        customImage.src=l.view.custom;
+      }
+      const image=l.mode==='custom'?customImage:art;
+      if(image?.naturalWidth)photo(image,.16);
+      if(!n.resonance.hidden)draw(n.resonance);
+    }else if(l.mode!=='black'){
+      draw(n.dust.style.display==='block'?n.dust:n.sky);
+      if(l.mode==='psy')fill(u,'rgba(4,2,17,.46)');
+      if(l.mode==='ascii')fill(u,'rgba(0,0,0,.25)');
+    }
+    if(art&&!n.mixArt.hidden){
+      u.save();u.globalAlpha=Number(n.mixArt.style.opacity||1);
+      draw(art,true);fill(u,'rgba(2,3,6,.16)');u.restore();
+    }
+    g.save();
+    g.globalCompositeOperation=l.root.style.mixBlendMode==='exclusion'?'exclusion':'source-over';
+    g.globalAlpha=Number(l.root.style.opacity||1);
+    g.drawImage(u.canvas,0,0);g.restore();
+  }
+  const data=g.getImageData(0,0,w,h).data;
+  const lin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
+  const values=[],ktv=design.style==='ktv';
+  const right=design.sideArt?17:design.style==='cut'?24:33;
+  const gain=(Number($('#backdrop').style.opacity||1))*
+    (Number(mixer.host.style.filter.match(/brightness\(([\d.]+)/)?.[1])||1);
+  const component=x=>lin(Math.min(1,x*gain/255));
+  for(let y=ktv?12:5;y<(ktv?18:15);y++){
+    for(let x=3;x<right;x++){
+      const i=(y*w+x)*4;
+      values.push(.2126*component(data[i])+.7152*component(data[i+1])+.0722*component(data[i+2]));
+    }
+  }
+  values.sort((a,b)=>a-b);
+  return values[Math.floor(values.length/2)];
+}
+sampleBackdrop.revision=0;
+window.sampleLyricBackdrop=sampleBackdrop;
 function paint(p,force=false){
   if(p.blackout||!design.back)return;
   const pair=p.blend?.scenes;
@@ -109,8 +201,7 @@ function sync(p){
   if(!design.back)return;
   if(p.info||p.design)heading();
   $('#blackout').hidden=!p.blackout;
-  canFlash=p.loop&&p.playing&&!p.blackout&&design.fx&&design.intensity>0;
-  if(!canFlash)hideFlash();
+  pulse(p);
   if(p.blackout){mixer.reset();return}
   const wait=!info.title;
   const lyrics=design.showLyrics!==false;
@@ -123,11 +214,11 @@ function sync(p){
     set($('#now'),fmt(p.time));set($('#end'),fmt(Math.round(p.duration)));
     $('#progress').style.transform='scaleX('+clamp(p.time/(p.duration||Infinity),0,1)+')';
   }
-  drawVerse(p,lyrics?rows:null,design);
   const mix=String(p.mix??1);
   $('#screen').style.setProperty('--mix',mix);
   $('#backdrop').style.opacity=mix;
   paint(p,!!p.design||!!p.info);
+  drawVerse(p,lyrics?rows:null,design);
 }
 window.addEventListener('resize',()=>{if(previous&&$('#blackout').hidden)paint(previous,true)});
 window.addEventListener('visibilitychange',()=>{if(document.hidden)hideFlash()});

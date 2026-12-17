@@ -56,7 +56,7 @@ const themeInks={
 };
 // Style automation is independent of the background and never changes a
 // manually selected font. Retain per-deck choices through cue and scratch.
-const fixedStyles=['flow','center','ktv','type','poem','cut','minimal'];
+const fixedStyles=['flow','center','ktv','type','poem','cut','minimal','slogan'];
 const automaticStyle=()=>['genre','energy','random'].includes(prefs.style);
 let lastStyle='';
 function lyricStyleFor(d){
@@ -98,7 +98,8 @@ function lyricStyleFor(d){
 // The default is attached to the song, independent of scene selection and
 // composition lock. Keep manual overrides local to the current scene.
 function colorBase(mode=prefs.colorMode){
-  return mode==='manual'?prefs.manualBase||'cover':mode;
+  const source=mode==='manual'?prefs.manualBase||'cover':mode;
+  return source==='auto'?'cover':source;
 }
 function artworkFor(d){
   return d.cover&&d.palette||null;

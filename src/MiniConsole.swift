@@ -21,22 +21,24 @@ private enum Ink {
         let h = ceil(content.size().height)
         content.draw(in: NSRect(x: r.minX, y: floor(r.midY-h/2), width: r.width, height: h))
     }
-    // Show just the stage's current sentence. Keep the panel and all click
+    // Keep the active cue at full opacity. Keep the panel and all click
     // targets stationary when a longer line needs a second baseline.
-    static func lyric(_ string:String,in r:NSRect){
-        let font=NSFont.systemFont(ofSize:14,weight:.semibold)
+    static func lyric(_ string:String,in r:NSRect,next:Bool=false){
+        let weight:NSFont.Weight=next ? .medium : .semibold
+        let color=next ? NSColor(white:0.76,alpha:1) : white
+        let font=NSFont.systemFont(ofSize:next ? 12.5:14,weight:weight)
         if (string as NSString).size(withAttributes:[.font:font]).width<=r.width{
-            text(string,in:r,font:font,color:white)
+            text(string,in:r,font:font,color:color)
             return
         }
         let para=NSMutableParagraphStyle()
         para.lineBreakMode = .byWordWrapping
         para.lineBreakStrategy = .standard
-        para.maximumLineHeight=15
-        let words=NSAttributedString(string:string,attributes:[.font:NSFont.systemFont(ofSize:12,weight:.semibold),
-            .foregroundColor:white,.paragraphStyle:para])
+        para.maximumLineHeight=next ? 13.5:15
+        let words=NSAttributedString(string:string,attributes:[.font:NSFont.systemFont(ofSize:next ? 11:12,weight:weight),
+            .foregroundColor:color,.paragraphStyle:para])
         let opts:NSString.DrawingOptions=[.usesLineFragmentOrigin,.truncatesLastVisibleLine]
-        let h=min(30,ceil(words.boundingRect(with:NSSize(width:r.width,height:64),options:opts).height))
+        let h=min(r.height,ceil(words.boundingRect(with:NSSize(width:r.width,height:64),options:opts).height))
         words.draw(with:NSRect(x:r.minX,y:r.midY-h/2,width:r.width,height:h),options:opts)
     }
     private static var icons=[String:NSImage]()
@@ -46,7 +48,7 @@ private enum Ink {
         if let cached=icons[key]{image=cached}
         else{
             guard let glyph = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
-                .withSymbolConfiguration(.init(pointSize:size,weight:.semibold)), let copy=glyph.copy() as? NSImage else {return}
+                .withSymbolConfiguration(.init(pointSize:2*size,weight:.semibold)), let copy=glyph.copy() as? NSImage else {return}
             image=copy
             image.isTemplate=false
             image.lockFocus()
@@ -55,8 +57,9 @@ private enum Ink {
             image.unlockFocus()
             icons[key]=image
         }
-        image.draw(in: NSRect(x: (box.midX-image.size.width/2).rounded(), y: (box.midY-image.size.height/2).rounded(),
-                              width: image.size.width, height: image.size.height), from: .zero, operation: .sourceOver,
+        let w=image.size.width/2,h=image.size.height/2
+        image.draw(in: NSRect(x: (box.midX-w/2).rounded(), y: (box.midY-h/2).rounded(),
+                              width: w, height: h), from: .zero, operation: .sourceOver,
                    fraction: 1, respectFlipped: true, hints: nil)
     }
 }
@@ -87,6 +90,7 @@ private final class MiniKey: NSButton {
 private final class MiniSurface: NSView {
     var source = "", connected = false
     var zh = true
+    var canStretch = false
     let logo: NSImage?
     override var isFlipped: Bool { true }
     override var mouseDownCanMoveWindow: Bool { false }
@@ -98,12 +102,18 @@ private final class MiniSurface: NSView {
     required init?(coder:NSCoder){fatalError()}
     override func resetCursorRects(){
         super.resetCursorRects()
-        addCursorRect(NSRect(x:5,y:2,width:217,height:33),cursor:.openHand)
+        addCursorRect(NSRect(x:5,y:2,width:185,height:33),cursor:.openHand)
+        if canStretch {
+            addCursorRect(NSRect(x:5,y:bounds.height-14,width:bounds.width-10,height:14),cursor:.resizeUpDown)
+        }
     }
     override func draw(_ dirtyRect:NSRect){
         let outer = NSBezierPath(roundedRect:bounds.insetBy(dx:0.5,dy:0.5), xRadius:15, yRadius:15)
         NSColor(white:0.079,alpha:1).setFill();outer.fill()
         NSColor(white:0.29,alpha:1).setStroke();outer.stroke()
+        if canStretch {
+            Ink.fill(NSRect(x:bounds.midX-23,y:bounds.maxY-9,width:46,height:3),NSColor(white:0.46,alpha:1),1.5)
+        }
         if let logo {
             logo.draw(in:NSRect(x:11,y:8,width:100,height:21),from:.zero,operation:.sourceOver,fraction:1,respectFlipped:true,hints:nil)
         } else {
@@ -111,7 +121,7 @@ private final class MiniSurface: NSView {
         }
         Ink.fill(NSRect(x:119,y:11,width:1,height:15),Ink.rail)
         Ink.fill(NSRect(x:132,y:15,width:7,height:7),connected ? NSColor.systemGreen : NSColor.systemOrange,4)
-        Ink.text(source,in:NSRect(x:145,y:4,width:82,height:29),font:.systemFont(ofSize:12,weight:.semibold),color:Ink.dim)
+        Ink.text(source,in:NSRect(x:145,y:4,width:48,height:29),font:.systemFont(ofSize:12,weight:.semibold),color:Ink.dim)
         if source.isEmpty {return}
         if subviews.first(where:{$0.identifier?.rawValue=="line"})?.isHidden == true,
            subviews.first(where:{$0.identifier?.rawValue=="track0"})?.isHidden != false {
@@ -133,18 +143,45 @@ final class MiniConsole: NSPanel {
     private var snapshot = State()
     private var firstOpen = true
     private var placing = false
+    private static let zoomKey="MiniConsoleZoom"
+    private static let linesKey="MiniConsoleCueCount"
+    private static let step:CGFloat=21
+    private var enlarged=false
+    private var wantedLines=2
+    private var shownLines=2
+    private var resize:(mouseY:CGFloat,count:Int)?
     private var grab:(start:NSPoint,mouse:CGPoint?,offset:NSPoint)?
     override func sendEvent(_ event:NSEvent) {
         switch event.type{
         case .leftMouseDown:
-            grab=nil
+            grab=nil;resize=nil
             let p=event.locationInWindow
-            if p.y>frame.height-37 && p.x<225 {
+            let local=surface.convert(p,from:nil)
+            if surface.canStretch && local.y>=surface.bounds.height-14 {
+                if event.clickCount>=2 {
+                    wantedLines=2
+                    defaults.set(2,forKey:Self.linesKey)
+                    update(snapshot);remember()
+                    return
+                }
+                resize=(convertPoint(toScreen:p).y,shownLines)
+                return
+            }
+            if local.y<37 && local.x<194 {
                 if event.clickCount==2 {restore?();return}
                 grab=(frame.origin,event.cgEvent?.location,p)
                 return
             }
         case .leftMouseDragged:
+            if let drag=resize {
+                // Use screen coordinates as the panel origin moves under the
+                // pointer. Snap by whole cues so the last row is never clipped.
+                let dy=drag.mouseY-convertPoint(toScreen:event.locationInWindow).y
+                let scale=frame.width/Self.width
+                let n=max(2,min(12,drag.count+Int((dy/(Self.step*scale)).rounded())))
+                if n != wantedLines {wantedLines=n;update(snapshot)}
+                return
+            }
             if let g=grab{
                 let destination:NSPoint
                 if let first=g.mouse,let point=event.cgEvent?.location{
@@ -159,6 +196,9 @@ final class MiniConsole: NSPanel {
                 return
             }
         case .leftMouseUp:
+            if resize != nil {
+                resize=nil;defaults.set(wantedLines,forKey:Self.linesKey);remember();return
+            }
             if grab != nil {grab=nil;remember();return}
         default:break
         }
@@ -168,6 +208,8 @@ final class MiniConsole: NSPanel {
     private static let storageKey = "MiniConsoleOrigin"
     init(resources: URL, defaults:UserDefaults = .standard) {
         self.defaults=defaults
+        enlarged=defaults.bool(forKey:Self.zoomKey)
+        wantedLines=max(2,min(12,defaults.integer(forKey:Self.linesKey)))
         let frame=NSRect(x:0,y:0,width:Self.width,height:146)
         surface=MiniSurface(frame:frame,resources:resources)
         super.init(contentRect:frame,styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
@@ -183,9 +225,10 @@ final class MiniConsole: NSPanel {
         level = .statusBar
         collectionBehavior=[.canJoinAllSpaces,.canJoinAllApplications,.fullScreenAuxiliary,.ignoresCycle,.transient]
         animationBehavior = .none
+        surface.autoresizesSubviews=false
         contentView=surface
         title="SYNC NINJA · Mini"
-        for id in ["expand","auto","track0","track1","track2","track3","line","delay","reset","advance","lyrics","fx"] {
+        for id in ["expand","zoom","auto","track0","track1","track2","track3","line","delay","reset","advance","lyrics","fx"] {
             let b=MiniKey(frame:.zero)
             b.identifier=NSUserInterfaceItemIdentifier(rawValue:id)
             b.title="";b.isBordered=false;b.focusRingType = .none
@@ -200,6 +243,12 @@ final class MiniConsole: NSPanel {
 
     private func activate(_ id:String) {
         if id=="expand"{restore?();return}
+        if id=="zoom"{
+            enlarged.toggle()
+            defaults.set(enlarged,forKey:Self.zoomKey)
+            update(snapshot);remember()
+            return
+        }
         var event:State=["name":id]
         if id.hasPrefix("track"),let n=Int(id.suffix(1)),let rows=snapshot["decks"] as? [State],rows.indices.contains(n){
             event=["name":"deck","i":rows[n]["i"] ?? -1,"token":rows[n]["token"] ?? -1]
@@ -260,12 +309,32 @@ final class MiniConsole: NSPanel {
         let hasDecks=rows.contains{($0["i"] as? Int ?? -1)>=0}
         let top:CGFloat=37
         let y=top+CGFloat(max(1,rows.count))*38
-        let height=y+(rows.isEmpty ? 8:32)+42
-        if frame.height != height {
-            let next=NSRect(x:frame.minX,y:frame.maxY-height,width:Self.width,height:height)
-            place(next,in:screen)
-        }
+        let blackout=state["blackout"] as? Bool == true
+        let canRead = !rows.isEmpty && !blackout && state["lyrics"] as? Bool == true && state["canAdjust"] as? Bool == true
+        let area=(screen ?? NSScreen.main)?.visibleFrame
+        let base=y+(rows.isEmpty ? 8 : canRead ? 60 : 32)+(canRead ? 47 : 42)
+        let scale=min(enlarged ? 1.5 : 1, (area?.width ?? 1200)/Self.width, (area?.height ?? 1000)/base)
+        let capacity=2+max(0,Int(((area?.height ?? 1000)/scale-base)/Self.step))
+        shownLines=canRead ? min(wantedLines,capacity) : 2
+        let height=base+Self.step*CGFloat(shownLines-2)
+        let logical=NSSize(width:Self.width,height:height)
+        let size=NSSize(width:round(Self.width*scale),height:round(height*scale))
+        let resizeChanged=surface.canStretch != canRead
+        surface.canStretch=canRead
+        if size != frame.size || abs(surface.bounds.height-height)>0.01 ||
+           abs(surface.bounds.width-Self.width)>0.01 {
+            // Preserve the top edge and nearest side. Hit testing and drawing
+            // share the same AppKit conversion, including on Retina displays.
+            let right=area.map{frame.midX>$0.midX} ?? false
+            let x=right ? frame.maxX-size.width : frame.minX
+            place(NSRect(x:x,y:frame.maxY-size.height,width:size.width,height:size.height),in:screen)
+            surface.bounds=NSRect(origin:.zero,size:logical)
+            invalidateCursorRects(for:surface)
+        } else if resizeChanged {invalidateCursorRects(for:surface)}
         surface.needsDisplay=true
+        badge("zoom","",NSRect(x:194,y:6,width:28,height:25),
+              enlarged ? t("缩回原大小","Return to actual size"):t("放大浮窗至 150%","Enlarge Mini to 150%"),
+              on:enlarged,icon:enlarged ? "minus.magnifyingglass":"plus.magnifyingglass")
         badge("expand","",NSRect(x:300,y:6,width:32,height:25),t("回到控制台 ⌘1","Show control ⌘1"),icon:"arrow.up.left.and.arrow.down.right")
         controls["auto"]?.isHidden = !hasDecks
         if hasDecks{
@@ -303,23 +372,35 @@ final class MiniConsole: NSPanel {
                 }
             }
         }
-        let blackout=state["blackout"] as? Bool == true
         controls["line"]?.isHidden=rows.isEmpty && !blackout
         if !rows.isEmpty || blackout {
             let actual=state["isLyric"] as? Bool == true
             let find=state["canFind"] as? Bool == true
             let line=blackout ? t("恢复舞台","Restore stage"):(state["line"] as? String ?? "")
             let lineY=rows.isEmpty ? top:y
-            key("line",NSRect(x:12,y:lineY,width:320,height:30),line,enabled:blackout||find){box,hover in
+            let following = canRead ? Array((state["following"] as? [String] ?? []).prefix(shownLines-1)) : []
+            let caption=([line]+following).joined(separator:"\n")
+            let extent:CGFloat=canRead ? 37+Self.step*CGFloat(shownLines-1) : 30
+            key("line",NSRect(x:12,y:lineY,width:320,height:extent),caption,enabled:blackout||find){box,hover in
                 if blackout || (hover&&find){Ink.fill(box,Ink.red.withAlphaComponent(hover ? 0.25:0.14),6)}
                 let icon = blackout ? "eye.slash" : find ? "magnifyingglass":"quote.opening"
                 Ink.symbol(icon,box:NSRect(x:0,y:1,width:25,height:28),tint:actual||find ? Ink.blush:Ink.dim,size:12)
                 let area=NSRect(x:29,y:0,width:289,height:30)
                 if actual {Ink.lyric(line,in:area)}
                 else{Ink.text(line,in:area,font:.systemFont(ofSize:13,weight:.medium),color:blackout||find ? Ink.white:Ink.dim)}
+                for (index,words) in following.enumerated() {
+                    if index==0{
+                        let row=NSRect(x:29,y:29,width:289,height:28)
+                        Ink.lyric(words,in:row,next:true)
+                        Ink.symbol("arrow.turn.down.right",box:NSRect(x:0,y:row.minY,width:25,height:row.height),tint:Ink.dim,size:10)
+                    }else{
+                        let row=NSRect(x:29,y:36+Self.step*CGFloat(index),width:289,height:Self.step)
+                        Ink.text(words,in:row,font:.systemFont(ofSize:12,weight:.medium),color:NSColor(white:0.60,alpha:1))
+                    }
+                }
             }
         }
-        let controlsY=height-41
+        let controlsY=height-(canRead ? 46:41)
         let adjust=state["canAdjust"] as? Bool == true
         let offset=state["offset"] as? Int ?? 0
         let number=(offset>0 ? "+":"")+String(offset)
@@ -345,13 +426,13 @@ final class MiniConsole: NSPanel {
         setFrame(proposed.integral,display:true)
         placing=false
     }
-    func keepOnScreen(){place(frame,in:screen)}
+    func keepOnScreen(){update(snapshot);place(frame,in:screen)}
     func present(near target:NSScreen?, avoiding stage:NSScreen?){
         var display=target ?? screen ?? NSScreen.main
         var upper:NSPoint?
         if let position=defaults.array(forKey:Self.storageKey) as? [Double],position.count==2 {
             let point=NSPoint(x:position[0],y:position[1])
-            let mid=NSPoint(x:point.x+Self.width*0.5,y:point.y-24)
+            let mid=NSPoint(x:point.x+frame.width*0.5,y:point.y-24)
             if let saved=NSScreen.screens.first(where:{$0.frame.contains(mid)}),saved != stage || saved==target{
                 upper=point;display=saved
             }
@@ -364,6 +445,7 @@ final class MiniConsole: NSPanel {
             place(NSRect(x:start.x,y:start.y-frame.height,width:frame.width,height:frame.height),in:display)
         }
         firstOpen=false
+        update(snapshot)
         orderFrontRegardless()
     }
     func remember(){

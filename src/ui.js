@@ -47,7 +47,7 @@ function localized(){
   assign($('#lang'),t('中 / EN','EN / 中'));
   $('#qTitle').placeholder=t('歌名','Song title');$('#qArtist').placeholder=t('艺人','Artist');
   command('locale',{lang:prefs.lang});
-  fillFonts();drawColors();applyPrefs();reportStage();lastStats=-1000;
+  fillFonts();drawColors();applyPrefs();reportStage();renderUpdate();lastStats=-1000;
 }
 const fontChoices={zhFont:[['PingFang SC','苹方黑体','PingFang SC'],['Smiley Sans','得意黑','Smiley Sans'],['Noto Sans CJK TC','Noto 黑体 · 繁','Noto Sans TC'],['Noto Serif CJK TC','Noto 宋体 · 繁','Noto Serif TC'],['Songti SC','宋体','Songti'],['Kaiti SC','楷体','Kaiti'],['Hiragino Sans GB','冬青黑体','Hiragino Sans']],
   enFont:[['Space Grotesk'],['Oswald'],['Helvetica Neue'],['Avenir Next'],['Futura'],['Georgia'],['Menlo']]};
@@ -99,11 +99,15 @@ $('#manageFont').onclick=()=>{listFonts();showDrawer('fontManager')};
 // "sung" is the echo ink. Only the previous line uses sungOpacity.
 const tones={current:'当前|Current',upcoming:'待唱|Next',sung:'残影|Echo'};
 const coverMode=()=>liveTheme==='album'||liveTheme==='vinyl';
+let liveInk=null;
+function selectedInk(){
+  return prefs.colorMode==='auto'&&liveInk?liveInk:displayInk(current());
+}
 function chooseColor(key,color){
   const inks=manualInk();
   if(prefs.colorMode!=='manual'){
     // Preserve the two untouched swatches when starting from an automatic palette.
-    prefs.manualBase=prefs.colorMode;Object.assign(inks,displayInk(current()));
+    prefs.manualBase=prefs.colorMode;Object.assign(inks,selectedInk());
     prefs.colorMode='manual';
   }
   inks[key]=color;applyPrefs();save();
@@ -114,10 +118,12 @@ function swatch(key){
   return button;
 }
 function showColors(){
-  const d=current(),set=visibleSet(d),style=lyricStyleFor(d),tonesNow=displayInk(d,set,style);
+  const d=current(),set=visibleSet(d),style=lyricStyleFor(d);
+  if(prefs.colorMode!=='auto'||!prefs.showLyrics||!d.rows?.length)liveInk=null;
+  const tonesNow=liveInk||displayInk(d,set,style);
   const art=colorBase()==='cover'?set?.colors:null;
   $('#autoRow').hidden=$('#colors').hidden=$('#palette').hidden=false;
-  $('#classicInk').hidden=style!=='ktv'||prefs.colorMode==='manual'||!!art;
+  $('#classicInk').hidden=style!=='ktv'||['manual','auto'].includes(prefs.colorMode)||!!art;
   $('#currentStyle').hidden=!automaticStyle();
   if(automaticStyle())assign($('#currentStyle'),$('#style option[value="'+style+'"]').textContent);
   $$('.trio i').forEach((el,i)=>el.style.backgroundColor=tonesNow[Object.keys(tones)[i]]);
@@ -212,11 +218,11 @@ for(const k of controls){
     if(k==='back'&&v==='custom'&&!custom&&!await chooseImage()){el.value=prefs.back;return}
     if(k==='colorMode'&&v==='manual'&&prefs.colorMode!=='manual'){
       prefs.manualBase=prefs.colorMode;
-      Object.assign(manualInk(),displayInk(current()));
+      Object.assign(manualInk(),selectedInk());
     }
     prefs[k]=v;
     if(k==='style'&&!automaticStyle()){
-      const def=({flow:['PingFang SC','Space Grotesk'],ktv:['PingFang SC','Helvetica Neue'],cut:['PingFang SC','Oswald'],center:['PingFang SC','Space Grotesk'],type:['PingFang SC','Helvetica Neue'],poem:['Songti SC','Georgia'],minimal:['PingFang SC','Avenir Next']})[v];
+      const def=({flow:['PingFang SC','Space Grotesk'],ktv:['PingFang SC','Helvetica Neue'],cut:['PingFang SC','Oswald'],slogan:['PingFang SC','Oswald'],center:['PingFang SC','Space Grotesk'],type:['PingFang SC','Helvetica Neue'],poem:['Songti SC','Georgia'],minimal:['PingFang SC','Avenir Next']})[v];
       if(!fonts[prefs.zhFont])prefs.zhFont=def[0];
       if(!fonts[prefs.enFont])prefs.enFont=def[1];
     }

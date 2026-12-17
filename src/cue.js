@@ -26,6 +26,39 @@
     return lo - 1;
   }
 
+  // Only change visible punctuation. Keep punctuation in the source for
+  // phrase grouping, the user's file, cache and all timing calculations.
+  const shownRows=new WeakMap();
+  globalThis.lyricForDisplay=row=>{
+    if(!row?.text||!/[，。．、､｡,.…]/u.test(row.text))return row;
+    if(shownRows.has(row))return shownRows.get(row);
+    const words=row.words?.length?row.words:null;
+    const input=words?words.map(w=>w.text).join(''):row.text;
+    let offset=0;
+    function tidy(part){
+      const text=part.replace(/[，。．、､｡,.…]/gu,(mark,index)=>{
+        const at=offset+index,before=input[at-1]||'',after=input[at+1]||'';
+        if(/[.,，．]/.test(mark)&&/\d/.test(before)&&/\d/.test(after))return mark;
+        // An unspaced English comma must not join its neighboring words.
+        if(/[\p{Script=Latin}\d]/u.test(before)&&/[\p{Script=Latin}\d]/u.test(after))return ' ';
+        return '';
+      });
+      offset+=part.length;
+      return text;
+    }
+    const visible=words?.map(w=>({...w,text:tidy(w.text)}));
+    const text=(visible?visible.map(w=>w.text).join(''):tidy(input)).replace(/\s+/g,' ').trim();
+    const result={...row,text,words:visible||[]};
+    shownRows.set(row,result);
+    return result;
+  };
+
+
+  // Also expose the insertion point during an intro or a long break.
+  // The floating view can look ahead without changing the vocal leader.
+  globalThis.nextCueIndex = (rows,t) =>
+    rows?.length && Number.isFinite(t) ? latest(rows,t)+1 : -1;
+
   // Cues are half-open. On overlapping lines, the newer line takes over
   // permanently. Do not resurrect older lines when the newer one ends.
   globalThis.activeCueIndex = (rows, t) => {

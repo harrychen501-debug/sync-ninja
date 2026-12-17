@@ -122,7 +122,7 @@ function forgetSong(d){
   const genre=d.genre;
   clearTrackMedia(d);
   Object.assign(d,{genre,key:'',state:'',source:'',rows:[],offset:0,artKey:'',looking:false,
-    waitCache:false,token:d.token+1});
+    lastWrap:0,shownWrap:0,measured:0,waitCache:false,token:d.token+1});
 }
 function unloadDeck(d){
   forgetSong(d);
@@ -278,7 +278,10 @@ function ingest(batch) {
       case 'loop/outTime':d.b=+v;break;
       case 'loop/beats': d.beats=+v;break;
       case 'loop/active':
-        if(!+v){d.a=null;d.b=null;d.lastWrap=0;d.measured=0;if(show)broadcast({name:'stop'})}
+        if(!+v){
+          if(show&&d.loop)broadcast({name:'stop'});
+          d.a=null;d.b=null;d.lastWrap=d.shownWrap=d.measured=0;
+        }
         d.loop=!!+v;break;
       case 'playback/time': {
         if(!Number.isFinite(+v))break;
@@ -291,18 +294,24 @@ function ingest(batch) {
             else if(ms-(d.moving||0)>240)d.playing=false;
           }
           let wrapped=false;
-          if(d.loop && d.playing && delta<-.002){
+          if(d.loop && d.playing){
             const span=d.a!=null && d.b>d.a ? d.b-d.a : 0;
             // A cue jump can precede the loop-off packet. Only accept returns
             // inside the loop and reject seeks much larger than a beat-based span.
             const estimated=d.beats>0 && (d.base||d.bpm)>0 ? 60*d.beats/(d.base||d.bpm) : 0;
-            wrapped=span ? delta<-.22*span && d.time>=d.a+span*.48 && +v<=d.a+span*.52 &&
-              d.time<=d.b+.02 && +v>=d.a-.02 :
-              estimated ? -delta>.22*estimated && -delta<=estimated+.02 : delta<-.025;
+            const rate=d.base&&d.bpm?d.bpm/d.base:1;
+            const length=span||estimated;
+            const inside=!span||d.time>=d.a-.012 && d.time<=d.b+.012 && +v>=d.a-.012 && +v<=d.b+.012;
+            const crossing=span?d.time>=d.a+span*.45&&+v<=d.a+span*.55:true;
+            // At short subdivisions, consecutive packets can straddle an
+            // entire cycle yet show a positive delta. Require both bounds
+            // and a full cycle of missing transport time to count that case.
+            const skipped=span&&dt*rate>=span*.82&&Math.abs(dt*rate-delta-span)<span*.24;
+            wrapped=!!inside&&(length?
+              (crossing&&delta<-.2*length&&-delta<=length+.012)||skipped:delta<-.025);
             if(wrapped){
-              if(d.lastWrap && ms>d.lastWrap+15)d.measured=(ms-d.lastWrap)/1000;
+              if(d.lastWrap&&ms>d.lastWrap+15)d.measured=(ms-d.lastWrap)/1000;
               d.lastWrap=ms;
-              if(show && d.playing)ring(d);
             }
           }
           if(!wrapped && Math.abs(delta)>Math.max(.68,dt*5)){

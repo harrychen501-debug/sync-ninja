@@ -5,13 +5,25 @@
 <key>CFBundleDisplayName</key><string>SYNC NINJA</string>
 <key>CFBundleName</key><string>SYNC NINJA</string>
 <key>CFBundleExecutable</key><string>SYNC NINJA</string>
-<key>CFBundleShortVersionString</key><string>1.4.5</string>
-<key>CFBundleVersion</key><string>145</string>
+<key>CFBundleShortVersionString</key><string>1.4.8</string>
+<key>CFBundleVersion</key><string>148</string>
 <key>SyncNinjaDeveloper</key><string>DJ LOOP CHOKE</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>SyncNinja.icns</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>SUFeedURL</key><string>https://github.com/harrychen501-debug/sync-ninja/releases/latest/download/appcast.xml</string>
+<key>SUPublicEDKey</key><string>gKswYwVeZpt06yQTR3zN91IhAIQoLvEkTORrz/buYes=</string>
+<key>SUVerifyUpdateBeforeExtraction</key><true/>
+<key>SURequireSignedFeed</key><true/>
+<key>SURequireFeedBundleIdentifier</key><true/>
+<key>SUSignedFeedFailureExpirationInterval</key><integer>0</integer>
+<key>SUAllowsKeyRotationBeforeExtraction</key><false/>
+<key>SUEnableJavaScript</key><false/>
+<key>SUEnableAutomaticChecks</key><false/>
+<key>SUAutomaticallyUpdate</key><false/>
+<key>SUAllowsAutomaticUpdates</key><false/>
+<key>SUEnableSystemProfiling</key><false/>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
 </dict></plist>

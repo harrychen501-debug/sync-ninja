@@ -61,7 +61,7 @@
 <select id="style" class="wide">
 <option value="genre" data-t="跟随曲风|By genre"></option><option value="energy" data-t="跟随音乐能量|By energy"></option><option value="random" data-t="每首随机|Shuffle per track"></option>
 <option value="flow" data-t="滚动聚焦|Flow"></option><option value="center" data-t="居中重黑|Center"></option>
-<option value="ktv" data-t="复古 KTV|Retro KTV"></option>
+<option value="slogan" data-t="标语快切|Slogan"></option><option value="ktv" data-t="复古 KTV|Retro KTV"></option>
 <option value="type" data-t="色块选词|Highlight"></option><option value="poem" data-t="宋体留白|Editorial"></option>
 <option value="cut" data-t="窄体海报|Poster"></option><option value="minimal" data-t="极简单行|Minimal"></option>
 </select>
@@ -76,6 +76,7 @@
 <span class="trio" aria-hidden="true"><i></i><i></i><i></i></span>
 <select id="colorMode" data-tip="舞台与歌词配色|Stage and lyric colors">
   <option value="cover" data-t="跟随封面|Match cover"></option>
+  <option value="auto" data-t="自动换色|Auto colors"></option>
   <option value="theme" data-t="主题原色|Theme colors"></option>
   <option value="manual" data-t="手动字色|Manual lyrics"></option>
 </select>
@@ -84,7 +85,7 @@
 <div id="colors"></div>
 </section>
 <section id="motion" hidden>
-<label class="line"><span><strong data-t="动效|Effects"></strong><small id="flashHint" data-t="含循环频闪|Includes loop flashes"></small></span><input type="checkbox" id="fx" role="switch"></label>
+<label class="line"><span><strong data-t="动效|Effects"></strong><small id="flashHint" data-t="循环时有强频闪|Rapid loop flashes"></small></span><input type="checkbox" id="fx" role="switch"></label>
 <label class="line"><strong data-t="歌词特效|Lyric FX"></strong>
 <select id="lyricFX">
   <option value="auto" data-t="跟随曲风|By genre"></option>
@@ -180,6 +181,11 @@
   <span>SYNC NINJA <span id="appVersion"></span></span>
   <span class="appCredit"><span data-t="开发者|Developed by"></span> <b id="appDeveloper">DJ LOOP CHOKE</b></span>
 </button>
+<div class="line" id="updates">
+  <div><span id="updateText" role="status" aria-live="polite"></span>
+  <progress id="updateProgress" max="100" hidden></progress></div>
+  <button id="updateButton"></button>
+</div>
 </section>
 <section id="input">
 <h1 data-t="音频来源|Audio source"></h1>

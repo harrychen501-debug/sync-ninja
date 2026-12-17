@@ -14,12 +14,38 @@
     return s.split(':').reduce((total, v) => total * 60 + +v, 0);
   }
 
+  // Some providers serialize their singer IDs as the first piece of each
+  // cue. Strip only a delimited label at the start. A literal "V1" in a
+  // lyric, a version number and the word that follows the cue stay intact.
+  const voiceLabel=/^[\s\u200b\u200e\u200f]*(?:v\d{1,3}\s*[:：]|\[v\d{1,3}\]\s*[:：]?)[\s\u200b\u200e\u200f]*/i;
+  function stripVoice(row) {
+    const words=row.words;
+    const text=words?.length ? words.map(w=>w.text).join('') : row.text;
+    const tag=voiceLabel.exec(text);
+    if(!tag)return row;
+    let n=tag[0].length;
+    row.text=text.slice(n);
+    if(words?.length){
+      // The marker may have its own timestamp or span several word tokens.
+      // Drop those tokens and keep the original start/end of the sung ones.
+      let i=0;
+      while(i<words.length && n>=words[i].text.length) n-=words[i++].text.length;
+      if(i)words.splice(0,i);
+      if(n&&words.length)words[0].text=words[0].text.slice(n);
+    }
+    return row;
+  }
+  // Cached rows can have been imported by an earlier build. Only normalize
+  // the decoded copy, leaving the original file and saved offsets untouched.
+  window.cleanCachedCues=rows=>rows.map(stripVoice).filter(r=>r.text?.trim());
+
   // Empty LRC cues terminate the previous line. For simultaneous translations
   // give preference to a word-timed original, otherwise keep the first text.
   function finish(cues) {
     const rows = [];
     for (const row of cues.filter(r => finite(r.start)).sort((a,b) => a.start - b.start)) {
       row.start = Math.max(0, ms(row.start));
+      stripVoice(row);
       row.text = row.text.trim();
       const prev = rows[rows.length - 1];
       if (prev && row.start === prev.start) {

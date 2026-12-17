@@ -32,8 +32,19 @@ function loopPeriod(d){
   if(d.beats>0&&d.bpm>0)return 60*d.beats/d.bpm;
   return d.measured||0;
 }
-function ring(d){
-  if((live||d.remote)&&prefs.fx&&prefs.intensity>0&&d.playing&&d.loop&&!blackout)broadcast({name:'loop',period:loopPeriod(d)||.1})
+// Send a confirmed return on the same frame as its playhead and sleeve.
+// A delayed deck change or an old position must never replay another hit.
+function loopFlash(d,p,ms){
+  const at=d.lastWrap;
+  if(!at||d.shownWrap===at)return;
+  d.shownWrap=at;
+  if(!(live||d.remote&&d.synchronized)||!p.loop||!p.playing||p.blackout||
+      !prefs.fx||!prefs.intensity||!d.title||p.mix<=0||ms-at>135)return;
+  const period=loopPeriod(d);
+  // Use the actual deck's primary swatch, even under a custom ink, theme,
+  // or two-deck palette. Never borrow a sleeve from the other side.
+  const color=artSet(artworkFor(d))?.colors.primary||artDirection(d,null).accent;
+  p.loopFlash={color,ms:period>0?clamp(period*320,12,92):60};
 }
 function scrub(d,ms,speed){
   d.scratchAt=ms; d.scratchSpeed=clamp(speed,-6,6);
@@ -161,6 +172,7 @@ async function lookupLyrics(d){
   d.waitCache=false;
   let old;
   if(raw)try{old=JSON.parse(raw)}catch{}
+  if(Array.isArray(old?.rows))old.rows=cleanCachedCues(old.rows);
   if(old?.rows?.length){
     d.offset=+old.offset||0;d.manual=!!old.manual||old.source==='Local';
     if(d.manual){useResult(d,old,false);return}
@@ -269,7 +281,8 @@ function artDirection(d,set){
 function styleState(d,set=visibleSet(d),mixFX=prefs.mixFX,lyricFX=lyricEffectFor(d)){
   const style=lyricStyleFor(d),art=artDirection(d,set);
   return {...prefs,...displayInk(d,set,style),style,mixFX,lyricFX,back:liveTheme,coverTones:prefs.colorMode!=='manual'||!!art.artColors,
-    fontRev,...art};
+    lyricPalette:prefs.colorMode==='auto'?artSet(artworkFor(d))?.spectrum:null,
+    phraseTempo:style==='slogan'?(d.base||Math.round(d.bpm)||0):0,fontRev,...art};
 }
 // Each deck owns a visual clock, theme and palette, even if its lyrics are
 // not leading. A cover is only a texture reference. Never send its bytes at
@@ -313,6 +326,10 @@ function frame(ms){
     p.mix=clamp(output,0,1);
   }
   const channels=serato?stDecks:decks, lead=serato?stActive:active;
+  const performing=live||serato?channels.some(q=>q.playing&&!q.suspended&&q.title):p.playing;
+  if(reportedPlayback!==performing){
+    reportedPlayback=performing;command('playState',{playing:performing});
+  }
   const mixer=seratoPairReady()?stMixer:null;
   const enabledMix=ok&&(live||mixer)&&prefs.mixFX!=='off'&&prefs.fx&&prefs.intensity>0&&(prefs.back!=='black'||prefs.mixCovers);
   const blend=enabledMix?deckBlend(channels,lead,cross,ms,prefs.mixSource,mixer?.weights):null;
@@ -328,6 +345,7 @@ function frame(ms){
   // A handoff may change the lyric leader before the outgoing deck stops.
   // Keep deck identities independent of both the lyrics and late artwork.
   p.track=sceneTrack(d);
+  loopFlash(d,p,ms);
   p.loaded=channels.map(q=>q?.title&&!q.needsTitle?sceneTrack(q):null);
   const set=stageSet(d,p.blend,channels),style=lyricStyleFor(d);
   if(shownSet?.deck!==d||shownSet.value!==set||shownSet.style!==style){
@@ -341,7 +359,7 @@ function frame(ms){
   }
   const info=[d.i,d.title,d.artist,d.artId,artRev,customRev,prefs.back==='custom'].join('/');
   if(lastInfo!==info){
-    lastInfo=info;showColors();
+    lastInfo=info;liveInk=null;showColors();
     const cached=d.cover&&d.artGeneration===artGeneration;
     p.info={title:d.title,artist:d.artist,slot:d.i,artId:d.cover?d.artId:0,cover:cached?'':d.cover,custom:prefs.back==='custom'?custom:''};
     if(d.cover)d.artGeneration=artGeneration;
@@ -446,7 +464,7 @@ function status(d,p,ms,link,mixFX,lyricFX){
     const effectOn=prefs.showLyrics&&fxName!=='off';
     assign($('#hitFX'),p.echo?'Echo · '+(+p.echo.beats.toFixed(3))+' '+t('拍','beats'):effectOn?$('#lyricFX option[value="'+fxName+'"]')?.textContent:t('画面响应','Visuals'));
     const length=loopPeriod(d);
-    assign($('#loopTime'),length?(length>=1?+length.toFixed(2)+' s':Math.round(length*1000)+' ms'):t('跟随时长','Follow length'));
+    assign($('#loopTime'),length?(length>=1?+length.toFixed(2)+' s':Math.round(length*1000)+' ms'):t('主色频闪','Cover flash'));
     const blend=p.blend;
     const remoteMix=remoteActive()&&!!stMixer;
     const hasMixer=live||remoteMix,showMix=hasMixer&&prefs.mixFX!=='off';
@@ -509,7 +527,7 @@ function showDrawer(panel){
   for(const el of $$('#drawer>section'))el.hidden=el.id!==panel;
   $('#drawer').scrollTop=0;lastStats=-1000;
   if(panel==='files')readFolder();
-  if(panel==='settings')reportStage();
+  if(panel==='settings'){reportStage();renderUpdate();command('updateState')}
   if(panel!=='search')return;
   searchTarget=current();searchKey=keyFor(searchTarget);
   const d=searchTarget;
@@ -580,9 +598,43 @@ async function reportStage(){
   for(const entry of all)el.add(new Option(entry.name,entry.id));
   el.value=String(stage.screen)
 }
+let updateInfo={state:'idle'},reportedPlayback;
+function renderUpdate(){
+  const {state,version,detail,progress}=updateInfo;
+  const percent=Number.isFinite(progress)&&progress>=0?' · '+progress+'%':'';
+  const [action,caption,status]=({
+    idle:['check',t('检查更新','Check for updates'),t('从 GitHub 获取正式版','Stable releases on GitHub')],
+    checking:['cancel',t('取消','Cancel'),t('正在检查更新…','Checking for updates…')],
+    latest:['check',t('重新检查','Check again'),t('已是最新版本','You’re up to date')],
+    available:['install',t('更新并重启','Update & restart'),t('可更新至 ','Version ')+version+t('',' available')],
+    downloading:['cancel',t('取消','Cancel'),t('正在下载 ','Downloading ')+version+percent],
+    verifying:['',t('校验中','Verifying'),t('正在准备安装','Preparing update')+percent],
+    ready:['restart',t('重启安装','Restart to install'),t('更新已就绪，重启会中断舞台','Ready. Restarting interrupts the stage.')],
+    installing:['',t('更新中','Updating'),t('即将重启 SYNC NINJA','Restarting SYNC NINJA')],
+    incompatible:['check',t('重新检查','Check again'),t('暂无适合这台 Mac 的新版','No compatible update for this Mac')],
+    failed:['check',t('重试','Retry'),detail||t('更新未完成','Update failed')]
+  })[state]||[];
+  if(!caption)return;
+  const btn=$('#updateButton'),bar=$('#updateProgress');
+  btn.dataset.action=action;btn.disabled=!action;
+  btn.classList.toggle('primary',['install','restart'].includes(action));
+  assign(btn,caption);assign($('#updateText'),status);
+  bar.hidden=!['downloading','verifying'].includes(state);
+  if(percent)bar.value=progress;else bar.removeAttribute('value');
+}
+$('#updateButton').onclick=e=>{
+  if(e.detail>1)return;
+  const btn=e.currentTarget;
+  if(!btn.disabled&&btn.dataset.action)command('updateAction',{action:btn.dataset.action});
+};
 $('#appInfo').onclick=()=>command('about');
 $('#mini').onclick=()=>command('mini');
 window.receive=(kind,arg)=>{
+  if(kind==='updateStatus'){updateInfo=arg;renderUpdate();return}
+  if(kind==='updatePanel'){
+    showDrawer('settings');
+    $('#updateButton').scrollIntoView({block:'nearest'});return;
+  }
   if(kind==='miniVisible'){miniVisible=!!arg;sentMini='';lastStats=-1000}
   if(kind==='miniAction')miniAction(arg);
   if(kind==='answer'){replies.get(arg[0])?.(arg[1]);replies.delete(arg[0])}
@@ -614,7 +666,15 @@ window.receive=(kind,arg)=>{
   if(kind==='menu'){closeDrawer();$('#'+arg)?.click()}
 };
 window.addEventListener('message',e=>{
-  if(e.source===monitor.contentWindow&&e.data?.monitorReady){refreshArt();reloadFonts()}
+  if(e.source!==monitor.contentWindow)return;
+  if(e.data?.monitorReady){refreshArt();reloadFonts()}
+  if(prefs.colorMode==='auto'&&e.data?.track===sceneTrack(current())){
+    const ink=e.data.liveInk;
+    if(ink===null||ink&&Object.keys(tones).every(k=>/^#[0-9a-f]{6}$/i.test(ink[k]))){
+      liveInk=ink?{current:ink.current,upcoming:ink.upcoming,sung:ink.sung}:null;
+      showColors();
+    }
+  }
 });
 monitor.addEventListener('load',refreshArt);
 window.addEventListener('keydown',e=>{
@@ -660,10 +720,10 @@ async function start(){
     delete prefs.seed;delete prefs.reduce;delete prefs.autoPalette;delete prefs.darkColors;
     // Older builds saved 'theme' on every scene change, even when a user
     // explicitly chose cover matching. Reset that inherited default once.
-    if(obj.paletteVersion!==2||!['theme','manual','cover'].includes(prefs.colorMode)){
+    if(obj.paletteVersion!==2||!['theme','manual','cover','auto'].includes(prefs.colorMode)){
       prefs.colorMode=prefs.manualBase='cover';
     }
-    if(!['cover','theme'].includes(prefs.manualBase))prefs.manualBase='cover';
+    if(!['cover','theme','auto'].includes(prefs.manualBase))prefs.manualBase='cover';
     prefs.paletteVersion=2;delete prefs.lockPalette;delete prefs.lockAccent;
     if(!fixedStyles.includes(prefs.style)&&!automaticStyle())prefs.style='flow';
   }catch{}

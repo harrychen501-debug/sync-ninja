@@ -199,3 +199,7 @@ input[type=text]:focus{border-color:#ff251e}
 #appVersion,.appCredit{font-weight:450;color:#aaaab0}
 #appInfo b{font-weight:650;color:#efeff2}
 #appInfo:hover b{color:#ff5a51}
+#updates{gap:14px;margin-top:-5px}
+#updates>div{min-width:0;color:#c4c4ca;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#updateProgress{display:block;margin-top:4px;accent-color:var(--red,#ff3026);height:6px;width:100%}
+#updateButton{flex:none;height:30px;font-size:12px}

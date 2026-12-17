@@ -21,6 +21,13 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     private var mediaSerial = 0
     private var mediaTokens = [Int: Int]()
     private var stageReady = false
+    private var decksPlaying = false
+    private lazy var updates = AppUpdates(performing: { [weak self] in
+        guard let self else { return true }
+        return self.decksPlaying || self.stage.isVisible || self.player?.isPlaying == true
+    }, publish: { [weak self] state in
+        self?.send("updateStatus", state)
+    })
     private var fullTransition = false
     private var afterExit: (() -> Void)?
     var player: AVAudioPlayer?
@@ -99,6 +106,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             main.addItem(item)
         }
         appMenu.addItem(withTitle: zh ? "关于 SYNC NINJA" : "About SYNC NINJA", action: #selector(showAbout), keyEquivalent: "").target=self
+        appMenu.addItem(withTitle: zh ? "检查更新…" : "Check for Updates…", action: #selector(checkUpdates), keyEquivalent: "").target=self
         appMenu.addItem(withTitle: zh ? "设置…" : "Settings…", action:#selector(settings), keyEquivalent:",").target=self
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: zh ? "隐藏 SYNC NINJA" : "Hide SYNC NINJA", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
@@ -137,6 +145,11 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
 
     @objc func openSong() { showControl();send("menu","openSong") }
     @objc func findLyrics() { showControl();send("menu","find") }
+    @objc func checkUpdates() {
+        showControl()
+        send("updatePanel", true)
+        updates.check()
+    }
     @objc func settings() { showControl();send("menu","prefs") }
     private func initialFrames() -> (NSRect,NSRect) {
         let screens = NSScreen.screens
@@ -395,6 +408,9 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         }
         switch cmd {
         case "about":showAbout()
+        case "updateAction": updates.perform(d["action"] as? String ?? "")
+        case "updateState": updates.refresh()
+        case "playState": decksPlaying = d["playing"] as? Bool ?? false
         case "mini":toggleMini()
         case "miniFind":if miniMode { findLyrics() }
         case "miniState":
