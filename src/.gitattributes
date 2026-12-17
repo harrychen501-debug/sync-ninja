@@ -1,0 +1,8 @@
+# Keep bundled fonts and the icon byte-for-byte intact.
+*.otf binary
+*.ttf binary
+*.woff2 binary
+*.icns binary
+js-yaml.min.js linguist-vendored=true
+*-OFL.txt -text
+*-LICENSE.txt -text
