@@ -1,0 +1,29 @@
+# Credits and third-party notices
+
+SYNC NINJA is developed by DJ LOOP CHOKE. The original project code is covered by the [MIT license](LICENSE). The following components retain their own copyright and license notices. The app bundle includes the same notices in Contents/Resources.
+
+## Code
+
+| Component | Use in this project | Notice |
+| --- | --- | --- |
+| [serato-connect 1.4.6](https://github.com/chrisle/serato-connect) | Read-only Swift adaptation of the local Remote connection by Chris Le | [MIT](src/SeratoRemote-LICENSE.txt) |
+| [js-yaml 4.1.1](https://github.com/nodeca/js-yaml) | Parsing word-timed lyric data | [MIT](src/js-yaml-LICENSE.txt) |
+
+## Fonts
+
+All seven font files ship with their embedded notices and the SIL Open Font License 1.1. The file names identify the exact styles bundled with this release.
+
+| Font | Files | Copyright and license |
+| --- | --- | --- |
+| [Noto Sans CJK TC](https://github.com/notofonts/noto-cjk) | NotoSansCJKtc-Bold.otf | © 2014–2021 Adobe · [OFL](src/NotoSansCJK-OFL.txt) |
+| [Noto Serif CJK TC](https://github.com/notofonts/noto-cjk) | NotoSerifCJKtc-SemiBold.otf | © 2017–2024 Adobe · [OFL](src/NotoSerifCJK-OFL.txt) |
+| [Plangothic](https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project) | PlangothicP1-Regular.woff2 and PlangothicP2-Regular.woff2 | © 2024 Fitzgerald P. Köeingsegg · [OFL](src/Plangothic-OFL.txt) |
+| [Smiley Sans](https://github.com/atelier-anchor/smiley-sans) | SmileySans.woff2 | © 2022–2024 atelierAnchor · [OFL](src/SmileySans-OFL.txt) |
+| [Oswald](https://github.com/googlefonts/OswaldFont) | Oswald.ttf | © 2016 The Oswald Project Authors · [OFL](src/Oswald-OFL.txt) |
+| [Space Grotesk](https://github.com/floriankarsten/space-grotesk) | SpaceGrotesk.ttf | © 2020 The Space Grotesk Project Authors · [OFL](src/SpaceGrotesk-OFL.txt) |
+
+## Music and external services
+
+SYNC NINJA is independent of Algoriddim and Serato. DJ software and commercial recordings are not distributed with the project. Screenshots use original sample text and generated covers.
+
+Optional searches use [AMLL](https://amll.dev/), [LRCLIB](https://lrclib.net/), [ListenBrainz](https://listenbrainz.org/), [MusicBrainz](https://musicbrainz.org/) and the [Cover Art Archive](https://coverartarchive.org/). The MIT license covers the project code. It grants no rights to music, lyrics, cover artwork or other material obtained from those services or a local library.

@@ -1,0 +1,35 @@
+# macOS and build products
+.DS_Store
+._*
+*.app/
+*.dSYM/
+*.zip
+/.build/
+/build/
+/DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Local diagnostics and media
+*.log
+*.trace
+*.pcap*
+*.sqlite*
+*.db
+*.mobileprovision
+*.p12
+*.pem
+.env
+.env.*
+*.mp3
+*.wav
+*.aiff
+*.flac
+*.m4a
+*.lrc
+*.ttml
+*.srt
+*.vtt
+/recordings/
+/captures/
+/cache/
