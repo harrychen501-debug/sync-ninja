@@ -1,0 +1,193 @@
+/* The same viewport-relative score is used in Stage and the studio monitor. */
+#verse {
+  position: absolute;
+  inset: 0;
+  /* The flash covers the scene. Only blackout can cover the lyric run. */
+  z-index: 31;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-text-size-adjust: none;
+}
+#verse .vn-score {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  color: var(--vn-future);
+}
+#verse .vn-left { text-align: left }
+#verse .vn-group, #verse .vn-motion {
+  position: relative;
+  transform-origin: 50% 50%;
+}
+#verse .vn-left .vn-group, #verse .vn-left .vn-motion { transform-origin: 0 50% }
+#verse .vn-past, #verse .vn-next {
+  position: absolute;
+  width: 100%;
+  left: 0;
+}
+#verse .vn-past { bottom: calc(100% + 4vh); color: var(--vn-now); opacity: var(--vn-sung-alpha) }
+#verse .vn-next { top: calc(100% + 4vh); opacity: .85 }
+#verse .vn-line {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+  white-space: pre;
+  font-kerning: normal;
+  text-wrap: nowrap;
+  line-height: inherit;
+}
+#verse .vn-glyphs, #verse .vn-word {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+#verse .vn-copy, #verse .vn-wipe { font-style: normal }
+/* Shape the contrast edge from each actual glyph. This leaves the fill,
+   counters and spacing untouched even in fine CJK fonts. Timed words
+   resolve their own edge so light and dark inks can share a line. */
+#verse .vn-glyphs, #verse .vn-word {
+  --vn-edge:var(--vn-future-edge);
+  paint-order:stroke fill;
+  -webkit-text-stroke:clamp(1.25px,.035em,6px) var(--vn-edge);
+  text-shadow:
+    0 0 .048em var(--vn-edge),
+    0 .018em .145em color-mix(in srgb,var(--vn-edge) 78%,transparent);
+}
+#verse .vn-past .vn-glyphs,
+#verse .vn-focus [data-v=on], #verse .vn-focus [data-v=done] { --vn-edge:var(--vn-inverse) }
+/* Only the width of the shaped words gets a feathered backing. Keep it
+   behind the moving copies and let the short context lines fade with it. */
+#verse .vn-glyphs { isolation:isolate }
+#verse :is(.vn-next,.vn-past) .vn-glyphs::before,
+body:is(.ascii,.psy,.flight) #verse .vn-focus .vn-glyphs::before {
+  content:"";position:absolute;inset:-.7em -14%;z-index:-1;
+  background:radial-gradient(ellipse closest-side,var(--vn-edge) 32%,transparent);
+  opacity:.48;
+}
+body:is(.ascii,.psy,.flight) #verse .vn-focus .vn-glyphs::before { opacity:.3 }
+/* Progress selects ink, never alpha. Only the small previous group can fade. */
+#verse .vn-focus [data-v=on], #verse .vn-focus [data-v=done] { color: var(--vn-now) }
+#verse .vn-word[data-v=on] {
+  transform: translateY(var(--vn-rise, 0));
+}
+#verse .vn-type .vn-focus [data-v=on], #verse .vn-type .vn-focus [data-v=done] {
+  color: var(--vn-inverse);
+  background: var(--vn-now);
+  -webkit-text-stroke:0;
+  padding: 0;
+  margin: 0;
+  text-shadow: none;
+}
+/* The real lyric run is always above both expendable copies. No mask,
+   opacity or color filter is ever applied to the words themselves. */
+#verse .vn-motion .vn-glyphs, #verse .vn-wipe { z-index: 2 }
+#verse :is(.vn-slice,.vn-rgb,.vn-echo) .vn-line::before,
+#verse :is(.vn-slice,.vn-rgb,.vn-echo) .vn-line::after {
+  position: absolute;
+  content: attr(data-copy);
+  inset: 0;
+  z-index: 1;
+  text-shadow: none;
+  opacity: var(--vn-split);
+  color: var(--vn-now);
+}
+/* Offset the outline of the inverted text blocks. Filling the whole copy
+   would make the upcoming words appear to have been highlighted already. */
+#verse .vn-type :is(.vn-slice,.vn-rgb,.vn-echo) .vn-line::before,
+#verse .vn-type :is(.vn-slice,.vn-rgb,.vn-echo) .vn-line::after {
+  width: max-content;
+  box-shadow: inset 0 0 0 .04em currentColor;
+}
+/* The split is behind the full-opacity run. In adaptive modes both
+   displaced channels use the same palette as the current scene. */
+.cover-tones #verse .vn-rgb .vn-line::before { color: var(--vn-alt) }
+.cover-tones #verse .vn-rgb .vn-line::after { color: var(--vn-future) }
+#verse .vn-rgb .vn-line::before {
+  color: #ff165e;
+  transform: translate(var(--vn-dx),var(--vn-dy));
+}
+#verse .vn-rgb .vn-line::after {
+  color: #00efff;
+  transform: translate(calc(-1 * var(--vn-dx)),calc(-1 * var(--vn-dy)));
+}
+#verse .vn-echo .vn-line::before {
+  color: var(--vn-alt);
+  transform: translate(var(--vn-dx),var(--vn-dy));
+}
+#verse .vn-echo .vn-line::after {
+  opacity: calc(.6 * var(--vn-split));
+  transform: translate(calc(2 * var(--vn-dx)),calc(2 * var(--vn-dy)));
+  text-shadow: var(--vn-dx) var(--vn-dy) 0 color-mix(in srgb, var(--vn-alt) 52%, transparent);
+}
+#verse .vn-slice .vn-line::before, #verse .vn-slice .vn-line::after {
+  clip-path: var(--vn-mask-a);
+  transform: translateX(var(--vn-shift));
+}
+#verse .vn-slice .vn-line::after {
+  color: var(--vn-alt);
+  clip-path: var(--vn-mask-b);
+  transform: translateX(var(--vn-return));
+  -webkit-mask-image: radial-gradient(circle, black 44%, transparent 57%);
+  -webkit-mask-size: max(2px,.047em) max(2px,.047em);
+}
+#verse .vn-slice .vn-line:nth-child(even)::before {
+  transform: translateX(calc(var(--vn-shift) * .64));
+  clip-path: var(--vn-mask-b);
+  opacity: calc(var(--vn-split) * .64);
+}
+#verse .vn-slice .vn-line:nth-child(even)::after { clip-path: var(--vn-mask-a) }
+#verse .vn-type .vn-slice .vn-line::after {
+  -webkit-mask-image: linear-gradient(90deg, black 58%, transparent 58%);
+  -webkit-mask-size: max(3px,.055em) 100%;
+}
+#verse .vn-poem .vn-slice .vn-line::before,
+#verse .vn-center .vn-slice .vn-line::before {
+  -webkit-mask-image: linear-gradient(black 54%, transparent 54%);
+  -webkit-mask-size: 100% max(2px,.044em);
+}
+#verse .vn-minimal .vn-slice .vn-line::after { content: none }
+
+/* Classic dual-line karaoke. A single white outline surrounds both inks,
+   so a reversing sweep does not draw a vertical black seam. */
+#verse .vn-ktv{
+  position:absolute;left:8.2%;right:8.2%;display:flex;flex-direction:column;
+  gap:1.35vh;font-weight:900;line-height:1.17;letter-spacing:.012em;
+  color:#fff;isolation:isolate;--vn-now:#104dff;--vn-alt:white;
+}
+#verse .vn-cue{
+  min-height:10.6vh;display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:flex-end;transform-origin:left bottom;
+}
+#verse .vn-cue:last-child{align-items:flex-end;transform-origin:right bottom;justify-content:flex-start}
+#verse .vn-cue .vn-motion{
+  display:flex;flex-direction:column;align-items:inherit;transform-origin:inherit;
+}
+#verse .vn-wipe{
+  position:relative;white-space:pre;isolation:isolate;
+  -webkit-text-stroke:.024em white;
+  filter:drop-shadow(.026em .052em 0 #010315) drop-shadow(0 .016em .027em #000b);
+}
+#verse .vn-wipe::before,#verse .vn-wipe::after{
+  content:attr(data-copy);position:absolute;inset:0;white-space:pre;
+}
+#verse .vn-wipe::before{z-index:-1;color:#010318;-webkit-text-stroke:.119em #010318}
+#verse .vn-wipe::after{color:#104dff;-webkit-text-stroke:.001em #124fff;clip-path:inset(-25% var(--sweep,105%) -25% -3%)}
+/* Keep the traditional two-row mask and outline when the sweep follows a sleeve. */
+body:is(.sampled,.manual-ink) #verse .vn-ktv{
+  color:var(--next-ink);--vn-now:var(--cover-ink);--vn-alt:var(--echo-ink)
+}
+body:is(.sampled,.manual-ink) #verse .vn-wipe,
+body:is(.sampled,.manual-ink) #verse .vn-wipe::after{
+  /* The outer .119em outline stays continuous across the sweep. */
+  paint-order:stroke fill;
+  -webkit-text-stroke:.036em var(--vn-future-edge);
+}
+body:is(.sampled,.manual-ink) #verse .vn-wipe::before{
+  color:var(--art-base,#010318);-webkit-text-stroke-color:var(--art-base,#010318);
+}
+body:is(.sampled,.manual-ink) #verse .vn-wipe::after{
+  color:var(--cover-ink);-webkit-text-stroke-color:var(--vn-inverse);
+}

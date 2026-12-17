@@ -1,0 +1,141 @@
+/* The normal three-row studio stays untouched when all decks are empty. */
+body:has(> #deckbar:not([hidden])) {
+  grid-template-rows:clamp(55px,7.4vh,66px) minmax(0,1fr) auto clamp(73px,10.5vh,100px);
+}
+#deckbar {
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  gap:clamp(7px,.78vw,14px);
+  min-width:0;
+  padding:clamp(6px,.97vh,10px) var(--pad);
+  background:#141416;
+  border-top:1px solid var(--edge);
+}
+#deckbar > button {
+  position:relative;
+  display:block;
+  container:deck / inline-size;
+  padding:0;
+  height:clamp(60px,7.95vh,74px);
+  border:1px solid #ffffff18;
+  border-radius:9px;
+  background:linear-gradient(125deg,#27272a,#212123);
+  text-align:left;
+  box-shadow:inset 0 1px #ffffff04;
+  font-size:clamp(12px,1vw,14px);
+}
+#deckbar > button[aria-current=true] {border-color:#ffffff52}
+#deckbar > button.db-followed {
+  border-color:#ff5149cc;
+  background:linear-gradient(110deg,#431e20,#302023 58%,#2e1d20);
+}
+#deckbar > button:only-child {height:clamp(38px,5.6vh,48px)}
+#deckbar .db-body {
+  height:100%;
+  position:relative;
+  padding:0 9px;
+  display:grid;
+  align-content:center;
+  align-items:center;
+  grid-template:"art song" auto "art artist" auto "art stats" auto / auto minmax(0,1fr);
+  gap:1px 10px;
+}
+#deckbar .db-art {
+  grid-area:art;
+  display:grid;
+  place-items:center;
+  width:clamp(39px,5.75vh,52px);
+  aspect-ratio:1;
+  background:#17171a center / cover no-repeat;
+  box-shadow:inset 0 0 0 1px #ffffff0d;
+  border-radius:6px;
+}
+#deckbar .db-art svg {display:none;width:46%;height:auto;color:#a3a4aa}
+#deckbar .db-art.db-empty svg {display:block}
+#deckbar .db-id {
+  display:grid;place-items:center;
+  position:absolute;left:5px;bottom:5px;
+  height:18px;min-width:18px;
+  background:#39393e;border:1px solid #ffffff27;border-radius:5px;box-shadow:0 0 0 1px #202022;
+  color:#f7f7f8;
+  font-size:12px;line-height:1;font-weight:700;
+}
+#deckbar .db-followed .db-id {background:#e8231b;border-color:#ff5c55}
+#deckbar .db-song {grid-area:song;display:flex;align-items:center;gap:5px;min-width:0;line-height:1.23}
+#deckbar .db-title,#deckbar .db-artist {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#deckbar .db-title {font-size:1.08em;font-weight:620;color:#fafafa}
+#deckbar .db-byline {grid-area:artist;display:flex;align-items:baseline;min-width:0;gap:8px}
+#deckbar .db-artist {font-weight:400;color:#b8b9c0;line-height:1.21}
+#deckbar .db-share {
+  margin-left:auto;flex:none;white-space:nowrap;
+  font-size:11px;font-weight:550;font-variant-numeric:tabular-nums;
+  color:#dadbe2;
+}
+#deckbar .db-followed .db-share {color:#ff9d94}
+#deckbar .db-focus {
+  flex-shrink:0;
+  border-radius:4px;padding:0 4px;
+  line-height:1.46;
+  background:#ff4b4028;color:#ff958c;
+  font-size:11px;font-weight:600;
+}
+#deckbar .db-lock {display:inline-flex;color:#d9dade}
+#deckbar .db-lock svg {width:13px;height:13px}
+#deckbar .db-stats {
+  grid-area:stats;
+  display:flex;align-items:center;min-width:0;
+  gap:6px;font-size:clamp(11px,.91vw,13px);line-height:1.25;
+  color:#cdced4;font-weight:450;font-variant-numeric:tabular-nums;
+}
+#deckbar .db-play {
+  flex-shrink:0;
+  width:8px;height:9px;
+  border-inline:3px solid #a3a5ad;
+}
+#deckbar .db-playing {
+  border:0;
+  background:#53de88;
+  clip-path:polygon(0 0,100% 50%,0 100%);
+}
+#deckbar .db-rail {
+  flex:1;height:3px;min-width:8px;overflow:hidden;border-radius:3px;background:#ffffff27;
+}
+#deckbar .db-rail i {display:block;width:100%;height:100%;transform-origin:left center;background:#b1b4bc}
+#deckbar .db-followed .db-rail i {background:#ff5147}
+#deckbar .db-clock {color:#e4e4e9}
+#deckbar .db-end {display:none;color:var(--dim)}
+#deckbar .db-sync {color:#e8b56d}
+@container deck (max-width:250px) {
+  #deckbar .db-art {width:39px}
+  #deckbar .db-body {column-gap:8px}
+  #deckbar .db-stats {gap:5px}
+}
+@container deck (min-width:251px) {
+  #deckbar .db-end {display:inline}
+}
+@container deck (min-width:306px) {
+  #deckbar .db-body {
+    grid-template:"id art song" auto "id art artist" auto "id art stats" auto / auto auto minmax(0,1fr);
+  }
+  #deckbar .db-id {position:static;grid-area:id;width:22px;height:22px;font-size:13px;box-shadow:none}
+}
+@container deck (min-width:413px) {
+  #deckbar .db-body {
+    grid-template:"id art song stats" auto "id art artist stats" auto / auto auto minmax(0,1fr) 42%;
+    gap:3px clamp(9px,1vw,14px);
+  }
+  #deckbar .db-art {width:clamp(35px,5.3vh,48px)}
+  #deckbar .db-stats {gap:8px;font-size:clamp(12px,2.4cqw,14px);justify-content:flex-end}
+  #deckbar .db-title {font-size:1.12em}
+}
+@container deck (min-width:413px) and (max-width:519px) {
+  #deckbar .db-end {display:none}
+}
+/* In single-deck use, keep the transport below as the primary readout. */
+#deckbar > button:only-child .db-body {
+  grid-template:"id art song artist stats" 1fr / auto auto fit-content(31%) minmax(0,1fr) 42%;
+  height:100%;column-gap:10px;
+}
+#deckbar > button:only-child .db-art {width:clamp(24px,3.5vh,32px)}
+#deckbar > button:only-child .db-id {width:20px;height:20px}

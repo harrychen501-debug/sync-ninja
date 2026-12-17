@@ -1,0 +1,98 @@
+@font-face{font-family:"Plangothic P1";src:url("PlangothicP1-Regular.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+20000-323FF,U+32400-3347F}
+@font-face{font-family:"Plangothic P2";src:url("PlangothicP2-Regular.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+20000-323FF,U+32400-3347F}
+@font-face{font-family:"Noto Sans CJK TC";src:url("NotoSansCJKtc-Bold.otf") format("opentype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Noto Serif CJK TC";src:url("NotoSerifCJKtc-SemiBold.otf") format("opentype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Smiley Sans";src:url(SmileySans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(SpaceGrotesk.ttf) format("truetype");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Oswald";src:url(Oswald.ttf) format("truetype");font-weight:200 700;font-display:swap}
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none}
+html,body{height:100%;width:100%;background:#000;color:white;overflow:hidden;font:16px -apple-system,sans-serif}
+[hidden]{display:none!important}
+#screen,#backdrop,.sn-generative,canvas,.sn-image,.sn-shade,#strobe,#blackout{position:absolute;inset:0;width:100%;height:100%}
+#backdrop{overflow:hidden;background:#030405;transform-origin:center;will-change:transform}
+#screen > :not(#verse){opacity:var(--mix,1)}
+.sn-image{background-position:center;background-size:cover;background-repeat:no-repeat}
+#planes,.plane,.sn-base,.sn-picture{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#planes,.plane,#backdrop{isolation:isolate;background:#000}
+.sn-picture{background:#08090c}
+.sn-mixArt,.sn-mixPhoto,.sn-mixShade{position:absolute;inset:0;overflow:hidden}
+.sn-mixArt{background:#08090c}
+.sn-mixPhoto{background:center/cover no-repeat}
+.sn-mixShade{background:linear-gradient(94deg,#010204ad,#01020489 65%,#01020459)}
+.sampled .sn-mixShade{background:linear-gradient(94deg,color-mix(in srgb,var(--art-base) 68%,transparent),color-mix(in srgb,var(--art-shadow) 33%,transparent))}
+.no-lyrics .sn-mixShade{background:#01010414}
+.sn-shade{background:linear-gradient(93deg,#02020591,#02020560 50%,#02020538)}
+.plane.album .sn-shade{background:linear-gradient(92deg,#020205a8,#02020589 65%,#0202056b)}
+.plane.sleeve .sn-shade,.plane.vinyl .sn-shade{background:linear-gradient(95deg,#040408cc,#0606089e 51%,#07070950)}
+.plane.cover-tones.custom-photo .sn-shade,.plane.cover-tones.album .sn-shade{background:linear-gradient(94deg,#010204c7,#010204ae 70%,#01020483)}
+.plane.cover-tones.sleeve .sn-shade,.plane.cover-tones.vinyl .sn-shade{background:linear-gradient(96deg,#010204e0,#010204bb 48%,#0606084d 84%)}
+.cover-tones #idle h1{color:var(--cover-ink)}
+.cover-tones #progress{background:var(--cover-ink)}
+/* A close contour and a broad shadow keep bright particles or pale
+   artwork from cutting through the text without dimming the whole scene. */
+.cover-tones #idle h1{
+  text-shadow:0 .014em .023em #000e,0 0 .076em #000b,0 .04em .19em #000a;
+}
+body.paper{background:#f2ede2}
+.cover-tones.paper #idle h1{
+  text-shadow:0 .012em .028em #fffdf7,0 0 .084em #fffdf7ed,0 0 .17em #fffdf7;
+}
+.cover-tones.paper #verse .vn-score::before{
+  content:"";position:absolute;inset:-12vh -5vw;
+  background:radial-gradient(ellipse closest-side,#fffaf065,transparent);
+}
+.plane.psy:not(.no-lyrics) .sn-generative::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#040014ac,#07031573 56%,#00001026)}
+.psy #verse .vn-score::before{content:"";position:absolute;inset:-14vh -7vw;pointer-events:none;background:radial-gradient(ellipse closest-side,#06001580,transparent)}
+.plane.ascii:not(.no-lyrics) .sn-generative::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0002,#0006 43%,transparent 75%)}
+.sn-sleeve,.sn-mixSleeve{position:absolute;right:6.9vw;top:50%;transform:translateY(-50%);width:min(37vw,68vh);aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 2vh 3.5vh #0005)}
+.sleeve #idle{right:48%}
+.sleeve #idle h1{font-size:min(5.2vw,9.5vh)}
+.sleeve header section{max-width:52%}
+.sn-record{position:absolute;right:-4vw;top:50%;transform:translateY(-50%);width:min(49vw,94vh);aspect-ratio:1;border-radius:50%;box-shadow:0 2vh 9vh #000a,0 0 0 1px #fff2;background:repeating-radial-gradient(closest-side,#0a0b0e 0%,#121316 .45%,#22242b .55%,#0d0e13 .92%)}
+.sn-record::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-conic-gradient(#eee0 0deg,#eef2 17deg,#eee0 37deg,#eee0 80deg,#eef1 100deg,#eee0 131deg,#eee0 180deg);mix-blend-mode:screen}
+.sn-groove{position:absolute;inset:3%;border-radius:50%;border:.22vw solid #08090b;will-change:transform;box-shadow:0 0 0 .08vw #3e4046}
+.sn-groove::before{content:"";position:absolute;inset:14%;border-radius:50%;box-shadow:0 0 0 .36vw #151519,0 0 0 .43vw #39393c,0 0 0 3.3vw #12131412,0 0 0 3.5vw #0a0a0d,0 0 0 3.55vw #343439}
+.sn-label{position:absolute;inset:27%;border-radius:50%;box-shadow:0 0 0 .25vw #060608,0 0 0 1.75vw #17181b,0 0 0 1.9vw #27282a;background:#1b1c20 center/cover no-repeat}
+.sn-label::after{content:"";position:absolute;inset:46.7%;border-radius:50%;background:#08090b;border:1px solid #ffffff70;box-shadow:0 1px 9px #0008}
+#idle{position:absolute;left:6.9%;right:7%;top:50%;transform:translateY(-50%);text-shadow:0 .04em .22em #0005}
+.vinyl #idle{right:46%}
+#idle h1{font:700 min(7vw,12vh)/1.12 "Space Grotesk","Noto Sans CJK TC","PingFang HK","PingFang TC","PingFang SC","Plangothic P1","Plangothic P2",sans-serif;letter-spacing:-.045em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#idle p{font:500 2.8vw/1.4 "Space Grotesk","PingFang SC",sans-serif;opacity:.78;margin-top:.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#waiting{width:29vw;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.paper #waiting{background:#0c0c0c;padding:2.5vw;border-radius:1.5vw}.paper #idle,.paper header,.paper footer{color:#171714;text-shadow:none}
+header,footer{font-family:-apple-system,"Noto Sans CJK TC","PingFang HK","PingFang TC","Plangothic P1","Plangothic P2",sans-serif;position:absolute;left:6.9vw;right:6.9vw;display:flex;align-items:center;gap:1.2vw;font-size:min(2vw,3.3vh);font-weight:500}
+header{top:6.2vh}
+header section{min-width:0;max-width:75%}
+header b,header span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header span{opacity:.7;font-size:.8em;margin-top:.18em}
+#art{width:min(5vw,8vh);aspect-ratio:1;border-radius:.6vw;background:center/cover no-repeat}
+footer{bottom:5vh;font-size:min(1.5vw,2.4vh);font-variant-numeric:tabular-nums;opacity:.8}
+.rail{flex:1;height:.4vh;background:#82858a60;border-radius:100px;overflow:hidden}
+#progress{height:100%;background:#ff3028;transform-origin:left}
+#strobe{background:white;z-index:30}
+#blackout{background:black;z-index:40}
+.plane.no-lyrics.custom-photo .sn-shade,.plane.no-lyrics.album .sn-shade{background:#01010414}
+.plane.flight .sn-generative::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0004,#0000 82%)}
+.plane.no-lyrics.flight .sn-generative::after{display:none}
+/* Keep the artwork intact, tint only stage elements over or around it. */
+body.sampled :is(header,footer,#idle){color:var(--cover-ink);text-shadow:0 .04em .16em var(--art-base)}
+body.sampled.paper :is(header,footer,#idle){color:var(--cover-ink);text-shadow:0 .04em .16em var(--art-paper)}
+.sampled :is(#idle p,header span){color:var(--next-ink)}
+.sampled #strobe{background:var(--art-highlight)}
+.sampled #progress{background:var(--cover-ink)}
+.sampled .rail{background:color-mix(in srgb,var(--next-ink) 36%,transparent)}
+.sampled.paper{background:var(--art-paper)}
+.plane.sampled .sn-record{
+  background:repeating-radial-gradient(closest-side,var(--art-base) 0%,color-mix(in srgb,var(--art-base) 70%,black) .45%,var(--art-shadow) .55%,var(--art-base) .92%);
+  box-shadow:0 2vh 9vh #000a,0 0 0 1px color-mix(in srgb,var(--art-primary) 48%,transparent)
+}
+.plane.sampled .sn-groove{border-color:var(--art-base);box-shadow:0 0 0 .08vw var(--art-secondary)}
+.plane.sampled .sn-groove::before{box-shadow:0 0 0 .36vw var(--art-base),0 0 0 .43vw var(--art-primary),0 0 0 3.3vw #12131412,0 0 0 3.5vw var(--art-base),0 0 0 3.55vw var(--art-shadow)}
+.plane.sampled .sn-label{background-color:var(--art-shadow);box-shadow:0 0 0 .25vw var(--art-base),0 0 0 1.75vw var(--art-shadow),0 0 0 1.9vw var(--art-primary)}
+.plane.sampled .sn-label::after{background:var(--art-base);border-color:var(--art-highlight)}
+.plane.sampled:not(.no-lyrics) .sn-shade{
+  background:linear-gradient(95deg,color-mix(in srgb,var(--art-base) 78%,transparent),color-mix(in srgb,var(--art-base) 64%,transparent) 58%,color-mix(in srgb,var(--art-base) 32%,transparent))
+}
+.plane.sampled.psy:not(.no-lyrics) .sn-generative::after{background:linear-gradient(100deg,color-mix(in srgb,var(--art-base) 68%,transparent),color-mix(in srgb,var(--art-shadow) 36%,transparent) 56%,#0001)}
+.sampled.psy #verse .vn-score::before{background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--art-base) 63%,transparent),transparent)}
+.sampled.paper #verse .vn-score::before{background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--art-paper) 50%,transparent),transparent)}

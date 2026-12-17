@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' file:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:">
+<title>SYNC NINJA</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="deckbar.css"><link rel="stylesheet" href="guide.css">
+</head><body>
+<header>
+<img src="logo.svg" class="brand" alt="sync ninja">
+<div class="grow"></div>
+<button id="osc"><i class="led"></i><span>djay</span><i data-ico="down"></i></button>
+<span class="divide"></span><button id="lang">中 / EN</button><span class="divide"></span>
+<button id="prefs" class="icon" data-ico="gear" data-tip="设置|Settings"></button>
+<button id="mini" data-ico="mini" data-tip="切换到浮窗 ⌘3|Float controls ⌘3"><span data-t="浮窗|Mini"></span></button>
+<button class="primary" id="showStage" data-ico="monitor" data-tip="显示舞台 ⌘2|Show stage ⌘2"><span data-t="显示舞台|Show Stage"></span></button>
+<button class="icon" id="full" data-ico="full" data-tip="舞台全屏 F|Full screen F"></button>
+</header>
+<main>
+<section class="deck">
+<div id="viewport">
+<iframe id="monitor" title="Stage" src="stage.html" tabindex="-1"></iframe>
+<div id="intro" hidden>
+  <h1 id="welcome"></h1><p id="connectText"></p>
+  <div class="row"><button id="setup" data-ico="radio"><span data-t="连接设置|Connection"></span></button>
+  <button id="startLocal" data-ico="open"><span data-t="打开歌曲|Open Song"></span></button></div>
+</div>
+<button id="resume" hidden data-t="恢复舞台  X|Restore stage  X"></button>
+</div>
+<div class="strip">
+  <i data-ico="spark"></i><label for="back" data-t="主题|Theme"></label>
+  <select id="back">
+    <option value="genre" data-t="跟随曲风|By genre"></option><option value="random" data-t="每首随机|Shuffle per track"></option>
+    <option value="static" data-t="电波|Signal"></option><option value="ascii" data-t="ASCII 湍流|ASCII Flux"></option><option value="mesh" data-t="粒子云|Particle cloud"></option><option value="warp" data-t="时空隧道|Time tunnel"></option><option value="tunnel" data-t="穿越|Hyperspace"></option>
+    <option value="psy" data-t="迷幻曼陀罗|Psytrance"></option>
+    <option value="trance" data-t="迷幻波纹|Trance"></option>
+    <option value="vinyl" data-t="黑胶唱片|Vinyl"></option><option value="album" data-t="专辑封面|Album cover"></option>
+    <option value="custom" data-t="自选图片|Custom image"></option><option value="black" data-t="纯黑|Black"></option>
+  </select>
+  <div class="grow"></div>
+  <span id="visualNote"></span>
+  <div id="albumLayout" class="segment" hidden role="group" data-tip="封面布局|Cover layout">
+    <button id="albumFill" data-t="铺满|Fill"></button>
+    <button id="albumFit" data-t="完整|Fit"></button>
+  </div>
+  <button id="replace" hidden data-ico="open"><span data-t="换图|Replace"></span></button>
+  <button id="lock" class="icon"></button>
+</div>
+<div class="strip lyrics">
+  <button id="find" data-ico="text" data-tip="查找或导入歌词 ⌘L|Find or import lyrics ⌘L"><span data-t="歌词|Lyrics"></span><i data-ico="down"></i></button>
+  <label class="lyricSwitch" data-tip="显示歌词  L|Show lyrics  L"><input id="showLyrics" type="checkbox" role="switch" checked><span data-t="显示歌词|Show lyrics"></span></label>
+  <span id="source"></span>
+  <div class="grow"></div>
+  <span id="timing" data-t="歌词偏移|Timing"></span>
+  <div id="offset" class="segment"><button data-ms="-100" data-tip="延后 100 毫秒 [|Delay 100 ms [">−</button><button data-ms="0" id="value" data-tip="重置|Reset">0 ms</button><button data-ms="100" data-tip="提前 100 毫秒 ]|Advance 100 ms ]">+</button></div>
+</div>
+</section>
+<aside>
+<nav class="segment"><button id="typeTab" class="active" data-t="字体|Type"></button><button id="motionTab" data-t="动效|Motion"></button></nav>
+<div id="inspector">
+<section id="type">
+<h2 class="row"><span data-t="歌词样式|Lyric style"></span><span class="grow"></span><span id="currentStyle" hidden></span></h2>
+<select id="style" class="wide">
+<option value="genre" data-t="跟随曲风|By genre"></option><option value="energy" data-t="跟随音乐能量|By energy"></option><option value="random" data-t="每首随机|Shuffle per track"></option>
+<option value="flow" data-t="滚动聚焦|Flow"></option><option value="center" data-t="居中重黑|Center"></option>
+<option value="ktv" data-t="复古 KTV|Retro KTV"></option>
+<option value="type" data-t="色块选词|Highlight"></option><option value="poem" data-t="宋体留白|Editorial"></option>
+<option value="cut" data-t="窄体海报|Poster"></option><option value="minimal" data-t="极简单行|Minimal"></option>
+</select>
+<label class="line"><span data-t="中文字体|Chinese"></span><select id="zhFont"></select></label>
+<label class="line"><span data-t="西文字体|Latin"></span><select id="enFont"></select></label>
+<div class="row"><button class="link" id="importFont" data-ico="plus"><span data-t="导入字体|Import font"></span></button><div class="grow"></div><button id="manageFont" class="link" hidden data-t="管理|Manage"></button></div>
+<hr>
+<label class="range"><span data-t="字号|Size"></span><input type="range" id="size" min="60" max="160"><output id="sizeValue"></output></label>
+<hr>
+<h2 class="row"><span data-t="颜色|Colors"></span><span class="grow"></span><span id="classicInk" hidden data-t="白蓝描边|Blue on white"></span><button id="palette" class="link" data-t="恢复默认|Reset"></button></h2>
+<label class="line" id="autoRow" hidden>
+<span class="trio" aria-hidden="true"><i></i><i></i><i></i></span>
+<select id="colorMode" data-tip="舞台与歌词配色|Stage and lyric colors">
+  <option value="cover" data-t="跟随封面|Match cover"></option>
+  <option value="theme" data-t="主题原色|Theme colors"></option>
+  <option value="manual" data-t="手动字色|Manual lyrics"></option>
+</select>
+</label>
+<label class="range"><span data-t="上句不透明度|Past opacity"></span><input id="sungOpacity" type="range" min="15" max="85"><output id="sungOpacityValue"></output></label>
+<div id="colors"></div>
+</section>
+<section id="motion" hidden>
+<label class="line"><span><strong data-t="动效|Effects"></strong><small id="flashHint" data-t="含循环频闪|Includes loop flashes"></small></span><input type="checkbox" id="fx" role="switch"></label>
+<label class="line"><strong data-t="歌词特效|Lyric FX"></strong>
+<select id="lyricFX">
+  <option value="auto" data-t="跟随曲风|By genre"></option>
+  <option value="random" data-t="每首随机|Shuffle per track"></option>
+  <option value="slice" data-t="信号撕裂|Signal tear"></option>
+  <option value="rgb" data-t="色差故障|RGB split"></option>
+  <option value="echo" data-t="多重残影|Echo trails"></option>
+  <option value="bounce" data-t="节拍弹跳|Beat bounce"></option>
+  <option value="off" data-t="关闭|Off"></option>
+</select></label>
+<label class="line" id="mixRow"><strong data-t="混音特效|Mix FX"></strong>
+<select id="mixFX">
+  <option value="genre" data-t="跟随曲风|By genre"></option>
+  <option value="random" data-t="每次混音随机|Shuffle per mix"></option>
+  <option value="fade" data-t="渐变叠化|Crossfade"></option>
+  <option value="intrusion" data-t="黑客入侵|Intrusion"></option>
+  <option value="rgb" data-t="RGB 错位|RGB split"></option>
+  <option value="tape" data-t="模拟磁带|VHS tape"></option>
+  <option value="cut" data-t="节拍硬切|Beat cut"></option>
+  <option value="add" data-t="叠加|Add"></option>
+  <option value="exclusion" data-t="排除|Exclusion"></option>
+  <option value="off" data-t="关闭|Off"></option>
+</select></label>
+<label class="line" id="shareRow"><span id="shareLabel"></span>
+<select id="mixSource">
+  <option value="level" data-t="跟随整体电平|Overall level"></option>
+  <option value="low" data-t="跟随低频|Low end"></option>
+</select></label>
+<label class="line" id="mixCoversRow"><strong data-t="混音时切回封面转场|Use covers during mixes"></strong><input type="checkbox" role="switch" id="mixCovers"></label>
+<div id="mixNote" class="note" hidden></div>
+<div class="line"><span data-t="曲风|Track profile"></span><span id="genre"></span></div>
+<canvas id="scope"></canvas>
+<div id="signal"></div>
+<div class="mapping"><i class="led"></i><span id="bassLabel"></span><i data-ico="arrow"></i><b data-t="冲击波|Shockwave"></b></div>
+<div class="mapping"><i class="led"></i><span id="hitLabel"></span><i data-ico="arrow"></i><b id="hitFX"></b></div>
+<div class="mapping" id="scratchMap"><i class="led"></i><span data-t="搓碟|Scratch"></span><i data-ico="arrow"></i><b data-t="双向扭曲|Directional warp"></b></div>
+<div class="mapping"><i class="led"></i><span data-t="循环|Loop"></span><i data-ico="arrow"></i><b id="loopTime"></b></div>
+<div class="mapping"><i class="led"></i><span data-t="电平|Level"></span><i data-ico="arrow"></i><b data-t="湍流强度|Turbulence"></b></div>
+<div class="mapping"><i class="led"></i><span id="mixName" data-t="双盘混音|Deck blend"></span><i data-ico="arrow"></i><b id="mixLabel"></b></div>
+<hr>
+<label class="range"><span data-t="强度|Intensity"></span><input id="intensity" type="range" min="0" max="160"><output id="intensityValue"></output></label>
+</section>
+</div>
+</aside>
+</main>
+<div id="deckbar" hidden></div>
+<footer>
+<button id="cover" data-tip="歌曲与封面|Track and artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/><path d="M9 18V6l11-3v12M9 10l11-3"/></svg></button>
+<button id="byline"><b id="title"></b><span id="artists"></span></button>
+<button id="openSong" class="icon" data-ico="open" data-tip="打开本地歌曲 ⌘O|Open local song ⌘O"></button>
+<button id="play" hidden class="icon" data-tip="播放或暂停 空格|Play or pause Space"></button>
+<time id="now">--:--</time><div id="timeline"><canvas id="wave"></canvas><input type="range" id="seek" step="0.01" min="0" max="1" value="0" hidden aria-label="Seek"></div><time id="end">--:--</time>
+<span class="divide"></span><span id="bpm">— BPM</span><span class="divide"></span>
+<select id="decks" aria-label="Deck"><option value="-1"></option><option value="0">Deck A</option><option value="1">Deck B</option><option value="2">Deck C</option><option value="3">Deck D</option></select>
+<button hidden id="returnLive" data-ico="radio"><span data-t="切回 djay|Use djay"></span></button>
+</footer>
+<div id="scrim" hidden></div>
+<section id="drawer" hidden role="dialog" aria-modal="true">
+<button class="icon close" data-ico="close" data-tip="关闭|Close"></button>
+<section id="guide" hidden aria-labelledby="guideTitle">
+<div class="guideHead"><img src="logo.svg" alt="SYNC NINJA"><button id="guideLang"></button></div>
+<h1 id="guideTitle"></h1>
+<div id="guidePick">
+<button class="guideChoice" id="guideDjay"><svg viewBox="0 0 32 32"><path d="M3 17h4l3-10 5 18 4-15 3 11 3-4h4"/></svg><span><strong>djay Pro</strong><small data-t="在这台 Mac 上接收 OSC|Receive OSC on this Mac"></small></span></button>
+<button class="guideChoice" id="guideSerato"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.6"/><circle cx="16" cy="16" r="3.4"/><path d="M8.8 16a7 7 0 0 1 7-7M23.2 16a7 7 0 0 1-7 7"/></svg><span><strong>Serato DJ Pro</strong><small data-t="用 Remote 同步唱盘，无需录屏|Sync decks via Remote without screen capture"></small></span></button>
+<button id="guideLocal" class="link" data-t="或者，打开一首本地歌曲|Or open a local track"></button>
+</div>
+<div id="guideSteps" hidden>
+<ol>
+<li><div id="guideOne"></div></li>
+<li><div id="guideTwo"></div><div class="endpoint row" id="guideEndpoint"><code id="guideCode"></code><button class="icon" data-ico="copy" id="guideCopy" data-tip="复制地址|Copy address"></button></div></li>
+<li><div id="guideThree"></div></li>
+</ol>
+<div id="guideReadout" role="status"><i></i><div><strong id="guideStatus"></strong><p id="guideHint"></p></div></div>
+</div>
+<div class="guideFoot"><button id="guideBack"></button><button id="guideFinish" class="primary"></button></div>
+</section>
+<section id="settings">
+<h1 data-t="设置|Settings"></h1>
+<h2 data-t="舞台输出|Stage output"></h2>
+<label class="line"><span data-t="显示器|Display"></span><select id="displays"></select></label>
+<label class="line"><span data-t="仅显示歌词和画面|Hide track details"></span><input type="checkbox" id="clean" role="switch"></label>
+<label class="range"><span data-t="封面虚化|Cover blur"></span><input id="blur" type="range" min="0" max="50"><output id="blurValue"></output></label>
+<div class="row"><button id="stageSwitch"></button><button id="black" data-t="舞台黑屏  X|Blackout  X"></button></div>
+<hr>
+<h2 data-t="自动匹配|Automatic matching"></h2>
+<label class="line"><span data-t="在线查找歌词|Look up lyrics online"></span><input type="checkbox" id="online" role="switch"></label>
+<label class="line"><span data-t="缺少内嵌封面时联网查找|Find missing artwork online"></span><input type="checkbox" id="artwork" role="switch"></label>
+<p data-t="启用后会向歌词或封面服务发送曲目信息。音频仅在本机处理。|Enabled services receive track metadata. Audio stays on this Mac."></p>
+<div class="row"><button id="library" data-ico="folder"><span data-t="本地曲库|Music folder"></span></button><button class="link" id="connection" data-t="音频来源|Audio source"></button></div>
+<hr>
+<button id="appInfo" data-tip="关于 SYNC NINJA|About SYNC NINJA">
+  <span>SYNC NINJA <span id="appVersion"></span></span>
+  <span class="appCredit"><span data-t="开发者|Developed by"></span> <b id="appDeveloper">DJ LOOP CHOKE</b></span>
+</button>
+</section>
+<section id="input">
+<h1 data-t="音频来源|Audio source"></h1>
+<button class="link" id="openGuide" data-t="打开连接指南|Connection guide"></button>
+<div class="row" id="sourceList"><button id="useLive">djay Pro</button><button id="useSerato">Serato DJ Pro</button><button id="pickSong" data-ico="open"><span data-t="本地歌曲|Open song"></span></button></div>
+<div class="sourceDetails" id="seratoDetails" hidden>
+<hr>
+<h2 class="row"><span>Serato DJ Pro 5</span><span id="seratoState"></span></h2>
+<p id="pairInstructions" data-t="在 Serato 的「设置 → 扩展包 → External Control」中选中下方编号，点一次「激活」。首次发现可能需要十几秒。|In Serato, go to Setup → Expansion Packs → External Control. Select the ID below and click Activate once. Discovery may take a few seconds."></p>
+<code class="endpoint" id="remoteID" hidden></code>
+<p id="remoteNote" hidden></p>
+<p class="endpoint" id="clockInfo"></p>
+<div id="opticalOptions">
+<label class="line"><strong data-t="备用 · 识别双盘窗口|Fallback · Read the deck window"></strong><input type="checkbox" role="switch" id="seratoClock"></label>
+<p data-t="未连接 Remote 时会读取演出记录。要识别时间，请使用双盘垂直布局并保持主窗口可见。授权录屏后，仅在本机识别 Serato 主窗口的曲名、艺人和计时。画面不保存、不上传。启用在线查找时会发送曲目信息。两盘同时播放时可点唱盘锁定歌词。|Without Remote, History provides track names. For timing, keep Serato visible in two-deck Vertical view. Screen Recording permission lets this app read titles, artists and timers locally from the Serato window only. No frames are saved or uploaded. Online lookups send track metadata. Click a deck to lock its lyrics during a mix."></p>
+</div>
+</div>
+<div class="sourceDetails" id="djayDetails">
+<hr>
+<h2 class="row"><span>djay Pro</span><span id="oscState"></span></h2>
+<p data-t="在 djay Pro 的「设置 → 高级」中启用 OSC，填写下方地址和端口。单盘播放中也可接入。|In djay Pro, open Settings → Advanced and enable OSC. Set the destination below. You can connect during single-deck playback."></p>
+<div class="row endpoint"><code>127.0.0.1</code><button id="copy" class="icon" data-ico="copy" data-tip="复制地址|Copy IP"></button><span class="grow"></span><code>UDP 10000</code></div>
+<p id="issue"></p><button id="rebind" data-t="重新监听|Restart receiver"></button></div>
+</section>
+<section id="files">
+<h1 data-t="本地曲库|Music library"></h1>
+<p data-t="按曲目资料匹配原文件，读取封面、波形、内嵌同步歌词和同名歌词文件。默认查找“音乐”、“下载”、“桌面”和已索引的外接磁盘。|Match original files for artwork, waveform, embedded and sidecar lyrics. The default search uses Music, Downloads, Desktop and indexed external drives."></p>
+<div id="folderPath"></div>
+<div class="row"><button id="folder" data-ico="folder"><span data-t="选择文件夹|Choose folder"></span></button><button id="defaultFolder" data-t="恢复默认|Reset"></button></div>
+<hr><div class="row release"><div id="matchArt" hidden></div><div><h2 id="matchTitle"></h2><p id="matchAlbum"></p></div></div><p id="matchInfo"></p>
+<div class="row"><button id="linkFile" data-t="关联原文件|Link original file"></button><button id="unlink" data-t="取消关联|Unlink"></button></div>
+</section>
+<section id="search">
+<h1 data-t="歌词|Lyrics"></h1><p id="context"></p>
+<form id="query"><input type="text" required id="qTitle" maxlength="256" autocomplete="off"><input type="text" id="qArtist" maxlength="256" autocomplete="off"><button class="primary" type="submit" data-ico="search" id="go"><span data-t="搜索|Search"></span></button></form>
+<div class="row"><button id="file" data-ico="open"><span data-t="导入歌词|Import lyrics"></span></button><span class="note">TTML · LRC · SRT · VTT</span></div>
+<div id="hits"></div>
+</section>
+<section id="fontManager"><h1 data-t="已导入的字体|Imported fonts"></h1><div id="fontList"></div></section>
+</section>
+<div id="toast" role="status"></div>
+<script src="js-yaml.min.js"></script><script src="lyrics.js"></script><script src="sources.js"></script>
+<script src="cue.js"></script><script src="live.js"></script><script src="themes.js"></script><script src="ui.js"></script><script src="palette.js"></script>
+<script src="deckmix.js"></script><script src="motion.js"></script><script src="deckbar.js"></script><script src="serato.js"></script><script src="guide.js"></script><script src="mini.js"></script><script src="app.js"></script>
+</body></html>

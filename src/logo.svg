@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1472" height="304" viewBox="-25 -37 736 152" role="img" aria-label="sync ninja"><title>sync ninja</title>
+<g transform="skewX(-14)" fill-rule="evenodd">
+<g fill="#ffffff">
+  <path id="s" d="M77 0V9L60 19H33Q28 19 28 24V25Q28 29 33 30L59 34Q76 37 76 53V62Q76 84 52 84H0V75L16 65H46Q51 65 51 60V59Q51 55 46 54L19 50Q3 47 3 32V23Q3 0 26 0Z"/>
+  <path id="y" transform="translate(84)" d="M0 0H25V55Q25 63 33 63H55V0H80V85Q80 109 56 109H5V99L21 89H47Q55 89 55 81V79Q49 84 40 84H22Q0 84 0 62Z"/>
+  <path id="n" transform="translate(173)" d="M0 0H18L21 10Q28 0 39 0H58Q81 0 81 23V84H56V29Q56 21 48 21H37Q25 21 25 34V84H0Z"/>
+  <path id="c" transform="translate(263)" d="M72 0V11L56 21H35Q25 21 25 31V53Q25 63 35 63H72V74L56 84H26Q0 84 0 59V26Q0 0 26 0Z"/>
+</g>
+<g fill="#ff2922">
+  <path id="nin-1" transform="translate(370)" d="M0 0H18L21 10Q28 0 39 0H58Q81 0 81 23V84H56V29Q56 21 48 21H37Q25 21 25 34V84H0Z"/>
+  <path id="i" transform="translate(462)" d="M0 0H25V84H0ZM0-25L25-34V-9H0Z"/>
+  <path id="nin-2" transform="translate(498)" d="M0 0H18L21 10Q28 0 39 0H58Q81 0 81 23V84H56V29Q56 21 48 21H37Q25 21 25 34V84H0Z"/>
+  <path id="j" transform="translate(590)" d="M0 0H25V84Q25 109 1 109H-16V91H-11Q0 91 0 81ZM0-25L25-34V-9H0Z"/>
+  <path id="a" transform="translate(624)" d="M7 0H57Q81 0 81 24V84H63L60 75Q53 84 41 84H22Q0 84 0 64V55Q0 36 21 34L56 31V27Q56 19 47 19H7ZM56 47L33 50Q25 51 25 57V59Q25 66 32 66H42Q56 66 56 53Z"/>
+</g></g></svg>

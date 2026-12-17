@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.syncninja.stage</string>
+<key>CFBundleDisplayName</key><string>SYNC NINJA</string>
+<key>CFBundleName</key><string>SYNC NINJA</string>
+<key>CFBundleExecutable</key><string>SYNC NINJA</string>
+<key>CFBundleShortVersionString</key><string>1.4.5</string>
+<key>CFBundleVersion</key><string>145</string>
+<key>SyncNinjaDeveloper</key><string>DJ LOOP CHOKE</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>SyncNinja.icns</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+</dict></plist>
