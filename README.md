@@ -1,71 +1,104 @@
-<p align="center"><img src="src/mark.svg" alt="SYNC NINJA" width="104"></p>
-
-<h1 align="center">SYNC NINJA</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/logo.svg">
+    <img src="docs/wordmark-light.svg" width="282" alt="SYNC NINJA">
+  </picture>
+</h1>
 
 <p align="center"><strong>Live lyrics and visuals for djay Pro and Serato DJ Pro</strong><br>
-macOS 13+ · Apple silicon & Intel · English / 中文 · By DJ LOOP CHOKE</p>
+Put the chorus on the big screen. Keep the next line over your decks.</p>
 
-<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">Latest release</a> · <a href="Quick-Start.md">中文使用指南</a> · <a href="OSC-Visuals.md">联动效果与信号</a> · <a href="LICENSE">MIT</a></p>
+<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.4.9/SYNC-NINJA-1.4.9-macOS-universal.zip"><strong>Mac app · 1.4.9 ZIP</strong></a> · <a href="README.zh-CN.md">中文介绍</a> · <a href="docs/README.md">Stage gallery</a> · <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">Latest release</a></p>
 
-![SYNC NINJA running with two decks and word-timed lyrics](docs/console.jpg)
+<p align="center"><strong>11</strong> stage themes &nbsp; · &nbsp; <strong>4</strong> color modes &nbsp; · &nbsp; <strong>8</strong> lyric styles &nbsp; · &nbsp; <strong>4</strong> lyric effects &nbsp; · &nbsp; <strong>7</strong> mix transitions</p>
 
-Keep the DJ app full screen, put the lyrics on the audience display, and use **Mini** to read the current and next lines without leaving the mix. Click its magnifier for 150% zoom or drag the bottom grip to see up to 12 cues. SYNC NINJA follows the DJ app’s playhead. You can seek, loop and scratch while the stage stays in time.
+<p align="center">
+  <a href="docs/README.md"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/stage.jpg">
+    <img src="docs/stage-live.webp" width="100%" alt="Five clean Stage captures. Signal, Particle cloud, Vinyl, Hyperspace karaoke and Time tunnel">
+  </picture></a><br>
+  <sub>Five themes in 12.5 seconds · <a href="docs/README.md">See all 11 themes as stills</a></sub>
+</p>
 
-让 DJ 软件保持全屏，用独立舞台给观众显示歌词。按 **⌘3** 切到浮窗，同时看当前句和下一句。点放大镜放大浮窗，下拉底边查看更多歌词。支持中英文切换、繁体字回退和自定义字体。[查看中文界面](docs/console-zh.jpg)
+## From the booth to the big screen
 
-## Get started
+Keep your DJ app full screen. Send **Stage** to a projector, LED wall or streaming window. Jump to a cue, change tempo or loop a hook. The lyrics follow the deck. By default, the crowd sees only the words and visuals.
 
-1. On macOS 13 or later, unzip the [Universal Mac release](https://github.com/harrychen501-debug/sync-ninja/releases/latest) and drag **SYNC NINJA.app** to Applications. The app is ad-hoc signed and has no Apple notarization. If macOS blocks the app, review [Apple’s guidance](https://support.apple.com/102445) and verify the download.
-2. Pick a source in the first-run guide. Open the source menu at any time to see the guide again.
-3. Load a track and check the highlighted deck. Press **⌘2** for the stage and double-click it to enter full screen. Choose the audience display in Settings.
-4. From 1.4.8 onwards, open **Settings → Check for updates** and choose **Update & restart**. Sparkle verifies the signed GitHub feed and archive. If audio is playing or the stage is open, wait until the break and choose **Restart to install**. Checks run only on request.
-
-首次安装请解压通用版 ZIP，把 **SYNC NINJA.app** 拖进「应用程序」。支持 Apple 芯片和 Intel Mac，系统需为 macOS 13 或更高版本。应用尚未经过 Apple 公证。[首次打开说明](https://support.apple.com/zh-cn/102445) · [连接与更新指南](Quick-Start.md)
-
-| Source | Connection on this Mac | How the app follows a mix |
-| --- | --- | --- |
-| **djay Pro** | In Settings → Advanced → OSC, send to `127.0.0.1`, UDP port `10000`. | Channel meters, available mixer values, Neural Mix vocal controls and lyric timing help choose a deck. |
-| **Serato DJ Pro 5** | Select Serato in SYNC NINJA. In Expansion Packs → External Control, activate the matching ID. | Remote supplies playheads. The A/B split uses the crossfader and channel fader positions when available. It estimates the balance and cannot measure speaker output. |
-| **Local file** | Press **⌘O** and choose audio. Playback starts immediately. | The app uses the file’s own clock. Press Space to pause. |
-
-The console lists up to four loaded decks. Click a deck to lock lyrics to it and click again to return to Auto. Serato’s A/B percentages are hidden when C or D is playing. Fallback window recognition is optional and requires Screen Recording permission. It runs locally when Remote timing is unavailable.
-
-> **Flashing visuals** · Each loop return flashes the current cover’s primary color. Short loops can produce rapid flashes. Turn off **Motion → Effects** before showing the stage if flashes are unsuitable. Timed lyrics continue to work.<br>
-> **频闪提示** · 每次循环回跳都会闪一次当前封面主色。短循环会快速闪烁。需要避免频闪时，请在打开舞台前关闭「动效」总开关，歌词仍会同步。
-
-## During a set
-
-<img align="right" width="315" src="docs/mini.png" alt="Floating panel with two decks, the current and next lyrics, timing adjustment, lyrics and effects switches">
-
-| Shortcut in SYNC NINJA | Action |
+| **Club sets** | **Karaoke nights** |
 | --- | --- |
-| **⌘1** · **⌘2** · **⌘3** | Console · Stage · Mini |
-| **⌘L** | Find or import lyrics |
-| **[** · **]** | Delay or advance by 100 ms |
-| **F** · **H** | Full screen · Track info |
-| **L** · **X** | Lyrics · Stage blackout |
+| [![Poster lyrics in a blue particle field](docs/particles.webp)](docs/particles.webp) | [![Blue timing sweep over two outlined lines](docs/karaoke.webp)](docs/karaoke.webp) |
+| Put the hook on the wall with **Poster**. Switch to **Slogan** to punch out each repeat when a phrase comes around three times or more. | Pair **Retro KTV** with **Theme colors** for a blue sweep across outlined white lyrics. The next line is already there when the room comes in. |
+| **Vinyl sets** | **Streams and instrumentals** |
+| [![Turn it up next to a record with cover art on the label](docs/vinyl-red.webp)](docs/vinyl-red.webp) | [![Full-screen particles without a lyric layer](docs/instrumental.webp)](docs/instrumental.webp) |
+| **Vinyl** turns the artwork into a record label. The platter follows the playhead, including a backspin. | Capture the separate Stage window in your streaming app. Press **L** to drop the words and keep the visuals moving. |
+
+Choose from **7 real-time visual effects**, a **spinning vinyl record** and **3 backgrounds** (album cover, custom image or black). Lock a favorite, follow the genre or shuffle with each new track. [Explore all 11 themes](docs/README.md)
+
+## One theme, a new palette on every track
+
+Both tracks use **Signal**. The artwork takes the same scan lines from blue and violet to lime and cyan.
+
+| *Ultraviolet* | *After Hours* |
+| --- | --- |
+| [![Blue and violet Signal with the current line in focus](docs/signal.webp)](docs/signal.webp) | [![A green and cyan Signal with one line of lyrics](docs/signal-green.webp)](docs/signal-green.webp) |
+
+**Match cover** builds an eight-color palette from the artwork. **Auto colors** rotates the lyric colors and checks the brightness behind the words. **Theme colors** keeps the original palette. **Manual lyrics** puts you in control of each text color.
+
+Pick from **8 lyric styles**, import your own fonts and add **Signal tear**, **RGB split**, **Echo trails** or **Beat bounce**. Styles can follow the genre, shuffle per track or respond to the energy of a local audio file.
+
+## Mix the screens with the decks
+
+| A · ASCII Flux | Crossfade | B · Time tunnel |
+| --- | --- | --- |
+| ![Deck A leads](docs/mix-a.webp) | ![Both themes overlap](docs/mix-ab.webp) | ![Deck B leads](docs/mix-b.webp) |
+
+Blend live scenes with **Crossfade**, **Add** or **Exclusion**. Use **Intrusion**, **RGB split**, **VHS tape** or **Beat cut** to trade full-screen time on the beat. Pick a transition, follow the incoming genre or shuffle once per mix.
+
+Turn on **Use covers during mixes** for **10 theme-specific transitions** into and out of the artwork. Particles assemble the picture, a vinyl label zooms forward and a tunnel opens into the sleeve. In Album cover mode the two sleeves mix directly.
+
+## Keep the next cue in sight
+
+[![The DJ console with two loaded decks and the ASCII Flux stage preview](docs/console.jpg)](docs/console.jpg)
+
+<img src="docs/mini.png" align="right" width="302" alt="Mini with two decks and the current and next lyrics">
+
+**⌘1 Console** previews the output and shows up to four loaded decks. Click a deck to pin the lyrics. Click again to follow the mix.
+
+**⌘2 Stage** opens the audience window. Double-click it for full screen.
+
+**⌘3 Mini** floats over the decks. Read ahead, nudge timing in 100 ms steps or toggle lyrics and effects. Zoom to 150% or pull down for up to 12 lines.
 
 <br clear="right">
 
-Put a timed `.ttml`, `.lrc`, `.srt` or `.vtt` file beside the audio, with the same base name. The app also reads time-stamped lyrics embedded in local audio files. Your manual choice takes priority, followed by a matching sidecar and then embedded lyrics. Word-level timing is used when present. A line stays fully opaque until it scrolls up and shrinks. Retro KTV uses a blue sweep over outlined white text. You can turn off the lyric layer for instrumental tracks.
+## Play your first track
 
-**Type → Slogan** cuts long lines into short phrases. A single word or a two-word hook fills the screen. A repeated word or phrase gets a separate hit for each occurrence from three repetitions on. With word timing, hits follow the vocal. With line timing, split points are estimates within the line.
+**macOS 13+ · Apple silicon and Intel · English and Chinese**<br>
+Unzip the [Mac app](https://github.com/harrychen501-debug/sync-ninja/releases/latest), move it to Applications and choose a source in the setup guide. The app is ad hoc signed and has no Apple notarization. [First launch on macOS](https://support.apple.com/102445)
 
-**Type → Colors → Auto colors** cycles through the cover palette and checks how the text reads against the scene. Commas, full stops and enumeration commas stay out of the displayed lyrics in all three views. Source files and cue times stay intact.
+| Source | Connect on this Mac |
+| --- | --- |
+| **djay Pro** | In Settings → Advanced → OSC, send to `127.0.0.1` on UDP port `10000`. Available channel levels and vocal controls help select the lyric deck. |
+| **Serato DJ Pro 5** | Select Serato, then activate the matching ID under Expansion Packs → External Control. Serato Remote supplies deck positions. A/B balance is estimated from available faders. |
+| **Local audio** | Press **⌘O** to open a song. Playback starts immediately. Use **Space** to pause. |
 
-![Chinese lyrics on the independent stage with the Psytrance theme](docs/stage.jpg)
+SYNC NINJA looks for timed lyrics automatically. For a prepared set, put a matching **LRC, TTML, SRT or VTT** file beside the audio or press **⌘L** to import one. Embedded timed lyrics also work. Word timestamps give the most precise sweep. With line timing, the app estimates progress within each line.
 
-Each deck renders its own live scene. **Crossfade** moves directly between them, even without album art. **Add** brightens the overlapping images. **Exclusion** mixes the corresponding color channels at the midpoint and returns to the original picture at either end. Intrusion, RGB split, VHS tape and Beat cut divide the time on each beat between two full-screen scenes. Low-band weighting needs both original audio files and valid positions.
+> **Flashing visuals** · Short loops can trigger rapid flashes. To avoid them, turn off **Motion → Effects** before opening Stage. Lyrics stay in sync.
 
-**Lyric FX** and **Mix FX** can each follow genre tags. **Shuffle per track** chooses a lyric effect once for each loaded song. **Shuffle per mix** chooses one of the seven transitions when a new mix begins. Brief level dips and fader reversals keep that choice. The console and both displays share it.
+<details>
+<summary>Updates, privacy and compatibility</summary>
 
-Enable **Motion → Use covers during mixes** to switch to artwork when both covers are ready. Each theme has its own transition. Vinyl zooms through the center label, Particle cloud assembles the image from colored points, and Psytrance unwinds a kaleidoscope. Beat cuts wait until the artwork is in place. When the mix ends, the active theme returns from the current transition frame. Selecting **Album cover** directly keeps the covers on screen.
+- From 1.4.8, choose **Settings → Check for updates → Update & restart**. Sparkle verifies the signed GitHub release. If a deck is playing or Stage is open, confirm the restart during a break.
+- Waveform analysis runs locally. Online lyric and artwork lookups send track metadata to external providers. Disable them separately in Settings for an offline set. Manual searches send your query. [Providers and licenses](THIRD_PARTY_NOTICES.md)
+- Missing source files can limit analysis and cover matching. Low-end weighting needs both audio files and valid positions. Serato A/B balance is hidden when C or D plays. Optional Serato window recognition requires Screen Recording permission.
+- Tested with djay Pro 6.0.2 and Serato DJ Pro 5.0.0. Two Serato decks were tested live and four-deck transitions with simulated input. [Signal coverage](OSC-Visuals.md) · [How the examples were captured](docs/README.md)
 
-默认从上一首的主题直接混到下一首。打开 **动效 → 混音时切回封面转场** 后，两张封面都就绪才切入各自的专属过渡。混音结束后，画面自动回到当前主题。[查看全部主题的过渡说明](Quick-Start.md#混音与封面转场)
+</details>
 
-## Build from source
+<details>
+<summary>Build and test on macOS</summary>
 
-Use the Xcode Command Line Tools on macOS. Fonts and JavaScript dependencies are included. The first build downloads [Sparkle 2.11.0](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.0) from the official release and verifies its pinned SHA-256. To build offline, point `SPARKLE_ARCHIVE` at the official Sparkle-2.11.0.tar.xz file.
+Install the Xcode Command Line Tools. The build downloads [Sparkle 2.11.0](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.0) and checks its pinned SHA-256. For offline builds, set `SPARKLE_ARCHIVE` to the official `Sparkle-2.11.0.tar.xz` file.
 
 ```sh
 git clone https://github.com/harrychen501-debug/sync-ninja.git
@@ -74,22 +107,10 @@ bash build.sh
 open "SYNC NINJA.app"
 ```
 
-The script builds and verifies a locally signed Universal 2 app with arm64 and x86_64 slices. Pass a different path ending in `.app` to select another destination. The distributed binary was tested on Apple silicon.
+The build creates a locally signed Universal 2 app. For the [test suite](tests/README.md), use Node.js 18+ on a logged-in Mac and run `bash test.sh "SYNC NINJA.app"`.
 
-For [regression checks](tests/README.md), use Node.js 18+ on a logged-in Mac. No extra packages, DJ software or songs are needed.
+</details>
 
-```sh
-bash test.sh "SYNC NINJA.app"
-```
+**By DJ LOOP CHOKE** · [MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [中文使用指南](Quick-Start.md)
 
-## Privacy and compatibility
-
-- Audio analysis and optional Serato window recognition run on the Mac. Automatic lyric and artwork lookups send track metadata to external providers. You can disable these lookups separately in Settings. Manual searches use the search terms you enter. See the [provider list](THIRD_PARTY_NOTICES.md).
-- The app can read the original recording for artwork, embedded timed lyrics, waveform and low-band analysis. Automatic matching uses Music, Downloads, Desktop and indexed local drives. You can restrict it to a selected music folder. Streaming tracks or moved files may lack these features. For offline use, provide local audio and timed lyrics, and disable online lookup.
-- Tested with djay Pro 6.0.2 and Serato DJ Pro 5.0.0. Two loaded Serato decks were checked live. Four-deck transitions were checked with synthetic events. See [signal coverage](OSC-Visuals.md) for the differences between sources.
-
-## Contributing and credits
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the source map, build checks and bug reports. Screenshots show generated covers and original example lines. Please avoid posting your library, real lyrics, device identifiers or raw performance logs.
-
-Developed by **DJ LOOP CHOKE**. Original code is released under the [MIT License](LICENSE). Fonts, Sparkle, js-yaml and the serato-connect adaptation retain their [respective notices](THIRD_PARTY_NOTICES.md). This is an independent project unaffiliated with Algoriddim or Serato.
+An independent project unaffiliated with Algoriddim or Serato.
