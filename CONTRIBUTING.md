@@ -28,3 +28,19 @@ The controller owns track selection and timing. Mini forwards actions and receiv
 When relevant, include the active decks, Auto or lock state, expected lyric or artwork change and what actually appeared. Reproduce with a short original or synthetic sample. Redact personal paths, track names, device numbers and account details from screenshots. Do not post raw Remote or OSC captures, library databases, private recordings or copyrighted songs.
 
 For a timing issue, state whether the source was playing, paused, looping, scratching or seeking. A small table of relative event times is often enough for another contributor to recreate it.
+
+## Publishing an update
+
+The framework and its command-line tools come from the same SHA-256-pinned [Sparkle release](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.0). Normal builds need no signing key. A release maintainer needs the matching EdDSA key in their login Keychain under the account local.syncninja.stage.releases.
+
+1. Increase CFBundleVersion and CFBundleShortVersionString in src/Info.plist. Update the version shown by the About page, documentation and regression fixtures.
+2. Run the following commands in a clean checkout, using a new build directory.
+
+    bash build.sh --release "build/SYNC NINJA.app"
+    bash test.sh "build/SYNC NINJA.app"
+    (cd build && shasum -a 256 -c SHA256SUMS.txt)
+
+3. Test a previous build in isolation. Check the update path with a paused transport and while the stage is open. Also verify rejection of a modified archive.
+4. Create a GitHub release tagged v followed by CFBundleShortVersionString. Attach the Universal ZIP, appcast.xml and SHA256SUMS.txt together. The signed feed must stay byte-for-byte unchanged. Confirm it is the latest stable release and verify the downloaded ZIP.
+
+For a fork, replace the signing identity, update URLs in src/Info.plist, src/AppUpdates.swift and build.sh, and use a separate bundle identifier and Sparkle Keychain account. See [Sparkle publishing](https://sparkle-project.org/documentation/publishing/). Never commit or distribute a private signing key.

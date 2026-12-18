@@ -9,6 +9,10 @@ SYNC NINJA is developed by DJ LOOP CHOKE. The original project code is covered b
 | [serato-connect 1.4.6](https://github.com/chrisle/serato-connect) | Read-only Swift adaptation of the local Remote connection by Chris Le | [MIT](src/SeratoRemote-LICENSE.txt) |
 | [js-yaml 4.1.1](https://github.com/nodeca/js-yaml) | Parsing word-timed lyric data | [MIT](src/js-yaml-LICENSE.txt) |
 
+## App updates
+
+The build downloads [Sparkle 2.11.0](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.0). The application includes the framework and its full [license and third-party notices](https://github.com/sparkle-project/Sparkle/blob/2.11.0/LICENSE) in Contents/Resources/Sparkle-LICENSE.txt. A user-initiated update check connects to GitHub Releases. The update driver does not send music, lyrics or deck data.
+
 ## Fonts
 
 All seven font files ship with their embedded notices and the SIL Open Font License 1.1. The file names identify the exact styles bundled with this release.
