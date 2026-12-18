@@ -1,6 +1,6 @@
 # The three views
 
-These captures use the SYNC NINJA 1.4.3 renderer with generated artwork and original sample lines.
+These captures use the SYNC NINJA 1.4.9 renderer with generated artwork and original sample lines.
 
 ## Console
 
@@ -12,7 +12,7 @@ The operator can preview the lyrics, see the loaded decks, select a theme and ad
 
 ## Mini
 
-The floating panel shows the active lyric and deck state over a full-screen DJ window.
+The floating panel shows the current and upcoming lyrics and deck state over a full-screen DJ window. Click the magnifier to enlarge it or drag its bottom edge to show more lines. Double-click the grip to return to two cues.
 
 <img src="mini.png" width="344" alt="Floating controls">
 
