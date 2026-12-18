@@ -98,7 +98,7 @@ function suspendDjay(staleAt){
     lost=true;
     d.suspended={time:d.time,at:d.at,playing:d.playing};
     Object.assign(d,{playing:false,played:null,hasMeter:false,envelope:null,lastSound:null,
-      lastWrap:0,measured:0,scratchAt:0,cueAt:0,rise:0,rew:0,pushes:0,phase:null});
+      lastWrap:0,measured:0,loopSpan:0,scratchAt:0,cueAt:0,rise:0,rew:0,pushes:0,phase:null});
   }
   if(!lost)return;
   candidate=-1;vocalLeader=false;
@@ -122,7 +122,7 @@ function forgetSong(d){
   const genre=d.genre;
   clearTrackMedia(d);
   Object.assign(d,{genre,key:'',state:'',source:'',rows:[],offset:0,artKey:'',looking:false,
-    lastWrap:0,shownWrap:0,measured:0,waitCache:false,token:d.token+1});
+    lastWrap:0,shownWrap:0,measured:0,loopSpan:0,waitCache:false,token:d.token+1});
 }
 function unloadDeck(d){
   forgetSong(d);
@@ -280,13 +280,16 @@ function ingest(batch) {
       case 'loop/active':
         if(!+v){
           if(show&&d.loop)broadcast({name:'stop'});
-          d.a=null;d.b=null;d.lastWrap=d.shownWrap=d.measured=0;
+          d.a=null;d.b=null;d.lastWrap=d.shownWrap=d.measured=d.loopSpan=0;
         }
         d.loop=!!+v;break;
       case 'playback/time': {
         if(!Number.isFinite(+v))break;
         resumePosition(d,+v,ms);
         const delta=+v-d.time, dt=(ms-d.at)/1000;
+        const span=d.loop&&d.a!=null&&d.b>d.a?d.b-d.a:0;
+        const tempo=d.base||d.bpm;
+        const length=span||(d.loop&&d.beats>0&&tempo>0?60*d.beats/tempo:0);
         if(d.at && dt<.32){
           if(delta>.001&&delta<.65)d.advancedAt=ms;
           if(d.played===null) {
@@ -295,19 +298,20 @@ function ingest(batch) {
           }
           let wrapped=false;
           if(d.loop && d.playing){
-            const span=d.a!=null && d.b>d.a ? d.b-d.a : 0;
-            // A cue jump can precede the loop-off packet. Only accept returns
-            // inside the loop and reject seeks much larger than a beat-based span.
-            const estimated=d.beats>0 && (d.base||d.bpm)>0 ? 60*d.beats/(d.base||d.bpm) : 0;
             const rate=d.base&&d.bpm?d.bpm/d.base:1;
-            const length=span||estimated;
+            // On a length change the preceding sample still belongs to
+            // the old interval. Accept it only if it completes that cycle
+            // and arrives near the start of the new one.
+            const resized=length>0&&d.loopSpan>length*1.1&&delta<0&&
+              Math.abs(dt*rate-delta-d.loopSpan)<=Math.min(.04,d.loopSpan*.22)&&
+              (!span||Math.abs(d.a-d.loopIn)<.02&&+v>=d.a-.012&&+v<=d.a+span*.55);
             const inside=!span||d.time>=d.a-.012 && d.time<=d.b+.012 && +v>=d.a-.012 && +v<=d.b+.012;
             const crossing=span?d.time>=d.a+span*.45&&+v<=d.a+span*.55:true;
             // At short subdivisions, consecutive packets can straddle an
             // entire cycle yet show a positive delta. Require both bounds
             // and a full cycle of missing transport time to count that case.
             const skipped=span&&dt*rate>=span*.82&&Math.abs(dt*rate-delta-span)<span*.24;
-            wrapped=!!inside&&(length?
+            wrapped=!!resized||!!inside&&(length?
               (crossing&&delta<-.2*length&&-delta<=length+.012)||skipped:delta<-.025);
             if(wrapped){
               if(d.lastWrap&&ms>d.lastWrap+15)d.measured=(ms-d.lastWrap)/1000;
@@ -333,6 +337,7 @@ function ingest(batch) {
             d.rew=0;d.scratchAt=0;d.pushes=0;
           }
         }
+        d.loopSpan=d.playing?length:0;d.loopIn=d.a;
         d.time=+v;d.at=ms;
       }break;
     }

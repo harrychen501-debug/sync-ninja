@@ -196,7 +196,7 @@ function seratoRemote(packet){
   for(const row of stFeed){
     const d=stDecks[row.deck];
     if(!d?.remote||d.entryID!==row.entryID)continue;
-    if(!row.loop)d.lastWrap=d.shownWrap=d.measured=0;
+    if(!row.loop)d.lastWrap=d.shownWrap=d.measured=d.loopSpan=0;
     d.loop=!!row.loop;d.beats=row.beats>0?row.beats:0;
     if(!Number.isFinite(row.position)||d.remoteSeq===row.sequence)continue;
     const previous=d.clockPoint;
@@ -208,14 +208,18 @@ function seratoRemote(packet){
     d.synchronized=true;d.playing=Math.abs(rate)>.0001;
     d.base=d.bpm>0&&rate>.2&&rate<3?d.bpm/rate:d.bpm;
     d.time=Math.max(0,seconds);
+    const priorSpan=d.loopSpan;
+    const length=d.loop&&d.beats>0&&d.base>0?60*d.beats/d.base:0;
+    d.loopSpan=rate>0?length:0;
     if(previous){
       const elapsed=(at-previous.at)/1000;
       const delta=seconds-previous.seconds;
       // Loop and roll report a beat length but no absolute in/out pair.
       // Reject transport seeks and reverse scratching, including on pause.
-      const length=d.beats>0&&d.base>0?60*d.beats/d.base:0;
+      const resized=length>0&&priorSpan>length*1.1&&
+        Math.abs(elapsed*previous.rate-delta-priorSpan)<=Math.min(.04,priorSpan*.22);
       if(d.loop&&rate>0&&previous.rate>0&&elapsed<.45&&delta<-.003&&
-         (!length||(-delta<=length+.022&&-delta>length*.12))){
+         (resized||!length||(-delta<=length+.022&&-delta>length*.12))){
         if(d.lastWrap&&at>d.lastWrap+15)d.measured=(at-d.lastWrap)/1000;
         d.lastWrap=at;
       }else if(Math.abs(delta-elapsed*previous.rate)>.38)d.cueAt=at;
