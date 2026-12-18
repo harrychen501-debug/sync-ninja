@@ -2,35 +2,91 @@
 
 [English](../README.md) · [中文介绍](../README.zh-CN.md) · [连接与设置](../Quick-Start.md)
 
-These are full frames from the SYNC NINJA 1.4.9 Stage renderer. The default **Hide track details** setting keeps the title, artwork badge and transport bar off the audience screen. Open any frame for a closer look.
+Explore all **11 themes** and **8 lyric styles** in full frames from SYNC NINJA 1.4.9. The examples use the default audience view with **Hide track details** on. Click a frame to see it at full size.
 
-以下画面来自 1.4.9 独立舞台，保留了默认的「仅显示歌词和画面」。每张图都能点开查看，主题下方列出了搭配的歌词样式。
+这里展示了 **11 种主题和 8 种歌词样式**。画面来自 1.4.9 独立舞台，保留默认的「仅显示歌词和画面」。点图可放大。
 
 ## 11 themes · 11 种舞台主题
 
-| **Signal · 电波** | **ASCII Flux · ASCII 湍流** |
-| --- | --- |
-| [![Signal with a single large word over red scan lines](stage.jpg)](stage.jpg) | [![Take it higher in poster type over a field of orange characters](ascii.webp)](ascii.webp) |
-| Slogan · 标语快切 | Poster · 窄体海报 |
-| **Particle cloud · 粒子云** | **Time tunnel · 时空隧道** |
-| [![Into the blue on a moving field of particles](particles.webp)](particles.webp) | [![All night with light trails converging behind the words](tunnel.webp)](tunnel.webp) |
-| Poster · 窄体海报 | Slogan · 标语快切 |
-| **Hyperspace · 穿越** | **Vinyl · 黑胶唱片** |
-| [![Blue text sweeps across two lines of outlined white karaoke lyrics](karaoke.webp)](karaoke.webp) | [![Your hand in mine beside a rotating record](vinyl.webp)](vinyl.webp) |
-| Retro KTV · 复古 KTV | Flow · 滚动聚焦 |
-| **Trance · 迷幻波纹** | **Psytrance · 迷幻曼陀罗** |
-| [![Serif lyrics over pale ripples](trance.webp)](trance.webp) | [![A kaleidoscope fills the entire screen with lyrics off](psytrance.webp)](psytrance.webp) |
-| Editorial · 宋体留白 | Lyrics off · 仅画面 |
-| **Custom image · 自选图片** | **Black · 纯黑** |
-| [![Centered lyrics over an original abstract image](custom.webp)](custom.webp) | [![Echo trails behind Louder against pure black](black.webp)](black.webp) |
-| Center · 居中重黑 | Slogan + Echo trails · 标语快切与多重残影 |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="stage.jpg"><img src="stage.jpg" width="100%" alt="Signal with a single large word over red scan lines"></a><br>
+      <b>Signal · 电波</b><br>
+      <sub>Slogan · 标语快切</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="ascii.webp"><img src="ascii.webp" width="100%" alt="Take it higher in poster type over a field of orange characters"></a><br>
+      <b>ASCII Flux · ASCII 湍流</b><br>
+      <sub>Poster · 窄体海报</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="particles.webp"><img src="particles.webp" width="100%" alt="Into the blue on a moving field of particles"></a><br>
+      <b>Particle cloud · 粒子云</b><br>
+      <sub>Poster · 窄体海报</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="tunnel.webp"><img src="tunnel.webp" width="100%" alt="All night with light trails converging behind the words"></a><br>
+      <b>Time tunnel · 时空隧道</b><br>
+      <sub>Slogan · 标语快切</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="karaoke.webp"><img src="karaoke.webp" width="100%" alt="Blue text sweeps across two lines of outlined white karaoke lyrics"></a><br>
+      <b>Hyperspace · 穿越</b><br>
+      <sub>Retro KTV · 复古 KTV</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="vinyl.webp"><img src="vinyl.webp" width="100%" alt="Your hand in mine beside a rotating record"></a><br>
+      <b>Vinyl · 黑胶唱片</b><br>
+      <sub>Flow · 滚动聚焦</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="trance.webp"><img src="trance.webp" width="100%" alt="Serif lyrics over pale ripples"></a><br>
+      <b>Trance · 迷幻波纹</b><br>
+      <sub>Editorial · 宋体留白</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="psytrance.webp"><img src="psytrance.webp" width="100%" alt="A kaleidoscope fills the entire screen with lyrics off"></a><br>
+      <b>Psytrance · 迷幻曼陀罗</b><br>
+      <sub>Lyrics off · 仅画面</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="custom.webp"><img src="custom.webp" width="100%" alt="Centered lyrics over an original abstract image"></a><br>
+      <b>Custom image · 自选图片</b><br>
+      <sub>Center · 居中重黑</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="black.webp"><img src="black.webp" width="100%" alt="Echo trails behind Louder against pure black"></a><br>
+      <b>Black · 纯黑</b><br>
+      <sub>Slogan + Echo trails · 标语快切与多重残影</sub>
+    </td>
+  </tr>
+</table>
 
 **Album cover · 专辑封面** offers two layouts. Use **Fit** to show the whole sleeve or **Fill** to take it edge to edge.
 
-| Fit · 完整 | Fill · 铺满 |
-| --- | --- |
-| [![A full square sleeve next to rolling lyrics](album.webp)](album.webp) | [![The same sleeve fills the frame behind a single lyric](album-fill.webp)](album-fill.webp) |
-| Flow · 滚动聚焦 | Minimal · 极简单行 |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="album.webp"><img src="album.webp" width="100%" alt="A full square sleeve next to rolling lyrics"></a><br>
+      <b>Fit · 完整</b><br>
+      <sub>Flow · 滚动聚焦</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="album-fill.webp"><img src="album-fill.webp" width="100%" alt="The same sleeve fills the frame behind a single lyric"></a><br>
+      <b>Fill · 铺满</b><br>
+      <sub>Minimal · 极简单行</sub>
+    </td>
+  </tr>
+</table>
 
 ## Color from the record · 封面取色
 
@@ -38,15 +94,33 @@ Keep **Signal** on both tracks and select **Match cover**. The stage picks up bl
 
 在两首歌上都选「电波」和「跟随封面」。换一张封面，舞台从蓝紫变成青绿。想让歌词也随段落换色，选择「自动换色」。
 
-| Ultraviolet | After Hours |
-| --- | --- |
-| [![Blue and violet bands with the current line in focus](signal.webp)](signal.webp) | [![Lime and cyan bands, same Signal theme](signal-green.webp)](signal-green.webp) |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="signal.webp"><img src="signal.webp" width="100%" alt="Blue and violet bands with the current line in focus"></a><br>
+      <b>Ultraviolet</b>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="signal-green.webp"><img src="signal-green.webp" width="100%" alt="Lime and cyan bands, same Signal theme"></a><br>
+      <b>After Hours</b>
+    </td>
+  </tr>
+</table>
 
 ## From a hook to a break · 从副歌到间奏
 
-| Highlight · 色块选词 | Lyrics off · 仅画面 |
-| --- | --- |
-| [![Highlight tracks the words Stay with me over red ASCII Flux](highlight.webp)](highlight.webp) | [![A green particle field carries an instrumental break](instrumental.webp)](instrumental.webp) |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="highlight.webp"><img src="highlight.webp" width="100%" alt="Highlight tracks the words Stay with me over red ASCII Flux"></a><br>
+      <b>Highlight · 色块选词</b>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="instrumental.webp"><img src="instrumental.webp" width="100%" alt="A green particle field carries an instrumental break"></a><br>
+      <b>Lyrics off · 仅画面</b>
+    </td>
+  </tr>
+</table>
 
 Press **L** in SYNC NINJA to hide or restore the words. The theme keeps moving.<br>
 在 SYNC NINJA 中按 **L** 可隐藏或恢复歌词，舞台视觉继续运行。
@@ -57,9 +131,22 @@ Press **L** in SYNC NINJA to hide or restore the words. The theme keeps moving.<
 
 两盘都在播放时，A 盘的字符逐渐淡出，B 盘的光轨逐渐显现。下图是同一次「渐变叠化」的三个时刻，歌词已关闭。
 
-| A leads · A 盘为主 | Both · 两盘叠化 | B leads · B 盘为主 |
-| --- | --- | --- |
-| [![Warm ASCII characters dominate](mix-a.webp)](mix-a.webp) | [![The two live scenes overlap](mix-ab.webp)](mix-ab.webp) | [![Blue light trails take over](mix-b.webp)](mix-b.webp) |
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="mix-a.webp"><img src="mix-a.webp" width="100%" alt="Warm ASCII characters dominate"></a><br>
+      <b>A leads · A 盘为主</b>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="mix-ab.webp"><img src="mix-ab.webp" width="100%" alt="The two live scenes overlap"></a><br>
+      <b>Both · 两盘叠化</b>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="mix-b.webp"><img src="mix-b.webp" width="100%" alt="Blue light trails take over"></a><br>
+      <b>B leads · B 盘为主</b>
+    </td>
+  </tr>
+</table>
 
 [All seven mix effects and the cover transitions · 混音与封面转场](../Quick-Start.md#混音与封面转场)
 
@@ -69,10 +156,20 @@ Press **L** in SYNC NINJA to hide or restore the words. The theme keeps moving.<
 
 控制台预览舞台并显示已载入的唱盘。按 **⌘3** 打开浮窗，可放大至 150%，下拉底边最多显示 12 行。
 
-| English | 中文 |
-| --- | --- |
-| [![English console with ASCII Flux, Slogan and Auto colors](console.jpg)](console.jpg) | [![中文控制台，已选择 ASCII 湍流、标语快切和自动换色](console-zh.jpg)](console-zh.jpg) |
-| <img src="mini.png" width="322" alt="Mini with two decks, current lyric and next cue"> | <img src="mini-zh.png" width="322" alt="中文版浮窗，显示两盘和两句英文歌词"> |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="console.jpg"><img src="console.jpg" width="100%" alt="English console with ASCII Flux, Slogan and Auto colors"></a><br>
+      <b>English</b><br>
+      <a href="mini.png"><img src="mini.png" width="322" alt="Mini with two decks, current lyric and next cue"></a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="console-zh.jpg"><img src="console-zh.jpg" width="100%" alt="中文控制台，已选择 ASCII 湍流、标语快切和自动换色"></a><br>
+      <b>中文</b><br>
+      <a href="mini-zh.png"><img src="mini-zh.png" width="322" alt="中文版浮窗，显示两盘和两句英文歌词"></a>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary>How these images were made · 画面来源</summary>
