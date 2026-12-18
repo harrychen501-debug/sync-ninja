@@ -24,13 +24,32 @@
 
 DJ 软件继续全屏。把独立舞台送到投影、LED 大屏或直播画面。跳到副歌、调整速度、循环一句，歌词跟着唱盘的位置走。观众默认只看到歌词和视觉。
 
-| **俱乐部与音乐节** | **派对带唱** |
-| --- | --- |
-| [![粒子云和窄体海报歌词](docs/particles.webp)](docs/particles.webp) | [![两行蓝白描边歌词逐字扫过](docs/karaoke.webp)](docs/karaoke.webp) |
-| 用「窄体海报」把副歌铺上墙。切到「标语快切」，一两个单词就能占满大屏，连续重复三遍以上的短句会逐次打出。 | 「复古 KTV」配上「主题原色」，经典蓝白描边跟着人声扫字。下一句提前上屏，大家一眼就知道什么时候接唱。 |
-| **黑胶专场** | **直播与器乐段落** |
-| [![唱片随歌曲进度旋转，封面在唱片正中](docs/vinyl-red.webp)](docs/vinyl-red.webp) | [![隐藏歌词后的全屏粒子云](docs/instrumental.webp)](docs/instrumental.webp) |
-| 专辑封面变成唱片中心的标签。往回搓，画面里的黑胶也跟着倒转。 | 直播软件只采集舞台窗口。进入纯音乐段落，按 **L** 隐藏歌词，背景继续跟着音乐动。 |
+<table>
+  <tr>
+    <td width="50%" align="left" valign="top">
+      <a href="docs/particles.webp"><img src="docs/particles.webp" width="100%" alt="粒子云和窄体海报歌词"></a><br>
+      <b>俱乐部与音乐节</b><br>
+      用「窄体海报」把副歌铺上墙。切到「标语快切」，一两个单词就能占满大屏，连续重复三遍以上的短句会逐次打出。
+    </td>
+    <td width="50%" align="left" valign="top">
+      <a href="docs/karaoke.webp"><img src="docs/karaoke.webp" width="100%" alt="两行蓝白描边歌词逐字扫过"></a><br>
+      <b>派对带唱</b><br>
+      「复古 KTV」配上「主题原色」，经典蓝白描边跟着人声扫字。下一句提前上屏，大家一眼就知道什么时候接唱。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="left" valign="top">
+      <a href="docs/vinyl-red.webp"><img src="docs/vinyl-red.webp" width="100%" alt="唱片随歌曲进度旋转，封面在唱片正中"></a><br>
+      <b>黑胶专场</b><br>
+      专辑封面变成唱片中心的标签。往回搓，画面里的黑胶也跟着倒转。
+    </td>
+    <td width="50%" align="left" valign="top">
+      <a href="docs/instrumental.webp"><img src="docs/instrumental.webp" width="100%" alt="隐藏歌词后的全屏粒子云"></a><br>
+      <b>直播与器乐段落</b><br>
+      直播软件只采集舞台窗口。进入纯音乐段落，按 <strong>L</strong> 隐藏歌词，背景继续跟着音乐动。
+    </td>
+  </tr>
+</table>
 
 **11 种主题**里，有 7 种实时生成的视觉特效、1 种跟随播放转动的黑胶，还有专辑封面、自选图片和纯黑 3 种背景。可以锁定喜欢的主题，也可以跟随曲风或每首随机。[浏览全部舞台画面](docs/README.md)
 
@@ -38,9 +57,18 @@ DJ 软件继续全屏。把独立舞台送到投影、LED 大屏或直播画面�
 
 两张图都用了「电波」。同样的扫描线，随着歌曲封面从蓝紫变成了青绿。
 
-| *Ultraviolet* | *After Hours* |
-| --- | --- |
-| [![蓝紫色电波与滚动聚焦歌词](docs/signal.webp)](docs/signal.webp) | [![青绿色电波与极简单行歌词](docs/signal-green.webp)](docs/signal-green.webp) |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/signal.webp"><img src="docs/signal.webp" width="100%" alt="蓝紫色电波与滚动聚焦歌词"></a><br>
+      <b><em>Ultraviolet</em></b>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/signal-green.webp"><img src="docs/signal-green.webp" width="100%" alt="青绿色电波与极简单行歌词"></a><br>
+      <b><em>After Hours</em></b>
+    </td>
+  </tr>
+</table>
 
 从 **4 种配色模式**里选「跟随封面」，每首歌就有一组从封面提取的 **8 色调色板**。「自动换色」还会随歌词变化选色，按字后面的明暗调整对比度。也能固定「主题原色」，或用「手动字色」自己搭配。
 
@@ -48,9 +76,22 @@ DJ 软件继续全屏。把独立舞台送到投影、LED 大屏或直播画面�
 
 ## 两首歌在混，两套画面也在混
 
-| A 盘 · ASCII 湍流 | 渐变叠化 | B 盘 · 时空隧道 |
-| --- | --- | --- |
-| ![A 盘的暖色字符占主导](docs/mix-a.webp) | ![字符与蓝色光轨交叠](docs/mix-ab.webp) | ![B 盘的蓝色光轨占主导](docs/mix-b.webp) |
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/mix-a.webp"><img src="docs/mix-a.webp" width="100%" alt="A 盘的暖色字符占主导"></a><br>
+      <b>A 盘 · ASCII 湍流</b>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/mix-ab.webp"><img src="docs/mix-ab.webp" width="100%" alt="字符与蓝色光轨交叠"></a><br>
+      <b>渐变叠化</b>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/mix-b.webp"><img src="docs/mix-b.webp" width="100%" alt="B 盘的蓝色光轨占主导"></a><br>
+      <b>B 盘 · 时空隧道</b>
+    </td>
+  </tr>
+</table>
 
 想让两套画面慢慢交融，选 **渐变叠化、叠加、排除**。想让它们踩着拍子轮流占满整屏，选 **黑客入侵、RGB 错位、模拟磁带、节拍硬切**。两盘的混音占比决定各自出现多久。也可以跟随曲风或每次混音随机。
 

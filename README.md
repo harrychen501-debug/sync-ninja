@@ -24,13 +24,32 @@ Put the chorus on the big screen. Keep the next line over your decks.</p>
 
 Keep your DJ app full screen. Send **Stage** to a projector, LED wall or streaming window. Jump to a cue, change tempo or loop a hook. The lyrics follow the deck. By default, the crowd sees only the words and visuals.
 
-| **Club sets** | **Karaoke nights** |
-| --- | --- |
-| [![Poster lyrics in a blue particle field](docs/particles.webp)](docs/particles.webp) | [![Blue timing sweep over two outlined lines](docs/karaoke.webp)](docs/karaoke.webp) |
-| Put the hook on the wall with **Poster**. Switch to **Slogan** to punch out each repeat when a phrase comes around three times or more. | Pair **Retro KTV** with **Theme colors** for a blue sweep across outlined white lyrics. The next line is already there when the room comes in. |
-| **Vinyl sets** | **Streams and instrumentals** |
-| [![Turn it up next to a record with cover art on the label](docs/vinyl-red.webp)](docs/vinyl-red.webp) | [![Full-screen particles without a lyric layer](docs/instrumental.webp)](docs/instrumental.webp) |
-| **Vinyl** turns the artwork into a record label. The platter follows the playhead, including a backspin. | Capture the separate Stage window in your streaming app. Press **L** to drop the words and keep the visuals moving. |
+<table>
+  <tr>
+    <td width="50%" align="left" valign="top">
+      <a href="docs/particles.webp"><img src="docs/particles.webp" width="100%" alt="Poster lyrics in a blue particle field"></a><br>
+      <b>Club sets</b><br>
+      Fill the wall with <strong>Poster</strong>. When a chant repeats three times or more, <strong>Slogan</strong> gives each repeat its own moment on screen.
+    </td>
+    <td width="50%" align="left" valign="top">
+      <a href="docs/karaoke.webp"><img src="docs/karaoke.webp" width="100%" alt="Blue timing sweep over two outlined lines"></a><br>
+      <b>Karaoke nights</b><br>
+      Pair <strong>Retro KTV</strong> with <strong>Theme colors</strong> for a blue sweep across outlined white lyrics. The next line is already there when the room comes in.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="left" valign="top">
+      <a href="docs/vinyl-red.webp"><img src="docs/vinyl-red.webp" width="100%" alt="Turn it up next to a record with cover art on the label"></a><br>
+      <b>Vinyl sets</b><br>
+      <strong>Vinyl</strong> puts the cover on the record. Scratch or spin back and the platter follows your hand.
+    </td>
+    <td width="50%" align="left" valign="top">
+      <a href="docs/instrumental.webp"><img src="docs/instrumental.webp" width="100%" alt="Full-screen particles without a lyric layer"></a><br>
+      <b>Streams and instrumentals</b><br>
+      Capture the separate Stage window in your streaming app. Press <strong>L</strong> to drop the words and keep the visuals moving.
+    </td>
+  </tr>
+</table>
 
 Choose from **7 real-time visual effects**, a **spinning vinyl record** and **3 backgrounds** (album cover, custom image or black). Lock a favorite, follow the genre or shuffle with each new track. [Explore all 11 themes](docs/README.md)
 
@@ -38,9 +57,18 @@ Choose from **7 real-time visual effects**, a **spinning vinyl record** and **3 
 
 Both tracks use **Signal**. The artwork takes the same scan lines from blue and violet to lime and cyan.
 
-| *Ultraviolet* | *After Hours* |
-| --- | --- |
-| [![Blue and violet Signal with the current line in focus](docs/signal.webp)](docs/signal.webp) | [![A green and cyan Signal with one line of lyrics](docs/signal-green.webp)](docs/signal-green.webp) |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/signal.webp"><img src="docs/signal.webp" width="100%" alt="Blue and violet Signal with the current line in focus"></a><br>
+      <b><em>Ultraviolet</em></b>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/signal-green.webp"><img src="docs/signal-green.webp" width="100%" alt="A green and cyan Signal with one line of lyrics"></a><br>
+      <b><em>After Hours</em></b>
+    </td>
+  </tr>
+</table>
 
 **Match cover** builds an eight-color palette from the artwork. **Auto colors** rotates the lyric colors and checks the brightness behind the words. **Theme colors** keeps the original palette. **Manual lyrics** puts you in control of each text color.
 
@@ -48,9 +76,22 @@ Pick from **8 lyric styles**, import your own fonts and add **Signal tear**, **R
 
 ## Mix the screens with the decks
 
-| A · ASCII Flux | Crossfade | B · Time tunnel |
-| --- | --- | --- |
-| ![Deck A leads](docs/mix-a.webp) | ![Both themes overlap](docs/mix-ab.webp) | ![Deck B leads](docs/mix-b.webp) |
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/mix-a.webp"><img src="docs/mix-a.webp" width="100%" alt="Deck A leads"></a><br>
+      <b>A · ASCII Flux</b>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/mix-ab.webp"><img src="docs/mix-ab.webp" width="100%" alt="Both themes overlap"></a><br>
+      <b>Crossfade</b>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/mix-b.webp"><img src="docs/mix-b.webp" width="100%" alt="Deck B leads"></a><br>
+      <b>B · Time tunnel</b>
+    </td>
+  </tr>
+</table>
 
 Blend live scenes with **Crossfade**, **Add** or **Exclusion**. Use **Intrusion**, **RGB split**, **VHS tape** or **Beat cut** to trade full-screen time on the beat. Pick a transition, follow the incoming genre or shuffle once per mix.
 
