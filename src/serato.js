@@ -29,13 +29,14 @@ function seratoShares(){
   const b=Math.round(100*stMixer.share);
   return [100-b,b];
 }
-function seratoBlendNote(ms){
+function seratoBlendNote(ms,blend){
   const pair=stDecks.slice(0,2);
   if(!seratoPairReady())return t('当前只收到 A、B 两盘的推子。','Faders available for decks A and B only.');
   if(!prefs.fx||!prefs.intensity)return t('动效已关闭，唱盘仍可自动切换。','Effects are off. Auto deck selection still works.');
   if(prefs.back==='black')return t('纯黑背景不显示混音特效。','Mix FX are hidden on a black background.');
   if(!pair.every(d=>d.playing))return t('A、B 两盘同时播放时自动混合主题。','Play A and B together to mix themes.');
-  if(prefs.back==='album'&&!pair.every(d=>d.cover))return t('等待两张封面，歌词切换不受影响。','Waiting for both covers. Lyrics are unaffected.');
+  if(!prefs.privacy&&prefs.back==='album'&&!pair.every(d=>d.cover))return t('等待两张封面，歌词切换不受影响。','Waiting for both covers. Lyrics are unaffected.');
+  if(prefs.mixSource==='voice')return voiceMixNote(blend,true);
   if(stLocked>=0)return t('歌词已锁定。再点一次该唱盘恢复自动。','Lyrics locked. Click that deck again for Auto.');
   if(prefs.mixSource==='low'){
     if(pair.some(d=>lowBandAt(d)==null||ms-d.at>500))
@@ -47,13 +48,20 @@ function seratoBlendNote(ms){
 }
 function seratoMixLead(old,ms,immediate){
   const [a,b]=stDecks;
-  const share=stMixer.share;
+  let share=stMixer.share;
+  if(typeof prefs!=='undefined'&&prefs.mixSource==='voice'&&share>0&&share<1){
+    const levels=vocalBalance([a,b],ms).levels;
+    if(levels){
+      const left=levels.get(a)*stMixer.weights[0],right=levels.get(b)*stMixer.weights[1];
+      share=right/(left+right);
+    }
+  }
   const held=old===a||old===b;
   if(share==null){stCandidate=null;return held?old:a}
   const next=share>.5?b:a;
   // Commit cuts immediately. A short hold and a narrow centre band keep
   // vocals on a single timeline while a DJ rides the faders around 50/50.
-  if(!held||immediate||share===0||share===1){stCandidate=null;return next}
+  if(!held||immediate||stMixer.share===0||stMixer.share===1){stCandidate=null;return next}
   if(next===old||Math.abs(share-.5)<.035){stCandidate=null;return old}
   if(stCandidate?.deck!==next)stCandidate={deck:next,since:ms};
   if(ms-stCandidate.since<120)return old;

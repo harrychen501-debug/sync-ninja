@@ -85,3 +85,28 @@
     return null;
   };
 })();
+
+// LRC providers sometimes put a title card in timestamped lyric rows.
+// Only examine the opening credit block. Never change stored or imported cues.
+function withoutIntroCredits(rows,track){
+  const normalize=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  const title=normalize(track.title),artist=normalize(track.artist),album=normalize(track.album);
+  const plain=normalize((track.title||'').replace(/\s*[\[(（](?:feat\.?|ft\.?|remix|live|radio edit|explicit|original mix)[^\])）]*[\])）]\s*$/i,''));
+  const names=new Set([title,plain,artist,album].filter(Boolean));
+  const pair=new Set();
+  for(const name of [title,plain])if(name&&artist){
+    pair.add(name+artist);pair.add(artist+name);pair.add(name+'by'+artist);
+  }
+  let i=0;
+  for(;i<Math.min(8,rows.length);i++){
+    const row=rows[i],line=row.text?.trim()||'';
+    if(row.start>20)break;
+    if(!line)continue;
+    const value=normalize(line);
+    const label=/^[\[【]?(?:song(?: title)?|title|track|artist|album|performed by|歌名|歌曲|曲名|演唱|歌手|艺人|專輯|专辑)\s*[:：\-]/i;
+    if(label.test(line)||pair.has(value))continue;
+    if(!row.words?.length&&names.has(value)&&(row.start<=1||i>0))continue;
+    break;
+  }
+  return i?rows.slice(i):rows;
+}

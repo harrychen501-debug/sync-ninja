@@ -2,11 +2,12 @@
 // independent CSS, GPU contexts and deck clocks. Captions live outside both.
 (() => {
   'use strict';
-  const generated=new Set(['mesh','ascii','warp','tunnel','static','trance','psy']);
+  const generated=new Set(['mesh','ascii','warp','tunnel','static','trance','psy','bubble','crush','peach','jelly']);
   const ease=t=>t*t*(3-2*t);
   const smooth=(a,b,x)=>ease(Math.max(0,Math.min(1,(x-a)/(b-a))));
   const styles={mesh:'particles',tunnel:'rays',warp:'rings',static:'scan',ascii:'glyphs',
-    trance:'ripples',psy:'mandala',vinyl:'zoom',black:'fade',custom:'focus'};
+    trance:'ripples',psy:'mandala',bubble:'bubbles',crush:'hearts',peach:'silk',jelly:'prism',
+    vinyl:'zoom',black:'fade',custom:'focus'};
   const pic=src=>src?'url("'+src+'")':'none';
   const tones=['base','primary','secondary','accent','highlight','paper','shadow'];
   function setTone(node,d){
@@ -21,7 +22,7 @@
   function setMode(node,mode,options){
     for(const key of ['album','vinyl','ascii','psy'])node.classList.toggle(key,mode===key);
     node.classList.toggle('no-lyrics',options.showLyrics===false);
-    node.classList.toggle('paper',mode==='trance');
+    node.classList.toggle('paper',mode==='trance'||mode==='peach');
     node.classList.toggle('custom-photo',mode==='custom');
     node.classList.toggle('sleeve',mode==='album'&&!!options.albumFit);
     node.classList.toggle('flight',['warp','mesh','tunnel'].includes(mode));
@@ -135,13 +136,22 @@
         const arc=4*amount*(1-amount);
         if(this.mode==='psy'||this.mode==='warp')
           n.mixArt.style.transform='scale('+(1+1.45*arc)+') rotate('+(arc*(this.mode==='psy'?67:-29))+'deg)';
-        if(this.mode==='mesh'||this.mode==='trance')
+        if(this.mode==='mesh'||this.mode==='trance'||this.mode==='bubble')
           n.mixArt.style.clipPath='circle('+(74*Math.sqrt(amount))+'% at center)';
+        if(this.mode==='peach'){
+          n.mixArt.style.transform='scale('+(1+.29*arc)+') skewY('+(-8*arc)+'deg)';
+          n.mixArt.style.filter='blur('+(9*arc)+'px)';
+        }
+        if(this.mode==='jelly')n.mixArt.style.transform='rotate('+(-23*arc)+'deg) scale('+(1+.76*arc)+')';
+        if(this.mode==='crush'){
+          const size=(amount*.96+.04)*86;
+          n.mixArt.style.clipPath='inset('+(50-Math.min(50,size))+'% round '+(21*arc)+'%)';
+        }
         if(this.mode==='tunnel')n.mixArt.style.transform='scale('+(2.3-1.3*amount)+')';
         if(this.mode==='static'||this.mode==='ascii')
           n.mixArt.style.clipPath='inset('+(100*(1-amount))+'% 0 0 0)';
       }else if(gpu||amount===1){
-        n.mixArt.style.transform=n.mixArt.style.clipPath='';
+        n.mixArt.style.transform=n.mixArt.style.clipPath=n.mixArt.style.filter='';
       }
       n.mixArt.style.opacity=String(opacity);
     }
@@ -159,7 +169,7 @@
       const src=mode==='custom'?custom:vinyl||mode==='album'?art?.src:'';
       const image=!!src||vinyl;
       const d={...design,...view,back:mode};
-      const sig=[mode,track,artId,design.blur,design.albumFit,design.showLyrics,design.colorMode,
+      const sig=[mode,track,artId,design.blur,design.albumFit,design.showLyrics,
         design.coverTones,d.accent,d.artColors?.base,d.artColors?.shadow,d.artColors?.primary,
         d.artColors?.secondary,d.artColors?.highlight,d.artColors?.paper].join('/');
       const changed=this.look!==sig||root.hidden||this.texture!==src;
@@ -202,7 +212,7 @@
       const drive=moving?d.intensity*.01:0;
       const gain=x=>Math.min(1,(x||0)*drive);
       this.scene({...view,paired,preview,drive,fx:!!moving,noLyrics:d.showLyrics===false,
-        naturalInk:(d.colorMode==='manual'?d.manualBase:d.colorMode)!=='theme',
+        naturalInk:true,
         coverImage:mode==='ascii'?art?.img:null,
         kick:gain(view.kick),attack:gain(view.attack),energy:gain(view.energy),level:gain(view.level),
         scratch:gain(view.scratch),wrap:gain(view.wrap),cue:gain(view.cue),fade:gain(view.fade)});

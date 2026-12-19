@@ -34,6 +34,11 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     var localURL: URL?
     var lastPlayerTime = -1.0, lastPlayerRunning=false
     let media=LocalMedia()
+    private lazy var vocals = VocalAnalysis { [weak self] result in self?.send("voice", result) }
+    func resolveVoiceSource(_ serial: Int, url: URL, fingerprint: String) {
+        guard let token = mediaTokens[serial] else { return }
+        vocals.register(token, url: url, fingerprint: fingerprint)
+    }
     let seratoSource=SeratoSource()
     var zh = UserDefaults.standard.string(forKey:"interfaceLanguage") != "en"
     let listeningPort:UInt16 = 10000
@@ -346,6 +351,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         controlPage &+= 1
         tickInFlight = false
         mediaTokens.removeAll()
+        vocals.reset()
         djay.detach()
         player?.pause()
         seratoSource.stop()
@@ -464,6 +470,9 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
                 seratoSource.start { [weak self] name, payload in self?.send(name, payload) }
             } else { seratoSource.stop() }
         case "seratoClock":seratoSource.readClock(d["enabled"] as? Bool == true)
+        case "voice":
+            guard source === view, let items = d["items"] as? [[String: Any]] else { return }
+            vocals.update(items)
         case "media":
             guard let token = d["token"] as? Int, d["key"] is String else { return }
             mediaSerial &+= 1

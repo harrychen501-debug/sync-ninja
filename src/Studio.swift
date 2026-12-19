@@ -115,7 +115,9 @@ extension App {
         let valid=file.flatMap{FileManager.default.isReadableFile(atPath:$0.path) ? $0 : nil}
         media.lookup(title:d["title"] as? String ?? "",artist:d["artist"] as? String ?? "",
                      album:d["album"] as? String ?? "",duration:d["duration"] as? Double ?? 0,
-                     folder:musicFolder,file:valid) { [weak self] value in
+                     folder:musicFolder,file:valid, resolved: { [weak self] url, stamp in
+            self?.resolveVoiceSource(token, url: url, fingerprint: stamp)
+        }) { [weak self] value in
             var result=value;result["token"]=token;result["linked"]=manual != nil && !direct
             // Send a single low-band array across the WebKit bridge. Serato
             // uses absolute RMS. djay scales the fraction by its channel meter.

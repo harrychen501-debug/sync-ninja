@@ -96,6 +96,47 @@ void main(){
     float f=smoothstep(.00,.60,t+.18-.51*r-.12*ring);
     col=mix(live(frame),art(frame),f);
     col+=swell*.36*exp(-ring*39.)*(.16+art(uv));
+  }else if(kind==7){
+    // Expanding soap lenses focus the sleeve inside each moving rim.
+    vec2 cell=floor(p*3.6);
+    float h=hash(cell);
+    vec2 q=fract(p*3.6)-.5+.17*(vec2(h,hash(cell+2.))-.5);
+    float d=length(q),edge=t*(.88+.26*h)-d;
+    vec2 lens=q/aspect*mid*(.094+.044*h);
+    col=mix(live(reflectEdges(uv+lens)),art(reflectEdges(uv-lens)),smoothstep(-.094,.12,edge));
+    col+=swell*exp(-abs(edge)*43.)*vec3(1.,.72,.93)*.54;
+  }else if(kind==8){
+    // Pixel hearts grow in staggered rows, then the artwork resolves.
+    vec2 cell=floor(p*4.1);
+    float h=hash(cell+3.);
+    vec2 q=(floor((fract(p*4.1)-.5)*17.)+.5)/17.;
+    q.y-=.09;
+    q.x=abs(q.x);
+    float heart=length(q-vec2(.19,.085))-.224;
+    heart=min(heart,max(q.x-.33,q.x*.94-q.y-.37));
+    float edge=heart-t*.90+.13+.18*h;
+    vec2 grid=sizePx/(1.+swell*max(3.,sizePx.y/105.));
+    vec2 sheet=(floor(uv*grid)+.5)/grid;
+    col=mix(live(uv),art(sheet),1.-smoothstep(-.08,.09,edge));
+    col+=swell*vec3(.71,.265,.416)*exp(-abs(edge)*42.);
+  }else if(kind==9){
+    // Satin folds sweep diagonally while the photograph comes into focus.
+    float wave=sin(6.4*p.x+3.3*p.y-4.9*t)+.52*cos(p.y*12.+7.*t);
+    float ribbon=p.y+.28*p.x+.134*wave;
+    float edge=ribbon-1.9*t+.93;
+    vec2 bend=vec2(.031,.084)*swell*wave/aspect;
+    col=mix(live(reflectEdges(uv-bend)),art(reflectEdges(uv+bend)),1.-smoothstep(-.26,.23,edge));
+    col+=swell*vec3(.47,.31,.28)*exp(-abs(edge)*18.);
+  }else if(kind==10){
+    // The six lobes of a glass ring disperse and recombine the image.
+    float radius=r*(1.+.114*cos(6.*a+3.*t));
+    float edge=radius-1.25*t+.12;
+    float wave=exp(-abs(edge)*8.)*swell;
+    vec2 offset=rot(.24*wave)*p/aspect;
+    vec2 q=.5+offset*(1.-.27*wave);
+    vec2 dispersion=offset*.06*wave;
+    vec3 glass=vec3(art(reflectEdges(q-dispersion)).r,art(reflectEdges(q)).g,art(reflectEdges(q+dispersion)).b);
+    col=mix(live(reflectEdges(q)),glass,1.-smoothstep(-.18,.21,edge))+.26*wave;
   }else{
     // Psytrance. Fold the incoming art through a twelve-petal mandala, then
     // unwind the whole field so typography on the sleeve is upright again.

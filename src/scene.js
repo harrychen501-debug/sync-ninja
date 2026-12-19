@@ -2,7 +2,7 @@
 // can return to a cue while secondary fields continue evolving.
 window.makeSceneRenderer=(sky,fallback)=>{
   'use strict';
-  const modes=['mesh','tunnel','trance','static','ascii','warp','psy'];
+  const modes=['mesh','tunnel','trance','static','ascii','warp','psy','bubble','crush','peach','jelly'];
   const common=`#version 300 es
 precision highp float;
 precision highp int;
@@ -977,7 +977,7 @@ void main(){
       return h;
     };
   }
-  let paper,particles,ascii,streaks,ctx,ready=false,old='';
+  let paper,sweets,particles,ascii,streaks,ctx,ready=false,old='';
   let bridge,serial=0,processed=-1;
   function init(){
     bridge=null;processed=-1;
@@ -996,6 +996,7 @@ void main(){
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
       gl.activeTexture(gl.TEXTURE0);
       paper=program(paperVertex,paperFragment);
+      sweets=null;
       particles=program(particleVertex,particleFragment);
       ascii=program(asciiVertex,particleFragment);
       streaks=program(flightVertex,flightFragment);
@@ -1007,6 +1008,12 @@ void main(){
   init();
   function gpu(mode,params,rgb){
     gl.disable(gl.BLEND);
+    if(mode>=7){
+      sweets??=program(paperVertex,common+window.sweetShader);
+      sweets(mode,params,rgb);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      return;
+    }
     paper(mode,params,rgb);
     gl.drawArrays(gl.TRIANGLES,0,3);
     if(mode===2||mode===3||mode===6)return;
@@ -1181,6 +1188,7 @@ void main(){
     ctx.fillStyle=art ? (mode===2?art.paper:art.base) : (mode===2?'#f4ede0':'#04060a');
     ctx.fillRect(0,0,w,h);
     if(mode===4&&plate)return printSoftware(p,art,w,h);
+    if(mode>=7)return window.sweetCanvas(ctx,w,h,mode,p,art);
     if(mode===6)return petals(ctx,w,h,p,art);
     const pigment=u=>colors8[Math.floor(8*(u-Math.floor(u)))&7];
     let n=(seed*1e7|0)+121;
@@ -1319,8 +1327,14 @@ void main(){
       if(ready)gl.viewport(0,0,w,h);
     }
     fallback.style.display=ready?'none':'block';
-    if(ready){gpu(mode,params,rgb);serial++}
-    else cpu(mode,params,art);
+    if(ready){
+      try{gpu(mode,params,rgb);serial++;return}
+      catch(error){
+        console.warn('Canvas scene fallback',String(error));
+        ready=false;fallback.width=w;fallback.height=h;fallback.style.display='block';
+      }
+    }
+    cpu(mode,params,art);
   };
   // Motion can pause or the fader can reverse without a fresh GPU frame.
   // Only copy the live input after a genuine draw, never recursively.

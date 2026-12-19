@@ -184,7 +184,7 @@ window.makeResonanceRenderer=canvas=>{
       (p.scratch||0)*(p.scratchDir||1),p.cue||0,p.wrap||0,p.fade||0,
       p.level||0,p.energy||0,p.kick||0,p.attack||0,p.filter||0,gain,aspect,1/H];
     const art=d.artColors;
-    const ink=art?.primary||d.current,pearl=art?.highlight||d.sung,trace=art?.secondary||d.upcoming;
+    const ink=art?.primary||d.accent||'#7db2f4',pearl=art?.highlight||'#fcfaff',trace=art?.secondary||'#b8caf9';
     const palette=art&&Array.isArray(d.spectrum)&&d.spectrum.length===8&&
       d.spectrum.every(c=>/^#[a-f\d]{6}$/i.test(c))?d.spectrum.join(''):'';
     const key=[W,H,x,radius,ink,pearl,trace,art?.accent,palette,...params].join('/');

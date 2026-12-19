@@ -98,14 +98,14 @@ $('#returnLive').onclick=()=>mode(true);$('#useLive').onclick=()=>mode(true);
 const requests=new Map();let serial=0;
 function clearTrackMedia(d){
   requests.delete(d.mediaToken);
-  Object.assign(d,{mediaToken:0,visual:null,look:null,motionChoice:null,palette:null,artImage:null,motion:null,scratchAt:0,cueAt:0,rew:0,rewAt:0,pushes:0,surge:0,embedded:false,genre:'',localGenre:'',fileName:'',linked:false,wave:null,attack:null,bass:null,lowShare:null,lowRMS:null,found:false,hasMeter:false,cover:'',mediaPending:false,coverPending:false,sidecar:null,embeddedRows:null,manual:false,credit:'',accent:''});
+  Object.assign(d,{mediaToken:0,visual:null,look:null,motionChoice:null,palette:null,artImage:null,motion:null,scratchAt:0,cueAt:0,rew:0,rewAt:0,pushes:0,surge:0,embedded:false,genre:'',localGenre:'',fileName:'',linked:false,wave:null,attack:null,bass:null,lowShare:null,lowRMS:null,voice:null,found:false,hasMeter:false,cover:'',mediaPending:false,coverPending:false,sidecar:null,embeddedRows:null,manual:false,credit:'',accent:''});
 }
 function matchFile(d){
   if((d.source==='Sidecar'||d.source==='Embedded')&&!d.manual){
     d.rows=[];d.source='';d.sidecar=d.embeddedRows=null;d.state='';lookupLyrics(d)
   }
   requests.delete(d.mediaToken);
-  Object.assign(d,{mediaToken:++serial,palette:null,artImage:null,embedded:false,wave:null,bass:null,lowShare:null,lowRMS:null,attack:null,fileName:'',linked:false,found:false,mediaPending:true,coverPending:false,sidecar:null,cover:'',localGenre:'',embeddedRows:null,accent:''});
+  Object.assign(d,{mediaToken:++serial,palette:null,artImage:null,embedded:false,wave:null,bass:null,lowShare:null,lowRMS:null,voice:null,attack:null,fileName:'',linked:false,found:false,mediaPending:true,coverPending:false,sidecar:null,cover:'',localGenre:'',embeddedRows:null,accent:''});
   requests.set(serial,d);
   command('media',{token:serial,title:d.title,artist:d.artist,album:d.album,duration:d.duration,key:keyFor(d),local:d.i===-1,...(d.serato?{seratoDeck:d.i,seratoStart:d.started,seratoEntryID:d.entryID}:{})});
 }
@@ -218,7 +218,7 @@ function profile(d){
 // Pre-decode a cued deck in both stage contexts. A freshly opened window
 // receives the full payload once before any references can be sent to it.
 function warmArt(d){
-  if(!d.cover||d.artGeneration===artGeneration)return;
+  if(prefs.privacy||!d.cover||d.artGeneration===artGeneration)return;
   d.artGeneration=artGeneration;
   broadcast({warm:{slot:d.i,id:d.artId,src:d.cover}});
 }
@@ -272,15 +272,29 @@ function setCustomImage(src){
 }
 function artDirection(d,set){
   const seed=seedFor(d);
-  const artColors=colorBase()==='cover'?set?.colors||null:null;
+  const artColors=set?.colors||null;
   const colors=['#7db2f4','#6d88ca','#8ed8d6','#b7a6e9','#9ccaf1'];
   const accent=artColors?.accent||(d.title?colors[(seed>>>0)%colors.length]:'#83b1ef');
   return {seed,profile:profile(d),accent,artColors,spectrum:artColors?set.spectrum:null,
     palette:artColors?[artColors.primary,artColors.secondary,artColors.accent]:null};
 }
+// Stage privacy also applies to the monitor. Keep titles and file information
+// on the operator side, including the floating lyrics control.
+function stageMode(mode){return prefs.privacy&&mode==='album'?'static':mode}
+function showTrack(){return prefs.trackInfo===true&&!prefs.privacy}
+const filteredIntros=new WeakMap();
+function stageCues(d){
+  if(!d.rows?.length||showTrack())return d.rows;
+  const saved=filteredIntros.get(d);
+  if(saved?.source===d.rows&&saved.title===d.title&&saved.artist===d.artist&&saved.album===d.album)return saved.rows;
+  const rows=withoutIntroCredits(d.rows,d);
+  filteredIntros.set(d,{source:d.rows,title:d.title,artist:d.artist,album:d.album,rows});
+  return rows;
+}
 function styleState(d,set=visibleSet(d),mixFX=prefs.mixFX,lyricFX=lyricEffectFor(d)){
   const style=lyricStyleFor(d),art=artDirection(d,set);
-  return {...prefs,...displayInk(d,set,style),style,mixFX,lyricFX,back:liveTheme,coverTones:prefs.colorMode!=='manual'||!!art.artColors,
+  return {...prefs,...displayInk(d,set,style),style,mixFX,lyricFX,back:stageMode(liveTheme),
+    coverTones:true,trackInfo:showTrack(),mixCovers:prefs.mixCovers&&!prefs.privacy,
     lyricPalette:prefs.colorMode==='auto'?artSet(artworkFor(d))?.spectrum:null,
     phraseTempo:style==='slogan'?(d.base||Math.round(d.bpm)||0):0,fontRev,...art};
 }
@@ -293,7 +307,7 @@ function sceneTrack(d){
 function scenePacket(d,lead,frame,ms){
   const {clock,travel,flow,flight,bpm,energy,level,kick,attack,scratch,scratchDir,wrap,cue,fade}=
     d===lead?frame:signalFor(d,ms);
-  return {slot:d.i,track:sceneTrack(d),artId:d.cover?d.artId:0,mode:themeFor(d),
+  return {slot:d.i,track:sceneTrack(d),artId:d.cover&&!prefs.privacy?d.artId:0,mode:stageMode(themeFor(d)),
     time:d.time,playing:d.playing,loop:d.loop,clock,travel,flow,flight,bpm,energy,level,kick,
     attack,scratch,scratchDir,wrap,cue,fade,filter:live?d.filter||0:0,
     ...artDirection(d,artSet(artworkFor(d)))};
@@ -326,18 +340,19 @@ function frame(ms){
     p.mix=clamp(output,0,1);
   }
   const channels=serato?stDecks:decks, lead=serato?stActive:active;
+  requestVoice(channels,ms,prefs.mixSource==='voice'&&(live&&link||seratoPairReady()));
   const performing=live||serato?channels.some(q=>q.playing&&!q.suspended&&q.title):p.playing;
   if(reportedPlayback!==performing){
     reportedPlayback=performing;command('playState',{playing:performing});
   }
   const mixer=seratoPairReady()?stMixer:null;
-  const enabledMix=ok&&(live||mixer)&&prefs.mixFX!=='off'&&prefs.fx&&prefs.intensity>0&&(prefs.back!=='black'||prefs.mixCovers);
+  const enabledMix=ok&&(live||mixer)&&prefs.mixFX!=='off'&&prefs.fx&&prefs.intensity>0&&(prefs.back!=='black'||(prefs.mixCovers&&!prefs.privacy));
   const blend=enabledMix?deckBlend(channels,lead,cross,ms,prefs.mixSource,mixer?.weights):null;
   if(!enabledMix&&blendPair)resetDeckBlend();
   const pin=serato?stLocked:locked;
   if(blend&&(pin<0||blend.a===lead||blend.b===lead)){
     const a=channels[blend.a],b=channels[blend.b];
-    if(prefs.back!=='album'||(a.cover&&b.cover)){
+    if(stageMode(prefs.back)!=='album'||(a.cover&&b.cover)){
       for(const other of [a,b])if(other!==d)warmArt(other);
       p.blend={...blend,scenes:[scenePacket(a,d,p,ms),scenePacket(b,d,p,ms)]};
     }
@@ -352,17 +367,19 @@ function frame(ms){
     shownSet={deck:d,source:artworkFor(d),value:set,style};
     showColors();
   }
-  const rows=!ok||serato&&!d.synchronized?silentRows:d.rows;
+  const rows=!ok||serato&&!d.synchronized?silentRows:stageCues(d);
   if(rows!==lastRows){p.rows=lastRows=rows}
   if(d.cover!==lastCover){
     lastCover=d.cover;artRev++;
   }
-  const info=[d.i,d.title,d.artist,d.artId,artRev,customRev,prefs.back==='custom'].join('/');
+  const info=[d.i,d.title,d.artist,d.artId,artRev,customRev,prefs.back==='custom',showTrack(),prefs.privacy].join('/');
   if(lastInfo!==info){
     lastInfo=info;liveInk=null;showColors();
     const cached=d.cover&&d.artGeneration===artGeneration;
-    p.info={title:d.title,artist:d.artist,slot:d.i,artId:d.cover?d.artId:0,cover:cached?'':d.cover,custom:prefs.back==='custom'?custom:''};
-    if(d.cover)d.artGeneration=artGeneration;
+    p.info={loaded:!!d.title,title:showTrack()?d.title:'',artist:showTrack()?d.artist:'',slot:d.i,
+      artId:!prefs.privacy&&d.cover?d.artId:0,cover:cached||prefs.privacy?'':d.cover,
+      custom:prefs.back==='custom'?custom:''};
+    if(!prefs.privacy&&d.cover)d.artGeneration=artGeneration;
     const el=$('#cover'),art=d.cover?'url("'+d.cover+'")':'none';
     el.classList.toggle('no-art',!d.cover&&!!d.title);
     el.style.backgroundImage=d.title?art:'url("mark.svg")';
@@ -434,13 +451,13 @@ function status(d,p,ms,link,mixFX,lyricFX){
   const shares=live?djayShares(ms,prefs.mixSource==='level'?p.blend:null):seratoShares();
   renderDeckbar(live||serato?allTracks():[],d,shares);
   publishMini(d,p,link,shares);
-  const missing=has&&!d.cover&&coverMode();
+  const missing=has&&!prefs.privacy&&!d.cover&&coverMode();
   const artworkStatus=d.embedded?t('内嵌封面','Embedded cover'):d.cover?t('在线封面','Online art'):
     (d.mediaPending&&!d.fileName||prefs.artwork&&d.coverPending)?t('查找封面…','Finding cover…'):t('未找到封面','No artwork');
   const tip=tr($('#cover').dataset.tip)+(has?' · '+artworkStatus:'');
   if($('#cover').title!==tip)label($('#cover'),tip);
   const visualName=automaticTheme()&&has?$('#back option[value="'+liveTheme+'"]')?.textContent:'';
-  assign($('#visualNote'),missing?artworkStatus:visualName||'');
+  assign($('#visualNote'),prefs.privacy?t('DJ 隐私模式','DJ privacy'):missing?artworkStatus:visualName||'');
   if(played!==d.playing){played=d.playing;icon($('#play'),played?'pause':'play')}
   if(!live&&!serato&&!$('#seek').matches(':active'))$('#seek').value=d.time;
   assign($('#now'),has&&(!live||hasPosition(d))&&(!serato||d.synchronized)?fmt(d.time):'--:--');assign($('#end'),d.duration?fmt(Math.round(d.duration)):'--:--');
@@ -471,15 +488,16 @@ function status(d,p,ms,link,mixFX,lyricFX){
     $('#mixRow').hidden=!hasMixer;
     $('#loopTime').parentElement.hidden=$('#flashHint').hidden=!(live||remoteActive());
     $('#scratchMap').hidden=!(live||remoteActive());
-    $('#mixCoversRow').hidden=!showMix;
+    $('#mixCoversRow').hidden=!showMix||prefs.privacy;
     $('#shareRow').hidden=$('#mixLabel').parentElement.hidden=!showMix;
     assign($('#mixSource option[value="level"]'),remoteMix?t('跟随推子','Fader balance'):t('跟随整体电平','Overall level'));
     assign($('#mixSource option[value="low"]'),remoteMix?t('原曲低频 × 推子','Bass × faders'):t('跟随低频','Low end'));
     let hint='';
-    if(remoteMix&&showMix)hint=seratoBlendNote(ms);
-    else if(live&&showMix&&prefs.back==='album'&&blendPair&&!blend&&
+    if(remoteMix&&showMix)hint=seratoBlendNote(ms,blend);
+    else if(live&&showMix&&stageMode(prefs.back)==='album'&&blendPair&&!blend&&
       [blendPair.a,blendPair.b].some(ch=>!decks[ch.i].cover))
       hint=t('专辑封面主题需要两张封面。','The Album theme needs both covers.');
+    else if(live&&showMix&&prefs.mixSource==='voice')hint=voiceMixNote(blend,false);
     else if(live&&showMix&&prefs.mixSource==='low'){
       const readyFiles=decks.filter(x=>x.title&&x.lowShare?.length);
       const lowMissing=!blend&&(!blendPair||[blendPair.a,blendPair.b].some(ch=>lowBandAt(decks[ch.i])==null||ms-decks[ch.i].at>500));
@@ -487,7 +505,7 @@ function status(d,p,ms,link,mixFX,lyricFX){
         t('等待两盘原文件和播放位置 · 暂停混音特效','Waiting for both files and playheads · Mix FX paused'):
         t('原文件低频 × 通道电平与推子','Track bass × channel levels and faders');
     }
-    if(blend&&prefs.mixCovers&&prefs.back!=='album'&&blend.scenes.some(q=>!q.artId))
+    if(blend&&!prefs.privacy&&prefs.mixCovers&&prefs.back!=='album'&&blend.scenes.some(q=>!q.artId))
       hint=t('封面未齐，继续使用当前主题。','Missing artwork. Mixing live themes.');
     $('#mixNote').hidden=!hint;
     assign($('#mixNote'),hint);
@@ -653,6 +671,7 @@ window.receive=(kind,arg)=>{
   }
   if(kind==='seratoTime')seratoTime(arg);
   if(kind==='media')mediaUpdate(arg);
+  if(kind==='voice')receiveVoice(arg);
   if(kind==='player'&&!live&&!serato){local.time=arg.time;local.playing=arg.playing}
   if(kind==='error'){portError=arg;if(live)toast(t('OSC 监听中断，正在自动重试',arg))}
   if(kind==='tick'&&performance.now()-lastFrame>=21)frame(performance.now());
@@ -708,7 +727,8 @@ async function start(){
     }
     // Old cover transitions were independent of the selected dual-deck effect.
     delete prefs.transition;
-    if(!['level','low'].includes(prefs.mixSource))prefs.mixSource='level';
+    prefs.trackInfo=obj.trackInfo===true;prefs.privacy=obj.privacy===true;
+    if(!['level','low','voice'].includes(prefs.mixSource))prefs.mixSource='level';
     // The previous default always inserted two album covers. Start the new
     // mixer in Crossfade for that default. Other chosen effects stay selected.
     if(prefs.mixFX==='subtract')prefs.mixFX='exclusion';

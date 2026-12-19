@@ -5,8 +5,8 @@
 <key>CFBundleDisplayName</key><string>SYNC NINJA</string>
 <key>CFBundleName</key><string>SYNC NINJA</string>
 <key>CFBundleExecutable</key><string>SYNC NINJA</string>
-<key>CFBundleShortVersionString</key><string>1.4.9</string>
-<key>CFBundleVersion</key><string>149</string>
+<key>CFBundleShortVersionString</key><string>1.5.0</string>
+<key>CFBundleVersion</key><string>150</string>
 <key>SyncNinjaDeveloper</key><string>DJ LOOP CHOKE</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>SyncNinja.icns</string>

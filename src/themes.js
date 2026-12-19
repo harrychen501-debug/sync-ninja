@@ -4,7 +4,8 @@
 // the random draw on the loaded track so a scratch, tempo edit or mixer cut
 // cannot reroll it. Preloaded decks only draw when they first reach the mix.
 const automaticTheme=()=>prefs.back==='genre'||prefs.back==='random';
-const generatedThemes=['mesh','ascii','warp','tunnel','static','trance','psy'];
+const generatedThemes=['mesh','ascii','warp','tunnel','static','trance','psy','bubble','crush','peach','jelly'];
+const paperTheme=mode=>mode==='trance'||mode==='peach';
 let lastRandom='',liveTheme='static';
 function themeFor(d){
   if(!automaticTheme())return prefs.back;
@@ -32,6 +33,10 @@ function themeFor(d){
   if(/hip.?hop|rap\b|trap|grime|drill|说唱|嘻哈|饶舌|饒舌/i.test(genre))back='ascii';
   else if(/\b(?:psy(?:chedelic)?[\s-]*trance|goa(?:[\s-]*trance)?|darkpsy|forest[\s-]*psy|full[\s-]*on[\s-]*psy|psy)\b|迷幻舞曲/i.test(genre))back='psy';
   else if(/trance|psychedel|迷幻/i.test(genre))back='trance';
+  else if(/bubblegum|kawaii|city[ -]?pop|甜心|泡泡糖/i.test(genre))back='bubble';
+  else if(/chiptune|8[ -]?bit|hyper[ -]?pop|k[ -]?pop|j[ -]?pop|韩流|韓流/i.test(genre))back='crush';
+  else if(/dream[ -]?pop|bedroom[ -]?pop|soft[ -]?pop|bossa[ -]?nova|梦幻流行|夢幻流行/i.test(genre))back='peach';
+  else if(/nu[ -]?disco|future[ -]?funk|french[ -]?house|dance[ -]?pop|新迪斯科/i.test(genre))back='jelly';
   else if(/techno|dubstep|hardstyle|drum.{1,6}bass|dnb|edm|hardcore|电音/i.test(genre))back='warp';
   else if(/house|dance|electro|garage|舞曲|电子/i.test(genre))back=bpm>=132?'warp':'tunnel';
   else if(/metal|rock|punk|industrial|摇滚|重金属/i.test(genre))back='static';
@@ -51,6 +56,10 @@ const themeInks={
   warp:  {current:'#f5fbff',upcoming:'#9cd9fe',sung:'#56bcff'},
   psy:   {current:'#f5ffdc',upcoming:'#8aeae4',sung:'#ef78ff'},
   trance:{current:'#192721',upcoming:'#77442b',sung:'#c45524'},
+  bubble:{current:'#fffaff',upcoming:'#e3d2ff',sung:'#ffa4de'},
+  crush: {current:'#fff5fc',upcoming:'#ffd7d0',sung:'#ff77ac'},
+  peach: {current:'#3e1437',upcoming:'#772e51',sung:'#993052'},
+  jelly: {current:'#fff8fd',upcoming:'#ccecff',sung:'#ffb8ed'},
   black: {current:'#ffffff',upcoming:'#bec5d1',sung:'#8494b5'},
   vinyl: {current:'#f3f7fc',upcoming:'#b0c4df',sung:'#84a3d6'}
 };
@@ -151,13 +160,13 @@ function visibleSet(d){
   return shownSet?.deck===d&&shownSet.source===artworkFor(d)?shownSet.value:artSet(artworkFor(d));
 }
 function suggestedInk(d,mode=prefs.colorMode,set=visibleSet(d)){
-  if(colorBase(mode)==='cover'&&set)return liveTheme==='trance'?set.light:set.dark;
-  const image=liveTheme==='custom'?customPalette:coverMode()?artworkFor(d):null;
+  if(colorBase(mode)==='cover'&&set)return paperTheme(liveTheme)?set.light:set.dark;
+  const image=colorBase(mode)==='cover'&&liveTheme==='custom'?customPalette:null;
   if(image)return readableInk(image,false);
   return themeInks[liveTheme]||(liveTheme==='album'?themeInks.static:themeInks.black);
 }
 function manualInk(){
-  if(liveTheme!=='trance')return prefs;
+  if(!paperTheme(liveTheme))return prefs;
   return prefs.paperColors??={...themeInks.trance};
 }
 function displayInk(d,set=visibleSet(d),style=lyricStyleFor(d)){

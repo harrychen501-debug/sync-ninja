@@ -74,12 +74,18 @@ function chooseDeck(ms,immediate=false){
     return (ready.includes(now)?now:ready[0]||now).i;
   }
   vocalLeader=voices.length>0&&heard.length>1&&heard.some(d=>vocalGain(d)!=null&&vocalGain(d)!==vocalGain(voices[0]));
-  const weight=d=>channelOut(d)*(voices.length?vocalGain(d)??1:1)*(heard.length?audibleLevel(d,ms):1);
+  // A manual lock or closed channel always wins. In voice mode a loud
+  // instrumental with a timed lyric cue cannot steal a measured vocal.
+  const levels=typeof prefs!=='undefined'&&prefs.mixSource==='voice'&&heard.length>=2&&heard.every(d=>d.hasMeter&&ms-d.meterAt<=500)
+    ?vocalBalance(heard,ms).levels:null;
+  if(levels)vocalLeader=true;
+  const weight=d=>levels?channelOut(d)*10**((d.envelope??d.meter)/20)*levels.get(d):
+    channelOut(d)*(voices.length?vocalGain(d)??1:1)*(heard.length?audibleLevel(d,ms):1);
   const peak=Math.max(...list.map(weight));
   // The measured output must be material. A lyric line on a faint outgoing
   // channel does not override a clear handoff on the mixer.
   const singing=list.filter(d=>weight(d)>=peak*.30&&d.rows?.length&&activeCueIndex(d.rows,d.time+d.offset*.001)>=0);
-  const options=singing.length?singing:list;
+  const options=!levels&&singing.length?singing:list;
   let best=options.includes(now)?now:options[0];
   for(const d of options)if(weight(d)>weight(best))best=d;
   if(immediate||!list.includes(now)||best===now){

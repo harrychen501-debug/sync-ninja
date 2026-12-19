@@ -64,6 +64,8 @@ async function font(item){
     if(previous && design.showLyrics!==false)drawVerse(previous,rows,design);
   } catch {loading.delete(item.key)}
 }
+const hasSong=()=>info.loaded??!!info.title;
+const showTrack=()=>design.trackInfo===true&&!design.privacy;
 function heading(){
   const body=document.body;
   const fit=design.back==='album'&&info.cover&&design.albumFit;
@@ -75,21 +77,23 @@ function heading(){
   body.style.setProperty('--cover-ink',design.current);
   body.style.setProperty('--next-ink',design.upcoming);
   body.style.setProperty('--echo-ink',design.sung);
-  $('#art').hidden=!info.cover||!!fit;
-  if(lastArt!==info.cover){
-    lastArt=info.cover;
-    $('#art').style.backgroundImage=info.cover?'url("'+info.cover+'")':'none';
+  const badge=showTrack()&&!fit?info.cover:'';
+  $('#art').hidden=!badge;
+  if(lastArt!==badge){
+    lastArt=badge;
+    $('#art').style.backgroundImage=badge?'url("'+badge+'")':'none';
   }
-  set($('header b'),info.title||'');set($('header span'),info.artist||'');
-  set($('#idle h1'),info.title||'');set($('#idle p'),info.artist||'');
+  const title=showTrack()?info.title||'':'',artist=showTrack()?info.artist||'':'';
+  set($('header b'),title);set($('header span'),artist);
+  set($('#idle h1'),title);set($('#idle p'),artist);
 }
 function scene(v,p){
-  const art=artwork.get(v.slot);
+  const art=!design.privacy&&artwork.get(v.slot);
   const current=art&&v.artId&&art.id===v.artId&&art.img.complete&&art.img.naturalWidth?art:null;
   const custom=v.mode==='custom'?info.custom:null;
   const missing=(v.mode==='album'&&!current)||(v.mode==='custom'&&!custom);
   const mode=missing?'static':v.mode;
-  return {...v,mode,id:v.track+'|'+mode,stamp:p.stamp,hasSong:!!info.title,custom,art:current};
+  return {...v,mode,id:v.track+'|'+mode,stamp:p.stamp,hasSong:hasSong(),custom,art:current};
 }
 // Downsample the visible layers only when a caption changes or the scene
 // needs a contrast check. No screen capture and no full-resolution readback.
@@ -190,10 +194,17 @@ function sync(p){
   if(p.name){effect(p);return}
   previous=p;
   if(p.rows)rows=p.rows;
-  if(p.design)design=p.design;
+  if(p.design){
+    if(p.design.privacy&&!design.privacy){
+      artwork.clear();
+      mixer.reset(); // Discard both a dissolving sleeve and any frozen mix frame.
+      sampleBackdrop.revision++;
+    }
+    design=p.design;
+  }
   if(p.info){
     info=p.info;
-    if(info.artId){
+    if(info.artId&&!design.privacy){
       if(info.cover)preload({slot:info.slot,id:info.artId,src:info.cover});
       else if(artwork.get(info.slot)?.id===info.artId)info.cover=artwork.get(info.slot).src;
     }
@@ -203,12 +214,12 @@ function sync(p){
   $('#blackout').hidden=!p.blackout;
   pulse(p);
   if(p.blackout){mixer.reset();return}
-  const wait=!info.title;
+  const wait=!hasSong();
   const lyrics=design.showLyrics!==false;
   $('#verse').hidden=!lyrics;
-  $('#idle').hidden=!lyrics||wait||!!rows.length;
+  $('#idle').hidden=!showTrack()||!lyrics||wait||!!rows.length;
   $('#waiting').hidden=monitor||!wait;
-  $('header').hidden=design.clean||wait||!rows.length;
+  $('header').hidden=!showTrack()||wait||(lyrics&&!rows.length);
   $('footer').hidden=design.clean||wait||!p.duration;
   if(!design.clean){
     set($('#now'),fmt(p.time));set($('#end'),fmt(Math.round(p.duration)));

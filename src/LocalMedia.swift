@@ -56,6 +56,7 @@ final class LocalMedia: @unchecked Sendable {
     }
 
     func lookup(title: String, artist: String, album: String = "", duration: Double, folder: URL?, file: URL?,
+                resolved: ((URL, String) -> Void)? = nil,
                 callback: @escaping ([String: Any]) -> Void) {
         Task(priority: .userInitiated) { [self] in
             let key = LookupKey(title: title, artist: artist, album: album, duration: duration, folder: folder, file: file)
@@ -79,6 +80,7 @@ final class LocalMedia: @unchecked Sendable {
             }
             remember(key, match: match)
             DispatchQueue.main.async {
+                resolved?(match.url, match.cacheKey)
                 callback(["found": true, "done": false, "name": match.url.lastPathComponent,
                           "genre": match.genre, "cover": match.cover])
             }

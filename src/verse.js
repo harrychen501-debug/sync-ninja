@@ -411,7 +411,7 @@
     score = node('score');
     score.classList.add('vn-'+style);
     score.classList.toggle('vn-left',left);
-    score.classList.toggle('vn-paper',design.back==='trance');
+    score.classList.toggle('vn-paper',(design.back==='trance'||design.back==='peach'));
     Object.assign(score.style, {left:w*margin+'px', width:width+'px', fontFamily:fonts});
     const groups = [];
     const add = (name, row, active=false) => {
@@ -513,7 +513,7 @@
     if(!fresh&&now>=adaptive.checked&&now-adaptive.checked<340)return adaptive.colors;
     let bg;
     try{bg=window.sampleLyricBackdrop?.(design)}catch{}
-    if(!Number.isFinite(bg))bg=design.back==='trance' ? .85 : .03;
+    if(!Number.isFinite(bg))bg=(design.back==='trance'||design.back==='peach') ? .85 : .03;
     if(!fresh){
       adaptive.checked=now;
       // Ignore isolated flashes, beats and small oscillations near the cutoff.

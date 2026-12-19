@@ -5,7 +5,11 @@
 <title>SYNC NINJA</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="deckbar.css"><link rel="stylesheet" href="guide.css">
 </head><body>
 <header>
-<img src="logo.svg" class="brand" alt="sync ninja">
+<div class="credits">
+  <img src="logo.svg" class="brand" alt="SYNC NINJA">
+  <span class="by">by</span>
+  <img class="author" src="loop-choke.svg" alt="DJ LOOP CHOKE">
+</div>
 <div class="grow"></div>
 <button id="osc"><i class="led"></i><span>djay</span><i data-ico="down"></i></button>
 <span class="divide"></span><button id="lang">中 / EN</button><span class="divide"></span>
@@ -32,6 +36,10 @@
     <option value="static" data-t="电波|Signal"></option><option value="ascii" data-t="ASCII 湍流|ASCII Flux"></option><option value="mesh" data-t="粒子云|Particle cloud"></option><option value="warp" data-t="时空隧道|Time tunnel"></option><option value="tunnel" data-t="穿越|Hyperspace"></option>
     <option value="psy" data-t="迷幻曼陀罗|Psytrance"></option>
     <option value="trance" data-t="迷幻波纹|Trance"></option>
+    <option value="bubble" data-t="泡泡糖|Bubble Pop"></option>
+    <option value="crush" data-t="心动|Pink Crush"></option>
+    <option value="peach" data-t="蜜桃奶霜|Peach Milk"></option>
+    <option value="jelly" data-t="果冻迪斯科|Jelly Disco"></option>
     <option value="vinyl" data-t="黑胶唱片|Vinyl"></option><option value="album" data-t="专辑封面|Album cover"></option>
     <option value="custom" data-t="自选图片|Custom image"></option><option value="black" data-t="纯黑|Black"></option>
   </select>
@@ -47,6 +55,7 @@
 <div class="strip lyrics">
   <button id="find" data-ico="text" data-tip="查找或导入歌词 ⌘L|Find or import lyrics ⌘L"><span data-t="歌词|Lyrics"></span><i data-ico="down"></i></button>
   <label class="lyricSwitch" data-tip="显示歌词  L|Show lyrics  L"><input id="showLyrics" type="checkbox" role="switch" checked><span data-t="显示歌词|Show lyrics"></span></label>
+  <label class="lyricSwitch" id="titlePolicy" data-tip="控制舞台上的歌名与艺人|Show track and artist on stage"><input id="trackInfo" type="checkbox" role="switch"><span data-t="显示歌名|Show title"></span></label>
   <span id="source"></span>
   <div class="grow"></div>
   <span id="timing" data-t="歌词偏移|Timing"></span>
@@ -71,13 +80,13 @@
 <hr>
 <label class="range"><span data-t="字号|Size"></span><input type="range" id="size" min="60" max="160"><output id="sizeValue"></output></label>
 <hr>
-<h2 class="row"><span data-t="颜色|Colors"></span><span class="grow"></span><span id="classicInk" hidden data-t="白蓝描边|Blue on white"></span><button id="palette" class="link" data-t="恢复默认|Reset"></button></h2>
+<h2 class="row"><span data-t="歌词颜色|Lyric colors"></span><span class="grow"></span><span id="classicInk" hidden data-t="白蓝描边|Blue on white"></span><button id="palette" class="link" data-t="恢复默认|Reset"></button></h2>
 <label class="line" id="autoRow" hidden>
 <span class="trio" aria-hidden="true"><i></i><i></i><i></i></span>
-<select id="colorMode" data-tip="舞台与歌词配色|Stage and lyric colors">
+<select id="colorMode" data-tip="歌词配色|Lyric colors">
   <option value="cover" data-t="跟随封面|Match cover"></option>
   <option value="auto" data-t="自动换色|Auto colors"></option>
-  <option value="theme" data-t="主题原色|Theme colors"></option>
+  <option value="theme" data-t="样式原色|Style colors"></option>
   <option value="manual" data-t="手动字色|Manual lyrics"></option>
 </select>
 </label>
@@ -113,6 +122,7 @@
 <select id="mixSource">
   <option value="level" data-t="跟随整体电平|Overall level"></option>
   <option value="low" data-t="跟随低频|Low end"></option>
+  <option value="voice" data-t="跟随人声|Vocals"></option>
 </select></label>
 <label class="line" id="mixCoversRow"><strong data-t="混音时切回封面转场|Use covers during mixes"></strong><input type="checkbox" role="switch" id="mixCovers"></label>
 <div id="mixNote" class="note" hidden></div>
@@ -167,7 +177,9 @@
 <h1 data-t="设置|Settings"></h1>
 <h2 data-t="舞台输出|Stage output"></h2>
 <label class="line"><span data-t="显示器|Display"></span><select id="displays"></select></label>
-<label class="line"><span data-t="仅显示歌词和画面|Hide track details"></span><input type="checkbox" id="clean" role="switch"></label>
+<label class="line"><span data-t="隐藏进度条|Hide timeline"></span><input type="checkbox" id="clean" role="switch"></label>
+<label class="line"><span data-t="DJ 隐私模式|DJ privacy mode"></span><input type="checkbox" id="privacy" role="switch" aria-describedby="privacyNote"></label>
+<p id="privacyNote" data-t="舞台隐藏曲名、艺人和原始封面，保留封面配色。专辑封面主题暂用电波代替。|Hide track details and artwork on stage. Keep the cover palette and use Signal in place of Album cover."></p>
 <label class="range"><span data-t="封面虚化|Cover blur"></span><input id="blur" type="range" min="0" max="50"><output id="blurValue"></output></label>
 <div class="row"><button id="stageSwitch"></button><button id="black" data-t="舞台黑屏  X|Blackout  X"></button></div>
 <hr>
