@@ -2,11 +2,38 @@
 
 [English](../README.md) · [中文介绍](../README.zh-CN.md) · [连接与设置](../Quick-Start.md)
 
-Explore all **11 themes** and **8 lyric styles** in full frames from SYNC NINJA 1.4.9. The examples use the default audience view with **Hide track details** on. Click a frame to see it at full size.
+Explore **15 themes** and **8 lyric styles**. The new 1.5.0 scenes are shown with Show title off and the timeline hidden, just as the audience sees them by default. Click a frame for full size.
 
-这里展示了 **11 种主题和 8 种歌词样式**。画面来自 1.4.9 独立舞台，保留默认的「仅显示歌词和画面」。点图可放大。
+这里展示了 **15 种主题和 8 种歌词样式**。1.5.0 新主题保留舞台默认设置，隐藏歌名和进度条。点图查看完整画幅。
 
-## 11 themes · 11 种舞台主题
+## 15 themes · 15 种舞台主题
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="bubble.jpg"><img src="bubble.jpg" width="100%" alt="Light refracts through floating soap bubbles behind the line Into the blue"></a><br>
+      <b>Bubble Pop · 泡泡糖</b><br>
+      <sub>Flow · 滚动聚焦</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="crush.jpg"><img src="crush.jpg" width="100%" alt="Turn it up next to a bright pink pixel heart"></a><br>
+      <b>Pink Crush · 心动</b><br>
+      <sub>Poster · 海报重黑</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="peach.jpg"><img src="peach.jpg" width="100%" alt="Dark serif type against a peach and cream marbled surface"></a><br>
+      <b>Peach Milk · 蜜桃奶霜</b><br>
+      <sub>Editorial · 宋体留白</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="jelly.jpg"><img src="jelly.jpg" width="100%" alt="A pink glass ring and floating translucent cubes"></a><br>
+      <b>Jelly Disco · 果冻迪斯科</b><br>
+      <sub>Flow · 滚动聚焦</sub>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
@@ -90,9 +117,9 @@ Explore all **11 themes** and **8 lyric styles** in full frames from SYNC NINJA 
 
 ## Color from the record · 封面取色
 
-Keep **Signal** on both tracks and select **Match cover**. The stage picks up blue and violet from *Ultraviolet*, then green and cyan from *After Hours*. **Auto colors** also rotates the lyric colors and checks the brightness behind the words.
+Two songs share the same **Signal** scene. The stage picks up blue and violet from *Ultraviolet*, then green and cyan from *After Hours*. **Auto colors** also rotates the lyric colors and checks the brightness behind the words.
 
-在两首歌上都选「电波」和「跟随封面」。换一张封面，舞台从蓝紫变成青绿。想让歌词也随段落换色，选择「自动换色」。
+在两首歌上都选「电波」。换一张封面，舞台从蓝紫变成青绿。想让歌词也随段落换色，选择「自动换色」。
 
 <table>
   <tr>
@@ -159,12 +186,12 @@ Press **L** in SYNC NINJA to hide or restore the words. The theme keeps moving.<
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <a href="console.jpg"><img src="console.jpg" width="100%" alt="English console with ASCII Flux, Slogan and Auto colors"></a><br>
+      <a href="console.jpg"><img src="console.jpg" width="100%" alt="English console with Signal, Slogan and Auto colors"></a><br>
       <b>English</b><br>
       <a href="mini.png"><img src="mini.png" width="322" alt="Mini with two decks, current lyric and next cue"></a>
     </td>
     <td width="50%" align="center" valign="top">
-      <a href="console-zh.jpg"><img src="console-zh.jpg" width="100%" alt="中文控制台，已选择 ASCII 湍流、标语快切和自动换色"></a><br>
+      <a href="console-zh.jpg"><img src="console-zh.jpg" width="100%" alt="中文控制台，已选择电波、标语快切和自动换色"></a><br>
       <b>中文</b><br>
       <a href="mini-zh.png"><img src="mini-zh.png" width="322" alt="中文版浮窗，显示两盘和两句英文歌词"></a>
     </td>
@@ -174,8 +201,8 @@ Press **L** in SYNC NINJA to hide or restore the words. The theme keeps moving.<
 <details>
 <summary>How these images were made · 画面来源</summary>
 
-The packaged renderer ran in WebKit with original audio, embedded cover art and timed English lyrics. The app read the files and analyzed their waveforms. The two-deck examples use locally simulated djay OSC signals. The homepage reel cuts between five separate takes. All stage images preserve the full frame, with no added graphics or control overlays.
+The four new scenes and console captures come from the 1.5.0 bundle. The earlier gallery and reel were captured on 1.4.9. The packaged renderer ran in WebKit with original audio, embedded cover art and timed English lyrics. The app read the files and analyzed their waveforms. The two-deck examples use locally simulated djay OSC signals. The homepage reel cuts between five separate takes. All stage images preserve the full frame, with no added graphics or control overlays.
 
-画面使用正式版的 WebKit 渲染器、原创音频、内嵌封面和英文时间轴歌词。软件自行读图并分析波形。双盘示例使用本地模拟的 djay OSC 信号。首页动图剪辑了五段独立舞台画面，保留完整画幅。
+四种新主题和控制台截图来自 1.5.0，原有图集和动图来自 1.4.9。画面使用正式版的 WebKit 渲染器、原创音频、内嵌封面和英文时间轴歌词。软件自行读图并分析波形。双盘示例使用本地模拟的 djay OSC 信号。首页动图剪辑了五段独立舞台画面，保留完整画幅。
 
 </details>
