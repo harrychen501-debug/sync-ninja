@@ -11,6 +11,7 @@ const layerInfo=layers.map(l=>({
   tint:l.style.getPropertyValue('--art-primary')
 })).sort((a,b)=>a.slot-b.slot);
 const text=$('.vn-focus .vn-glyphs')?.textContent||'';
-return {lyrics:!$('#verse').hidden,black:!$('#blackout').hidden,rotate:layerInfo.find(l=>l.record)?.rotate||'',
+return {header:!$('header').hidden,idle:!$('#idle').hidden,idleTitle:$('#idle h1').textContent,
+  timeline:!$('footer').hidden,lyrics:!$('#verse').hidden,black:!$('#blackout').hidden,rotate:layerInfo.find(l=>l.record)?.rotate||'',
   line:text,title:$('header b').textContent,text,hidden:!$('#planes').dataset.mix,mode:$('#planes').dataset.mix||'',
   layers:layerInfo,tip:getComputedStyle(document.body).getPropertyValue('--art-primary').trim()};

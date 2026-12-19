@@ -146,7 +146,7 @@
     assert(turn(0)!==turn(1),'synchronous discs');
     draw(30,{...twoVinyl,times:[1.6,3.1]});
     assert(turn(0)==='rotate(320deg)'&&turn(1)==='rotate(260deg)','reverse position');
-    const bridges={mesh:'particles',warp:'rings',psy:'mandala',trance:'ripples',ascii:'glyphs',
+    const bridges={bubble:'bubbles',crush:'hearts',peach:'silk',jelly:'prism',mesh:'particles',warp:'rings',psy:'mandala',trance:'ripples',ascii:'glyphs',
       static:'scan',tunnel:'rays',vinyl:'zoom',custom:'focus',black:'fade'};
     for(const [mode,style] of Object.entries(bridges)){
       topic=mode+' bridge';

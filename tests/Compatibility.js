@@ -4,12 +4,12 @@ const ck=(v,e)=>{n++;if(!v)throw new Error(e)};
 try{
  $('#osc').click();$('#useSerato').click();closeDrawer();$('#motionTab').click();
  started=false;
- receive('startup',{guide:false,serato:false,version:'1.4.9',developer:'DJ LOOP CHOKE'});
+ receive('startup',{guide:false,serato:false,version:'1.5.0',developer:'DJ LOOP CHOKE'});
  for(const en of [false,true]){
    if((prefs.lang==='en')!==en)$('#lang').click();
    $('#prefs').click();await wait(80);
    const content=$('#appInfo').innerText;
-   ck(content.includes('DJ LOOP CHOKE')&&content.includes(en?'Developed by':'开发者')&&content.includes('1.4.9'),'credit text '+content);
+   ck(content.includes('DJ LOOP CHOKE')&&content.includes(en?'Developed by':'开发者')&&content.includes('1.5.0'),'credit text '+content);
    ck(!$('#settings').hidden&&!$('#drawer').hidden,'settings visible');
    const drawer=$('#drawer');
    drawer.scrollTop=drawer.scrollHeight;
@@ -33,7 +33,12 @@ try{
  stage.open=true;
  let ms=Math.max(10000,lastFrame+200);
  Object.defineProperty(performance,'now',{value:()=>ms,configurable:true});
- const settings={style:'flow',back:'album',mixFX:'cut',mixSource:'level',showLyrics:true,fx:true,intensity:100,clean:false,lyricFX:'off',colorMode:'cover'};
+ ck(!prefs.trackInfo&&!prefs.privacy&&prefs.clean,'default audience layout');
+ const brand=$('.credits .brand'),signature=$('.credits .author');
+ await Promise.all([brand.decode(),signature.decode()]);
+ ck(brand.naturalWidth&&signature.naturalWidth&&brand.offsetLeft<signature.offsetLeft&&
+   signature.getBoundingClientRect().right<=$('#osc').getBoundingClientRect().left,'left credit overlaps');
+ const settings={trackInfo:false,privacy:false,style:'flow',back:'album',mixFX:'cut',mixSource:'level',showLyrics:true,fx:true,intensity:100,clean:false,lyricFX:'off',colorMode:'cover'};
  const tick=(dt=40)=>{
    ms+=dt;started=true;lastStats=-1000;frame(ms);started=false;
  };
@@ -121,7 +126,25 @@ try{
    note('Checking '+label);
    ck(miniVisible&&first.source===label&&first.decks.length===2,'panel source');
    ck(first.active===0&&first.isLyric&&first.line===words[0]&&first.following.join('')==='Second 0','panel A');
-   ck(render.title===names[0]&&render.text===words[0]&&!render.hidden,'stage A');
+   ck(!render.title&&!render.header&&!render.idle&&!render.idleTitle&&render.timeline&&
+     render.text===words[0]&&!render.hidden,'title hidden, timeline independent');
+   const rowsA=current().rows;
+   current().rows=[{start:0,end:220,text:names[0]+' - Artist 0'}];emit();
+   for(const view of [await output(),await request('inspectPreview')])
+     ck(!view.header&&!view.idle&&!view.title&&!view.idleTitle&&!view.text,'metadata leaked');
+   current().rows=[];$('#trackInfo').click();emit();
+   const idle=await output();
+   ck(idle.idle&&idle.idleTitle===names[0],'opted-in intro');
+   current().rows=rowsA;emit();
+   ck((await output()).title===names[0],'title enabled');
+   $('#privacy').click();emit();
+   for(const view of [await output(),await request('inspectPreview')])
+     ck(!view.header&&!view.idleTitle&&!view.title&&view.layers.every(l=>!l.cover&&l.mode==='static')&&
+       view.tip&&$('#trackInfo').disabled,'privacy purge '+JSON.stringify(view));
+   ck(current().cover===imgs[0]&&$('#title').textContent===names[0],'privacy must keep DJ controls');
+   $('#privacy').click();emit();await wait(80);settle();
+   ck((await output()).title===names[0]&&!$('#trackInfo').disabled,'privacy restored');
+   ck($('#titlePolicy').getBoundingClientRect().right<=$('#offset').getBoundingClientRect().left,'title overlap');
    ck(first.decks[1].share===28,'initial %');
    ck(!$('#mixRow').hidden&&!$('#scratchMap').hidden&&$('#decks').value==='-1','menus');
    await wait(70);
@@ -227,6 +250,15 @@ try{
    crossAt=0;emit();settle();settle();settle();crossAt=.5;settle();
    ck(JSON.parse(lastDesign).mixFX!==pick.mixFX,'new mix must draw again');
    choose('lyricFX','off');choose('mixFX','fade');settle();
+   const swatches=(await output()).layers.map(l=>l.tint);
+   ck(swatches.length===2&&swatches[0]&&swatches[0]!==swatches[1],'each deck has a palette');
+   const palette=JSON.stringify(artDirection(current(),visibleSet(current())));
+   for(const mode of ['theme','auto','manual','cover']){
+     choose('colorMode',mode);settle();
+     ck(JSON.stringify(artDirection(current(),visibleSet(current())))===palette,'color selector changed art direction');
+     for(const view of [await output(),await request('inspectPreview')])
+       ck(view.layers.every((l,i)=>l.tint===swatches[i]),'lyric color leaked to mix '+mode);
+   }
    const covers=$('#mixCovers');
    ck(!covers.checked&&!$('#mixCoversRow').hidden,'direct scenes by default');
    covers.click();emit();settle();settle();settle();
@@ -247,6 +279,16 @@ try{
    ck(!$('#mixLabel').textContent.includes('%'),'no fabricated bass');
    allTracks()[1][loadKey]=low;choose('mixSource','level');settle();
    ck($('#mixLabel').textContent.includes('50%'),'level '+$('#mixLabel').textContent);
+   for(const d of allTracks().slice(0,2)){
+     const block=Math.floor(vocalFrame(d.time)/vocalBlockSize);
+     const value=d.i===0?.1:.9;
+     receiveVoice({token:d.mediaToken,block,share:Array(384).fill(value),rms:Array(384).fill(.1*value)});
+   }
+   choose('mixSource','voice');settle();settle();settle();
+   ck($('#mixLabel').textContent.includes('90%')&&current().i===1,'vocal transition '+label+' '+$('#mixLabel').textContent);
+   allTracks()[1].voice=null;settle();settle();
+   ck($('#mixLabel').textContent.includes('50%'),'no vocal sample restores level');
+   choose('mixSource','level');settle();
    if(djay){
      inputs=false;
      levels=[-32,-4,-10,-10];settle();settle();
@@ -261,7 +303,7 @@ try{
      inputs=false;emit();ck((await small()).decks.every(d=>d.share<0)&&$('#mixRow').hidden,'missing Remote faders');
      inputs=true;emit();
    }
-   note('PASS '+label+' controls, auto+lock, lyric offsets, master switches, shuffle and genre, 7 mix FX, off and both weight modes · '+n);
+   note('PASS '+label+' controls, auto+lock, lyric offsets, master switches, shuffle and genre, 7 mix FX, off and three weight modes · '+n);
 
    // Verify a cue jump changes visible lines without clock drift on pause.
    crossAt=0;up=[1,1];events[1].rate=0;events[0].position=205.32;
