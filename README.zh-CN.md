@@ -6,10 +6,10 @@
 </h1>
 
 <p align="center"><strong>为 djay Pro 和 Serato DJ Pro 打造的实时歌词与舞台视觉</strong><br>
-全场跟着大屏唱，你在浮窗里先看下一句。</p>
+一台 Mac，把 DJ 台、现场大屏和直播间连在一起。</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.0/SYNC-NINJA-1.5.0-macOS-universal.zip"><b>Mac 通用版 · v1.5.0</b></a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.0/SYNC-NINJA-1.5.0-macOS-universal.zip"><b>Mac 通用版 · v1.5.0</b></a> &nbsp; / &nbsp; <a href="#mini-浮窗">Mini 浮窗</a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
 </p>
 
 ## 让你的现场和直播更有视觉冲击力
@@ -21,28 +21,53 @@
 
 <p align="center"><b>15</b> 舞台主题 &nbsp; · &nbsp; <b>8</b> 歌词样式 &nbsp; · &nbsp; <b>4</b> 歌词动效 &nbsp; · &nbsp; <b>7</b> 混音特效 &nbsp; · &nbsp; <b>14</b> 封面过渡</p>
 
-酒吧的 LED 墙、派对的投影幕、直播间的副屏。你把最上头的那一句拉回去，全场再唱一遍。**跳 Cue、变速、搓碟、打 Loop**，歌词跟着唱盘走。
+跳到副歌，歌词直接跟上。把最上头的那句拉回来，全场再唱一遍。**跳 Cue、变速、搓碟、打 Loop**，大屏跟着你的手走。
+
+## Mini 浮窗
+
+**全场唱这一句，你已经看到下一句。**
+
+djay Pro 或 Serato DJ Pro 开着全屏，Mini 就浮在唱盘上方。哪一盘在唱、下一句唱什么，一眼就知道。现场大屏和直播间只看到舞台。
+
+<table>
+  <tr>
+    <td width="53%" align="center" valign="middle">
+      <a href="docs/mini-stage.webp"><img src="docs/mini-stage.webp" width="100%" alt="金色光轨中，舞台正显示 ONE MORE"></a><br>
+      <b>观众大屏</b>
+    </td>
+    <td width="47%" align="center" valign="middle">
+      <a href="docs/mini-zh.png"><img src="docs/mini-zh.png" width="100%" alt="Mini 浮窗显示两盘曲目、当前句 ONE MORE 和下一句 Push it to the red"></a><br>
+      <b>DJ 的 Mini 浮窗</b>
+    </td>
+  </tr>
+</table>
+
+离屏幕远一点，浮窗能放大到 **150%**。想提前看整段副歌，最多能显示 **12 行**。锁定唱盘、微调歌词时间、开关动效，都不用切走 DJ 软件。
+
+## 把副歌交给全场
+
+SYNC NINJA **自动匹配同步歌词**。一句 Hook 重复三遍，标语快切就让它在大屏上连闪三次。轮到全场合唱，熟悉的蓝白字幕跟着人声逐字扫过。
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="docs/particles.webp"><img src="docs/particles.webp" width="100%" alt="蓝色粒子云上的英文海报歌词"></a><br>
-      <b>大字炸场</b><br>
-      海报大字铺满舞台，重复的 Hook 一词一闪。
+      <b>海报大字</b><br>
+      一句歌词铺满整面 LED 墙。
     </td>
     <td width="50%" align="center" valign="top">
       <a href="docs/karaoke.webp"><img src="docs/karaoke.webp" width="100%" alt="复古蓝白描边歌词"></a><br>
-      <b>全场 KTV</b><br>
-      经典蓝白描边逐字扫过，下一句已经等着全场接唱。
+      <b>复古 KTV</b><br>
+      逐字扫过，下一句提前亮相。
     </td>
   </tr>
 </table>
 
-**信号撕裂、色差故障、多重残影、节拍弹跳**，让字本身也能跳舞。到了纯器乐段，字幕退场，视觉独占整块屏幕。
+**4 种歌词动效**，从信号撕裂、色差故障，到多重残影、节拍弹跳。到了 Drop，一键收起歌词，把整块屏幕留给视觉。
 
-## 两盘交锋，人声抢镜
+## 鼓点先换，主唱接着唱
 
-下一首的鼓已经杀进来，上一首的主唱还在唱。**跟随人声**让更响的那一盘拿到更多画面，歌词也能跟着换主角。支持本地原曲，还能跟随整体电平、混音比例或低频。
+B 盘的鼓已经进来，A 盘还剩最后一句。**跟随人声**把更多画面留给歌声突出的那一盘，歌词也跟着主唱走。人声跟随需匹配本地原曲。
 
 <table>
   <tr>
@@ -61,13 +86,13 @@
   </tr>
 </table>
 
-**7 种混音特效**，从渐变叠化、叠加、排除，到黑客入侵、RGB 错位、模拟磁带、节拍硬切。整屏画面踩着拍子轮流抢镜，Loop 越短，封面主色闪得越快。
+**7 种混音特效**，从平滑叠化到节拍硬切。用「黑客入侵」接歌，两盘画面踩着拍子轮流占满全屏。下一首越响，画面停留越久。混音还可以跟随电平、混音比例或低频。
 
-**14 种封面过渡**让每张唱片都有自己的出场。粒子聚成封面，黑胶从圆心推满全屏，迷幻曼陀罗把画面拧开。
+**14 种封面过渡**让下一张唱片从粒子中浮现，或从黑胶圆心放大到整块屏幕。Loop 越短，封面主色闪得越快。
 
-## 今晚，甜度拉满
+## 从地下舞池到粉色派对
 
-四套全新粉色视觉，从像素爱心到流动奶霜。甜酷流行、千禧舞曲、最后一首慢歌，都有自己的主场。
+**15 种舞台主题**自由搭配 **8 种歌词样式**，随曲风自动切换，也能每首随机。四款新主题把虹彩泡泡、像素心和果冻霓虹带上舞台。
 
 <table>
   <tr>
@@ -92,9 +117,9 @@
   </tr>
 </table>
 
-## 同一套电波，两种夜色
+## 换一张唱片，换一座舞池的颜色
 
-每首歌自带一组 **8 色封面调色板**。歌词有 **4 种配色**，能跟封面、自动换色、保留样式原色，也能自己搭。字色随你改，舞台留住唱片的颜色。
+同一个「电波」主题，上一首是蓝紫，下一首变成荧光绿。每张封面带来一组 **8 色调色板**。歌词有 **4 种配色方式**，跟随封面、自动换色、保留样式原色或手动选色。改字色，舞台依然保留唱片的颜色。
 
 <table>
   <tr>
@@ -109,11 +134,11 @@
   </tr>
 </table>
 
-## 台下看大屏，台上看下一句
+## 新歌首放，歌名保密
 
-**独立舞台、四盘控制台、全屏置顶浮窗**。大屏只留给歌词和画面，DJ 眼前还有下一句、混音占比和时间微调。未发行曲目也敢放，歌名和原始封面都能藏起来。
+**四盘控制台**把曲名、混音比例和舞台预览留在你眼前。独立舞台把歌词和画面送上 LED 墙、投影幕或 OBS 直播。歌名默认隐藏，**DJ 隐私模式**还能隐藏艺人和原始封面，舞台照样跟着唱片换色。
 
-**自动找词 · 中英文界面 · 自定义字体 · 曲风匹配 · 每首随机 · 应用内更新**
+**中英文界面 · 自定义字体 · 本地播放 · 应用内更新**
 
 [![SYNC NINJA 控制台，左上角为 DJ LOOP CHOKE 署名，双盘与英文舞台预览](docs/console-zh.jpg)](docs/console-zh.jpg)
 

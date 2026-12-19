@@ -6,10 +6,10 @@
 </h1>
 
 <p align="center"><strong>Live lyrics and visuals for djay Pro and Serato DJ Pro</strong><br>
-Put the chorus on the big screen. Keep the next line over your decks.</p>
+One Mac for the booth, the big screen and the stream.</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.0/SYNC-NINJA-1.5.0-macOS-universal.zip"><b>Mac · Universal ZIP · v1.5.0</b></a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.0/SYNC-NINJA-1.5.0-macOS-universal.zip"><b>Mac · Universal ZIP · v1.5.0</b></a> &nbsp; / &nbsp; <a href="#mini">Mini</a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
 </p>
 
 ## Give your live sets and streams more visual impact
@@ -21,28 +21,53 @@ Put the chorus on the big screen. Keep the next line over your decks.</p>
 
 <p align="center"><b>15</b> stage themes &nbsp; · &nbsp; <b>8</b> lyric styles &nbsp; · &nbsp; <b>4</b> lyric effects &nbsp; · &nbsp; <b>7</b> mix effects &nbsp; · &nbsp; <b>14</b> cover transitions</p>
 
-From a club wall to a rooftop projector, the whole crowd can catch the hook. Spin it back and the room gets an encore. **Cues, tempo changes, scratches and loops** all take the lyrics with them.
+Jump straight to the chorus and the words are already there. Spin it back and the crowd gets another shot at the hook. **Cues, tempo changes, scratches and loops** take the lyrics with them.
+
+## Mini
+
+**One line ahead of the crowd.**
+
+Keep djay Pro or Serato DJ Pro full screen. Mini floats above your decks with the current line, the next lyric and the deck leading the vocal. Your audience sees only the stage.
+
+<table>
+  <tr>
+    <td width="53%" align="center" valign="middle">
+      <a href="docs/mini-stage.webp"><img src="docs/mini-stage.webp" width="100%" alt="The audience sees ONE MORE against golden light trails"></a><br>
+      <b>On stage</b>
+    </td>
+    <td width="47%" align="center" valign="middle">
+      <a href="docs/mini.png"><img src="docs/mini.png" width="100%" alt="Mini shows both decks, the current line ONE MORE and the next line Push it to the red"></a><br>
+      <b>In the booth</b>
+    </td>
+  </tr>
+</table>
+
+**150% zoom** makes the words easy to read from the decks. Expand Mini to see **up to 12 lines** before the chorus hits. Pin lyrics to a deck, nudge the timing or switch effects without leaving the mix.
+
+## Give the crowd the chorus
+
+**Automatic lyric lookup** puts the words on screen. Slogan flashes each repeat of the hook. Retro KTV brings back the blue-and-white singalong.
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="docs/particles.webp"><img src="docs/particles.webp" width="100%" alt="Poster lyrics over blue particles"></a><br>
-      <b>Big type. Bigger chorus.</b><br>
-      Poster fills the wall. Slogan punches out every repeat.
+      <b>Poster</b><br>
+      One line fills the LED wall.
     </td>
     <td width="50%" align="center" valign="top">
       <a href="docs/karaoke.webp"><img src="docs/karaoke.webp" width="100%" alt="Blue timing sweep on outlined white type"></a><br>
-      <b>Karaoke takeover</b><br>
-      White outlines, a blue sweep and the next line ready for the crowd.
+      <b>Retro KTV</b><br>
+      Follow the sweep and catch the next line early.
     </td>
   </tr>
 </table>
 
-**Signal tear, RGB split, Echo trails and Beat bounce** put the words in motion. Instrumental break? The visuals can have the whole screen.
+**Four lyric effects** let words tear, split into color, leave echoes or bounce to the beat. When the drop hits, clear the lyrics and give the visuals the whole screen.
 
-## Two decks. One spotlight.
+## Bring in the beat. Keep the vocal.
 
-The next kick is already in. The last vocal is still ringing out. **Vocals** gives the louder singer more screen time and lets the lyrics follow the lead. Available with local tracks, alongside level, mixer balance and bass-driven blends.
+Deck B is already kicking. Deck A has one line left. **Vocals** gives the stronger vocal more screen time and lets the lyrics follow the singer through the blend. Available with matched local tracks.
 
 <table>
   <tr>
@@ -61,13 +86,13 @@ The next kick is already in. The last vocal is still ringing out. **Vocals** giv
   </tr>
 </table>
 
-**7 mix effects** span smooth Crossfade, Add and Exclusion, plus full-screen trades on the beat with Intrusion, RGB split, VHS tape and Beat cut. Shorter loops drive faster flashes of album color.
+**7 mix effects** take you from a slow crossfade to a hard cut on the beat. With Intrusion, both tracks trade the entire screen. The louder the incoming track gets, the longer its scene stays. Mixes can also follow levels, mix balance or bass.
 
-**14 artwork transitions** give each record an entrance. Particles assemble the sleeve. A vinyl label fills the wall. A psychedelic mandala twists open.
+**14 cover transitions** pull artwork out of a particle cloud or zoom from a spinning record to a full-screen sleeve. Tighten a loop and the cover color flashes faster.
 
-## Sugar rush
+## From warehouse raves to bubblegum pop
 
-Four new looks for bubblegum pop, Y2K dance floors and the last slow song of the night.
+Pair **15 stage themes** with **8 lyric styles**. Each can follow the genre or shuffle between tracks. Four new scenes bring iridescent bubbles, pixel hearts and neon jelly to the dance floor.
 
 <table>
   <tr>
@@ -92,9 +117,9 @@ Four new looks for bubblegum pop, Y2K dance floors and the last slow song of the
   </tr>
 </table>
 
-## Same scene. Different record.
+## A new palette with every record
 
-Every sleeve brings an **eight-color palette** to the stage. **Four lyric color modes** span cover matching, automatic changes, preset inks and custom colors. The lyrics can change color without touching the visuals.
+Same Signal theme. Violet on one track, electric green on the next. Every cover brings **eight colors** to the stage. **Four lyric color modes** let the words match the cover, change color automatically, keep their original style or use your own color. The background stays true to the record.
 
 <table>
   <tr>
@@ -109,11 +134,11 @@ Every sleeve brings an **eight-color palette** to the stage. **Four lyric color 
   </tr>
 </table>
 
-## Give the room the big screen. Keep the next line.
+## Play the unreleased track. Keep the ID.
 
-**Separate Stage, four-deck Console and a floating Mini** that stays above full-screen DJ software. The crowd gets the show. You get lyric lookahead, mix balance and timing control. An unreleased ID can keep its name and sleeve under wraps.
+The **four-deck Console** keeps track names, mix balance and a live preview in the booth. A separate **Stage** window feeds the LED wall, projector or OBS stream. Titles start hidden. **DJ Privacy** keeps artist names and original artwork off stage, too. The colors stay.
 
-**Automatic lyric lookup · English + Chinese UI · Custom fonts · Genre matching · Shuffle · In-app updates**
+**English and Chinese UI · Custom fonts · Local playback · In-app updates**
 
 [![SYNC NINJA with DJ LOOP CHOKE credit, two loaded decks and a Slogan preview](docs/console.jpg)](docs/console.jpg)
 
