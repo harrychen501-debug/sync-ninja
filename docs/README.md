@@ -177,23 +177,38 @@ Press **L** in SYNC NINJA to hide or restore the words. The theme keeps moving.<
 
 [All seven mix effects and the cover transitions · 混音与封面转场](../Quick-Start.md#混音与封面转场)
 
-## Inside the booth · DJ 视角
+## Mini · 浮窗与控制台
 
-**Console** previews the stage, lists loaded decks and controls lyrics and visuals. **Mini** keeps the next cue over a full-screen DJ app. Click the magnifier for 150% zoom or pull the bottom edge down for up to 12 lines.
+**One line ahead of the crowd.** At 00:41 in *Redline*, the audience sees “ONE MORE”. Mini already has “Push it to the red” ready above the decks. A separate Console gives you a preview of the full stage.
 
-控制台预览舞台并显示已载入的唱盘。按 **⌘3** 打开浮窗，可放大至 150%，下拉底边最多显示 12 行。
+**全场唱这一句，你已经看到下一句。** 《Redline》播到第 41 秒，大屏唱到「ONE MORE」，Mini 浮窗已经提示下一句「Push it to the red」。支持 150% 放大和最多 12 行预读。
+
+<table>
+  <tr>
+    <td width="53%" align="center" valign="middle">
+      <a href="mini-stage.webp"><img src="mini-stage.webp" width="100%" alt="金色光轨中，舞台正显示 ONE MORE"></a><br>
+      <b>Stage · 观众大屏</b>
+    </td>
+    <td width="47%" align="center" valign="middle">
+      <a href="mini-zh.png"><img src="mini-zh.png" width="100%" alt="Mini 浮窗显示两盘曲目、当前句 ONE MORE 和下一句 Push it to the red"></a><br>
+      <b>Mini · DJ 浮窗</b>
+    </td>
+  </tr>
+</table>
+
+[Mini in English](mini.png) · [中文浮窗](mini-zh.png)
+
+### Console · 控制台
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="console.jpg"><img src="console.jpg" width="100%" alt="English console with Signal, Slogan and Auto colors"></a><br>
-      <b>English</b><br>
-      <a href="mini.png"><img src="mini.png" width="322" alt="Mini with two decks, current lyric and next cue"></a>
+      <b>English</b>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="console-zh.jpg"><img src="console-zh.jpg" width="100%" alt="中文控制台，已选择电波、标语快切和自动换色"></a><br>
-      <b>中文</b><br>
-      <a href="mini-zh.png"><img src="mini-zh.png" width="322" alt="中文版浮窗，显示两盘和两句英文歌词"></a>
+      <b>中文</b>
     </td>
   </tr>
 </table>
@@ -201,8 +216,8 @@ Press **L** in SYNC NINJA to hide or restore the words. The theme keeps moving.<
 <details>
 <summary>How these images were made · 画面来源</summary>
 
-The four new scenes and console captures come from the 1.5.0 bundle. The earlier gallery and reel were captured on 1.4.9. The packaged renderer ran in WebKit with original audio, embedded cover art and timed English lyrics. The app read the files and analyzed their waveforms. The two-deck examples use locally simulated djay OSC signals. The homepage reel cuts between five separate takes. All stage images preserve the full frame, with no added graphics or control overlays.
+The new themes, Console and paired Stage and Mini views were captured with version 1.5.0. The earlier gallery and reel were captured on 1.4.9. The packaged renderer ran in WebKit with original audio, embedded cover art and timed English lyrics. The app read the files and analyzed their waveforms. The two-deck examples use locally simulated djay OSC signals. The homepage reel cuts between five separate takes. All stage images preserve the full frame, with no added graphics or control overlays.
 
-四种新主题和控制台截图来自 1.5.0，原有图集和动图来自 1.4.9。画面使用正式版的 WebKit 渲染器、原创音频、内嵌封面和英文时间轴歌词。软件自行读图并分析波形。双盘示例使用本地模拟的 djay OSC 信号。首页动图剪辑了五段独立舞台画面，保留完整画幅。
+四种新主题、控制台、Mini 浮窗以及同一时间点的舞台截图来自 1.5.0，原有图集和动图来自 1.4.9。画面使用正式版的 WebKit 渲染器、原创音频、内嵌封面和英文时间轴歌词。软件自行读图并分析波形。双盘示例使用本地模拟的 djay OSC 信号。首页动图剪辑了五段独立舞台画面，保留完整画幅。
 
 </details>
