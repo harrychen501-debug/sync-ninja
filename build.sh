@@ -54,6 +54,19 @@ cp src/Info.plist "$bundle/Contents/Info.plist"
 cp src/*.{html,css,js,svg,icns,otf,ttf,woff2,txt} "$assets/"
 cp LICENSE "$assets/LICENSE.txt"
 cp THIRD_PARTY_NOTICES.md "$assets/THIRD_PARTY_NOTICES.txt"
+# Bundle the pinned 2-stem mask network. No model download at a gig.
+weights="${SPLEETER_ARCHIVE:-$PWD/.build/2stems-1.4.0.tar.gz}"
+if [[ ! -f "$weights" ]]; then
+  mkdir -p "$(dirname "$weights")"
+  curl --fail --location --silent --show-error --retry 3 --max-time 480 \
+    --proto '=https' --proto-redir '=https' \
+    "https://github.com/deezer/spleeter/releases/download/v1.4.0/2stems.tar.gz" \
+    --output "$tmp/2stems.tar.gz"
+  python3 prepare-vocals.py "$tmp/2stems.tar.gz" "$assets/VocalMask.mlmodel"
+  cp "$tmp/2stems.tar.gz" "$weights"
+else
+  python3 prepare-vocals.py "$weights" "$assets/VocalMask.mlmodel"
+fi
 for arch in arm64 x86_64; do
   swiftc -O -whole-module-optimization -swift-version 5 -target "$arch-apple-macosx13.0" \
     -F "$tmp/sparkle" -framework Sparkle -Xlinker -rpath -Xlinker '@executable_path/../Frameworks' \

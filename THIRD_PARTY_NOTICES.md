@@ -31,3 +31,11 @@ All seven font files ship with their embedded notices and the SIL Open Font Lice
 SYNC NINJA is independent of Algoriddim and Serato. DJ software and commercial recordings are not distributed with the project. Screenshots use original sample text and generated covers.
 
 Optional searches use [AMLL](https://amll.dev/), [LRCLIB](https://lrclib.net/), [ListenBrainz](https://listenbrainz.org/), [MusicBrainz](https://musicbrainz.org/) and the [Cover Art Archive](https://coverartarchive.org/). The MIT license covers the project code. It grants no rights to music, lyrics, cover artwork or other material obtained from those services or a local library.
+
+## Spleeter
+
+[Vocal separation by Deezer](https://github.com/deezer/spleeter) © 2019–present, Deezer SA.
+The [MIT license](src/Spleeter-LICENSE.txt) accompanies the app and source.
+The build converts the official [2stems checkpoint](https://github.com/deezer/spleeter/releases/tag/v1.4.0)
+into a pair of half-precision Core ML mask networks. SYNC NINJA uses the masks to estimate
+short-time vocal energy. It does not export separated music.

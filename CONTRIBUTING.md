@@ -2,6 +2,12 @@
 
 Build with `bash build.sh` at the repository root. Use `bash test.sh` to build into a temporary folder and run all checks, or pass an existing app bundle to check it. Only the test suite uses Node.js.
 
+## Dependencies
+
+Build on macOS with the Xcode Command Line Tools and Python 3. The first build fetches the official [Sparkle 2.11.0](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.0) and [Deezer Spleeter 2stems](https://github.com/deezer/spleeter/releases/tag/v1.4.0) archives. Each is verified against a pinned SHA-256. For offline builds, set `SPARKLE_ARCHIVE` and `SPLEETER_ARCHIVE` to local copies of `Sparkle-2.11.0.tar.xz` and `2stems.tar.gz`.
+
+`prepare-vocals.py` converts the checkpoint with the Python standard library. The Mac app uses Core ML on demand and requires no Python installation or separate model download. Keep generated weights out of the repository.
+
 ## Source map
 
 | Area | Start here |
@@ -10,9 +16,10 @@ Build with `bash build.sh` at the repository root. Use `bash test.sh` to build i
 | djay Pro | `src/OSC.swift`, `src/DjayLink.swift`, `src/DjayNowPlaying.swift`, `src/live.js` |
 | Serato DJ Pro | `src/SeratoRemote.swift`, `src/SeratoDeckStream.swift`, `src/Serato.swift`, `src/serato.js` |
 | Media matching, analysis and artwork | `src/LocalMedia.swift`, `src/Artwork.swift`, `src/palette.js` |
+| Vocal analysis | `src/VocalAnalysis.swift`, `src/deckmix.js`, `prepare-vocals.py` |
 | Lyrics, timing and local files | `src/sources.js`, `src/lyrics.js`, `src/cue.js`, `src/verse.js` |
 | Controller, preview and stage | `src/index.html`, `src/app.js`, `src/ui.js`, `src/stage.js` |
-| Themes and mix effects | `src/themes.js`, `src/scene.js`, `src/deckmix.js`, `src/intrusion.js`, `src/dissolve.js`, `src/layer.js`, `src/bridge.js` |
+| Themes and mix effects | `src/themes.js`, `src/scene.js`, `src/sweets.js`, `src/deckmix.js`, `src/intrusion.js`, `src/dissolve.js`, `src/layer.js`, `src/bridge.js` |
 
 The controller owns track selection and timing. Mini forwards actions and receives a compact snapshot. Preview and Stage use the same renderer. Keep the two in sync when changing the display.
 
