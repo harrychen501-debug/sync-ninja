@@ -177,6 +177,16 @@ Press **L** in SYNC NINJA to hide or restore the words. The theme keeps moving.<
 
 [All seven mix effects and the cover transitions · 混音与封面转场](../Quick-Start.md#混音与封面转场)
 
+## Strobe · 爆闪
+
+The same hi-hat in *Redline* lights up two different stages. These are still frames from 1.5.1.
+
+《Redline》中同一记踩镲，在黑胶唱片上扫过沟槽，在时空隧道中打出光束。以下为 1.5.1 的静态画面。
+
+| Vinyl · 黑胶唱片 | Time tunnel · 时空隧道 |
+| :---: | :---: |
+| [![Vinyl grooves](strobe-vinyl.jpg)](strobe-vinyl.jpg) | [![Time tunnel beams](strobe-warp.jpg)](strobe-warp.jpg) |
+
 ## Mini · 浮窗与控制台
 
 **One line ahead of the crowd.** At 00:41 in *Redline*, the audience sees “ONE MORE”. Mini already has “Push it to the red” ready above the decks. A separate Console gives you a preview of the full stage.
@@ -216,8 +226,8 @@ Press **L** in SYNC NINJA to hide or restore the words. The theme keeps moving.<
 <details>
 <summary>How these images were made · 画面来源</summary>
 
-The new themes, Console and paired Stage and Mini views were captured with version 1.5.0. The earlier gallery and reel were captured on 1.4.9. The packaged renderer ran in WebKit with original audio, embedded cover art and timed English lyrics. The app read the files and analyzed their waveforms. The two-deck examples use locally simulated djay OSC signals. The homepage reel cuts between five separate takes. All stage images preserve the full frame, with no added graphics or control overlays.
+The strobe stills and Mini views were captured with 1.5.1. The four pastel themes, Console and Stage view next to Mini are from 1.5.0. The earlier gallery and reel were captured on 1.4.9. The packaged renderer ran in WebKit with original audio, embedded cover art and timed English lyrics. The app read the files and analyzed their waveforms. The two-deck examples use locally simulated djay OSC signals. The homepage reel cuts between five separate takes. All stage images preserve the full frame, with no added graphics or control overlays.
 
-四种新主题、控制台、Mini 浮窗以及同一时间点的舞台截图来自 1.5.0，原有图集和动图来自 1.4.9。画面使用正式版的 WebKit 渲染器、原创音频、内嵌封面和英文时间轴歌词。软件自行读图并分析波形。双盘示例使用本地模拟的 djay OSC 信号。首页动图剪辑了五段独立舞台画面，保留完整画幅。
+爆闪静帧和 Mini 浮窗来自 1.5.1。四款粉色主题、控制台以及浮窗旁同一时间点的舞台截图来自 1.5.0，原有图集和动图来自 1.4.9。画面使用软件包中的 WebKit 渲染器、原创音频、内嵌封面和英文时间轴歌词。软件自行读图并分析波形。双盘示例使用本地模拟的 djay OSC 信号。首页动图剪辑了五段独立舞台画面，保留完整画幅。
 
 </details>
