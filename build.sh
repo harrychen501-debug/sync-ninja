@@ -54,6 +54,18 @@ cp src/Info.plist "$bundle/Contents/Info.plist"
 cp src/*.{html,css,js,svg,icns,otf,ttf,woff2,txt} "$assets/"
 cp LICENSE "$assets/LICENSE.txt"
 cp THIRD_PARTY_NOTICES.md "$assets/THIRD_PARTY_NOTICES.txt"
+sources=(src/*.swift)
+# Optional local extension. A normal checkout builds the full MIT edition
+# including the standby screen without requiring a vendor service or SDK.
+if [[ -n "${SYNC_NINJA_BRANDING_DIR:-}" ]]; then
+  plugin="$SYNC_NINJA_BRANDING_DIR"
+  sources+=(-D BRANDING_PRO "$plugin"/native/*.swift)
+  cp "$plugin"/web/{branding.js,branding.css,pro-qr.svg,pro-showcase.jpg} "$assets/"
+  sed -i '' 's|<!-- stage-extensions -->|<link rel="stylesheet" href="branding.css"><script src="branding.js"></script>|' "$assets/index.html"
+  sed -i '' '/<h1>SYNC NINJA/a\
+<p>SYNC NINJA Pro · Optional commercial extension by DJ LOOP CHOKE. The core app is available under the MIT license.</p>
+' "$assets/about.html"
+fi
 # Bundle the pinned 2-stem mask network. No model download at a gig.
 weights="${SPLEETER_ARCHIVE:-$PWD/.build/2stems-1.4.0.tar.gz}"
 if [[ ! -f "$weights" ]]; then
@@ -70,7 +82,7 @@ fi
 for arch in arm64 x86_64; do
   swiftc -O -whole-module-optimization -swift-version 5 -target "$arch-apple-macosx13.0" \
     -F "$tmp/sparkle" -framework Sparkle -Xlinker -rpath -Xlinker '@executable_path/../Frameworks' \
-    src/*.swift -o "$tmp/SYNC-NINJA-$arch"
+    "${sources[@]}" -o "$tmp/SYNC-NINJA-$arch"
 done
 exe="$bundle/Contents/MacOS/SYNC NINJA"
 lipo -create "$tmp/SYNC-NINJA-arm64" "$tmp/SYNC-NINJA-x86_64" -output "$exe"

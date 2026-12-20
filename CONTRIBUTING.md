@@ -8,6 +8,8 @@ Build on macOS with the Xcode Command Line Tools and Python 3. The first build f
 
 `prepare-vocals.py` converts the checkpoint with the Python standard library. The Mac app uses Core ML on demand and requires no Python installation or separate model download. Keep generated weights out of the repository.
 
+The MIT build includes all playback themes, dynamic standby, Mini and the built-in SYNC NINJA logo. The optional commercial extension that imports custom logos ships with official Mac binaries. No vendor credentials or license services are needed to build or test the open-source app.
+
 ## Source map
 
 | Area | Start here |

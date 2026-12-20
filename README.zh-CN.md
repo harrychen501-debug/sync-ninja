@@ -9,7 +9,7 @@
 一台 Mac，把 DJ 台、现场大屏和直播间连在一起。</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.1/SYNC-NINJA-1.5.1-macOS-universal.zip"><b>Mac 通用版 · v1.5.1</b></a> &nbsp; / &nbsp; <a href="#mini-浮窗">Mini 浮窗</a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.6.0/SYNC-NINJA-1.6.0-macOS-universal.zip"><b>Mac 通用版 · v1.6.0</b></a> &nbsp; / &nbsp; <a href="#mini-浮窗">Mini 浮窗</a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
 </p>
 
 ## 让你的现场和直播更有视觉冲击力
@@ -23,6 +23,27 @@
 
 跳到副歌，歌词直接跟上。把最上头的那句拉回来，全场再唱一遍。**跳 Cue、变速、搓碟、打 Loop**，大屏跟着你的手走。
 
+## 开门就亮出你的厂牌
+
+暖场音乐响起，**动态待机**把 Logo 放在 LED 墙正中央。换 DJ、接设备，背景继续流动。第一句人声进来，退出待机，歌词立刻追上主唱，Logo 留在你选好的角落。直播和现场大屏都能用。
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/standby.jpg"><img src="docs/standby.jpg" width="100%" alt="暖场大屏上的 DJ LOOP CHOKE 标志和迷幻曼陀罗"></a><br>
+      <b>暖场 · 居中 Logo</b>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/live-logo.jpg"><img src="docs/live-logo.jpg" width="100%" alt="粒子云、英文标语歌词与右上角的 DJ LOOP CHOKE 标志"></a><br>
+      <b>演出 · 右上角标</b>
+    </td>
+  </tr>
+</table>
+
+**SYNC NINJA Pro** 让 DJ、主办方和赞助商轮番亮相。一个 Logo 库最多装下 **8 个标志**，**9 个位置**自由选，能跟拍、呼吸，也能按歌曲或时间轮换。
+
+动态待机和默认 SYNC NINJA 标志免费。官方 Mac 版可选购自定义 Logo，**¥129 一次买断，支持 2 台 Mac**，激活后离线可用。
+
 ## Mini 浮窗
 
 **全场唱这一句，你已经看到下一句。**
@@ -32,21 +53,21 @@ djay Pro 或 Serato DJ Pro 开着全屏，Mini 就浮在唱盘上方。哪一盘
 <table>
   <tr>
     <td width="53%" align="center" valign="middle">
-      <a href="docs/mini-stage.webp"><img src="docs/mini-stage.webp" width="100%" alt="金色光轨中，舞台正显示 ONE MORE"></a><br>
+      <a href="docs/mini-output.jpg"><img src="docs/mini-output.jpg" width="100%" alt="电波主题上显示 FROM THE FRONT，右上角保留 DJ 标志"></a><br>
       <b>观众大屏</b>
     </td>
     <td width="47%" align="center" valign="middle">
-      <a href="docs/mini-zh.png"><img src="docs/mini-zh.png" width="100%" alt="Mini 浮窗显示两盘曲目、当前句 ONE MORE 和下一句 Push it to the red"></a><br>
+      <a href="docs/mini-zh.png"><img src="docs/mini-zh.png" width="100%" alt="Mini 浮窗显示两盘曲目、当前句 From the front to the back 和下一句 Let me hear you"></a><br>
       <b>DJ 的 Mini 浮窗</b>
     </td>
   </tr>
 </table>
 
-离屏幕远一点，浮窗能放大到 **150%**。想提前看整段副歌，最多能显示 **12 行**。锁定唱盘、微调歌词时间、点亮闪电开启爆闪，都不用切走 DJ 软件。
+离屏幕远一点，浮窗能放大到 **150%**。想提前看整段副歌，最多能显示 **12 行**。锁定唱盘、微调歌词时间、点亮闪电开启爆闪，都不用切走 DJ 软件。待机和 Logo 也能在 Mini 里一键切换。
 
 ## 底鼓一响，整面 LED 墙亮起
 
-**爆闪 · 1.5.1**　Drop 落下，全屏闪白。808 拖着画面往前冲。Trap 的踩镲越滚越密，黑胶上的光圈也跟着一圈圈跳。切到时空隧道，同一串鼓点变成迎面冲来的光束。
+**爆闪**　Drop 落下，全屏闪白。808 拖着画面往前冲。Trap 的踩镲越滚越密，黑胶上的光圈也跟着一圈圈跳。切到时空隧道，同一串鼓点变成迎面冲来的光束。
 
 <table>
   <tr>
@@ -163,10 +184,10 @@ B 盘的鼓已经进来，A 盘还剩最后一句。**跟随人声**把更多画
 
 [![SYNC NINJA 控制台，左上角为 DJ LOOP CHOKE 署名，双盘与英文舞台预览](docs/console-zh.jpg)](docs/console-zh.jpg)
 
-<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.1/SYNC-NINJA-1.5.1-macOS-universal.zip"><b>Mac 通用版 · v1.5.1</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
+<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.6.0/SYNC-NINJA-1.6.0-macOS-universal.zip"><b>Mac 通用版 · v1.6.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
 
 ---
 
-**DJ LOOP CHOKE** · [MIT](LICENSE) · [使用指南](Quick-Start.md) · [兼容性](OSC-Visuals.md) · [贡献代码](CONTRIBUTING.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
+**DJ LOOP CHOKE** · [开源核心 MIT](LICENSE) · Pro 商业扩展单独授权 · [使用指南](Quick-Start.md) · [兼容性](OSC-Visuals.md) · [贡献代码](CONTRIBUTING.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
 
 <sub>macOS 13+ · Apple 芯片和 Intel Mac · 独立项目，与 Algoriddim 和 Serato 无隶属关系。Mac 版采用临时签名，尚未通过 Apple 公证。</sub>

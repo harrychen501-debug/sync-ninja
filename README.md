@@ -9,7 +9,7 @@
 One Mac for the booth, the big screen and the stream.</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.1/SYNC-NINJA-1.5.1-macOS-universal.zip"><b>Mac · Universal ZIP · v1.5.1</b></a> &nbsp; / &nbsp; <a href="#mini">Mini</a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.6.0/SYNC-NINJA-1.6.0-macOS-universal.zip"><b>Mac · Universal ZIP · v1.6.0</b></a> &nbsp; / &nbsp; <a href="#mini">Mini</a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
 </p>
 
 ## Give your live sets and streams more visual impact
@@ -23,6 +23,27 @@ One Mac for the booth, the big screen and the stream.</p>
 
 Jump straight to the chorus and the words are already there. Spin it back and the crowd gets another shot at the hook. **Cues, tempo changes, scratches and loops** take the lyrics with them.
 
+## Put your name on the night
+
+Doors open to a moving backdrop with your logo dead center. **Standby** holds the look through soundcheck and DJ changeovers. Drop back into the set and the lyrics pick up on the current line, with your logo in the corner of the LED wall or stream.
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/standby.jpg"><img src="docs/standby.jpg" width="100%" alt="DJ LOOP CHOKE centered over the Psytrance theme"></a><br>
+      <b>Doors open · Center stage</b>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/live-logo.jpg"><img src="docs/live-logo.jpg" width="100%" alt="Particle cloud with Slogan lyrics and DJ LOOP CHOKE in the top right"></a><br>
+      <b>Showtime · Corner logo</b>
+    </td>
+  </tr>
+</table>
+
+**SYNC NINJA Pro** puts up to **8 custom logos** in rotation. Give your DJ, promoter and sponsors a spot in the show. Choose from **9 positions**, pulse to the beat or rotate by track or time.
+
+Dynamic standby and the SYNC NINJA logo are free. Custom logos are an optional **CNY 129 one-time purchase for 2 Macs** in the official Mac release. Play offline after activation.
+
 ## Mini
 
 **One line ahead of the crowd.**
@@ -32,21 +53,21 @@ Keep djay Pro or Serato DJ Pro full screen. Mini floats above your decks with th
 <table>
   <tr>
     <td width="53%" align="center" valign="middle">
-      <a href="docs/mini-stage.webp"><img src="docs/mini-stage.webp" width="100%" alt="The audience sees ONE MORE against golden light trails"></a><br>
+      <a href="docs/mini-output.jpg"><img src="docs/mini-output.jpg" width="100%" alt="The audience sees FROM THE FRONT with a corner logo"></a><br>
       <b>On stage</b>
     </td>
     <td width="47%" align="center" valign="middle">
-      <a href="docs/mini.png"><img src="docs/mini.png" width="100%" alt="Mini shows both decks, the current line ONE MORE and the next line Push it to the red"></a><br>
+      <a href="docs/mini.png"><img src="docs/mini.png" width="100%" alt="Mini shows both decks, the current lyric From the front to the back and the next line Let me hear you"></a><br>
       <b>In the booth</b>
     </td>
   </tr>
 </table>
 
-**150% zoom** makes the words easy to read from the decks. Expand Mini to see **up to 12 lines** before the chorus hits. Pin lyrics to a deck, nudge the timing or tap the lightning bolt to bring in the strobe without leaving the mix.
+**150% zoom** makes the words easy to read from the decks. Expand Mini to see **up to 12 lines** before the chorus hits. Pin lyrics to a deck, nudge the timing or tap the lightning bolt to bring in the strobe without leaving the mix. Switch standby and your logo right from Mini.
 
 ## Light up the drop
 
-**Strobe · 1.5.1** The kick hits and the whole wall flashes white. A sustained 808 pushes the scene forward. A trap hi-hat roll lights up the grooves on a spinning record. Switch to Time tunnel and the same hits send streaks of light straight at the crowd.
+**Strobe** The kick hits and the whole wall flashes white. A sustained 808 pushes the scene forward. A trap hi-hat roll lights up the grooves on a spinning record. Switch to Time tunnel and the same hits send streaks of light straight at the crowd.
 
 <table>
   <tr>
@@ -163,10 +184,10 @@ The **four-deck Console** keeps track names, mix balance and a live preview in t
 
 [![SYNC NINJA with DJ LOOP CHOKE credit, two loaded decks and a Slogan preview](docs/console.jpg)](docs/console.jpg)
 
-<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.1/SYNC-NINJA-1.5.1-macOS-universal.zip"><b>Mac · Universal ZIP · v1.5.1</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
+<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.6.0/SYNC-NINJA-1.6.0-macOS-universal.zip"><b>Mac · Universal ZIP · v1.6.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
 
 ---
 
-**DJ LOOP CHOKE** · [MIT](LICENSE) · [Stage gallery](docs/README.md) · [Compatibility](OSC-Visuals.md) · [Build & contribute](CONTRIBUTING.md) · [Notices](THIRD_PARTY_NOTICES.md)
+**DJ LOOP CHOKE** · [MIT core](LICENSE) · Pro extension licensed separately · [Stage gallery](docs/README.md) · [Compatibility](OSC-Visuals.md) · [Build & contribute](CONTRIBUTING.md) · [Notices](THIRD_PARTY_NOTICES.md)
 
 <sub>macOS 13+ · Apple silicon and Intel · Independent of Algoriddim and Serato. Ad hoc signed for Mac. No Apple notarization.</sub>
