@@ -69,7 +69,8 @@ header span{opacity:.7;font-size:.8em;margin-top:.18em}
 footer{bottom:5vh;font-size:min(1.5vw,2.4vh);font-variant-numeric:tabular-nums;opacity:.8}
 .rail{flex:1;height:.4vh;background:#82858a60;border-radius:100px;overflow:hidden}
 #progress{height:100%;background:#ff3028;transform-origin:left}
-#strobe{z-index:30}
+#lightField{z-index:29;pointer-events:none}
+#strobe{z-index:30;pointer-events:none}
 #blackout{background:black;z-index:40}
 .plane.no-lyrics.custom-photo .sn-shade,.plane.no-lyrics.album .sn-shade{background:#01010414}
 .plane.flight .sn-generative::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0004,#0000 82%)}

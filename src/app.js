@@ -38,7 +38,7 @@ function loopFlash(d,p,ms){
   const at=d.lastWrap;
   if(!at||d.shownWrap===at)return;
   d.shownWrap=at;
-  if(!(live||d.remote&&d.synchronized)||!p.loop||!p.playing||p.blackout||
+  if(!(live||d.remote&&d.synchronized)||!d.loop||!d.playing||p.blackout||
       !prefs.fx||!prefs.intensity||!d.title||p.mix<=0||ms-at>135)return;
   const period=loopPeriod(d);
   // Use the actual deck's primary swatch, even under a custom ink, theme,
@@ -97,10 +97,12 @@ for(const id of ['pickSong','openSong','startLocal'])$('#'+id).onclick=chooseSon
 $('#returnLive').onclick=()=>mode(true);$('#useLive').onclick=()=>mode(true);
 const requests=new Map();let serial=0;
 function clearTrackMedia(d){
+  d.rhythm=null;
   requests.delete(d.mediaToken);
   Object.assign(d,{mediaToken:0,visual:null,look:null,motionChoice:null,palette:null,artImage:null,motion:null,scratchAt:0,cueAt:0,rew:0,rewAt:0,pushes:0,surge:0,embedded:false,genre:'',localGenre:'',fileName:'',linked:false,wave:null,attack:null,bass:null,lowShare:null,lowRMS:null,voice:null,found:false,hasMeter:false,cover:'',mediaPending:false,coverPending:false,sidecar:null,embeddedRows:null,manual:false,credit:'',accent:''});
 }
 function matchFile(d){
+  d.rhythm=null;
   if((d.source==='Sidecar'||d.source==='Embedded')&&!d.manual){
     d.rows=[];d.source='';d.sidecar=d.embeddedRows=null;d.state='';lookupLyrics(d)
   }
@@ -136,7 +138,10 @@ function mediaUpdate(v){
   if((v.name||!v.found)&&!d.embedded)onlineCover(d);
   if(v.done){
     d.mediaPending=false;requests.delete(v.token);
-    if(v.wave?.length){d.wave=v.wave;d.attack=v.attack;d.bass=v.bass;d.lowShare=v.lowShare;d.lowRMS=v.lowRMS}
+    if(v.wave?.length){
+      d.wave=v.wave;d.attack=v.attack;d.bass=v.bass;d.lowShare=v.lowShare;d.lowRMS=v.lowRMS;
+      if(v.rhythm)d.rhythm=decodeRhythm(v.rhythm);
+    }
   }
   lastStats=-1e3;
 }
@@ -313,7 +318,7 @@ function scenePacket(d,lead,frame,ms){
     ...artDirection(d,artSet(artworkFor(d)))};
 }
 function frame(ms){
-  if(!started||ms-lastFrame<10)return;
+  if(!started||ms-lastFrame<(lightingClock?0:10)||ms<=lastFrame)return;
   lastFrame=ms;
   const link=connected();
   if(live&&link){const now=performance.now();suspendDjay(now);recoverDjay(now);setDeck(chooseDeck(ms))}
@@ -360,7 +365,7 @@ function frame(ms){
   // A handoff may change the lyric leader before the outgoing deck stops.
   // Keep deck identities independent of both the lyrics and late artwork.
   p.track=sceneTrack(d);
-  loopFlash(d,p,ms);
+  strobeFrame(p,d,channels,mixer,ms);
   p.loaded=channels.map(q=>q?.title&&!q.needsTitle?sceneTrack(q):null);
   const set=stageSet(d,p.blend,channels),style=lyricStyleFor(d);
   if(shownSet?.deck!==d||shownSet.value!==set||shownSet.style!==style){
@@ -389,7 +394,7 @@ function frame(ms){
   const design=styleState(d,set,mixFX,lyricFX),sig=JSON.stringify(design);
   if(sig!==lastDesign){lastDesign=sig;p.design=design}
   if(ms-lastStats>65||link!==lastOnline||p.info||p.design||p.rows){status(d,p,ms,link,mixFX,lyricFX);lastStats=ms}
-  const activeFrame=p.playing||p.scratch||p.design||p.rows||p.info||p.blackout!==lastVisible;
+  const activeFrame=p.playing||p.light||p.scratch||p.design||p.rows||p.info||p.blackout!==lastVisible;
   lastVisible=p.blackout;
   if(activeFrame||ms-lastSend>=(!d.title?40:32)){broadcast(p);lastSend=ms}
   lastOnline=link;
@@ -481,12 +486,14 @@ function status(d,p,ms,link,mixFX,lyricFX){
     const effectOn=prefs.showLyrics&&fxName!=='off';
     assign($('#hitFX'),p.echo?'Echo · '+(+p.echo.beats.toFixed(3))+' '+t('拍','beats'):effectOn?$('#lyricFX option[value="'+fxName+'"]')?.textContent:t('画面响应','Visuals'));
     const length=loopPeriod(d);
-    assign($('#loopTime'),length?(length>=1?+length.toFixed(2)+' s':Math.round(length*1000)+' ms'):t('主色频闪','Cover flash'));
+    assign($('#loopTime'),length?(length>=1?+length.toFixed(2)+' s':Math.round(length*1000)+' ms'):
+      prefs.strobeEnabled&&['auto','loop'].includes(prefs.strobeMode)?t('回跳爆闪','Strobe'):t('跟随时长','Loop length'));
     const blend=p.blend;
     const remoteMix=remoteActive()&&!!stMixer;
     const hasMixer=live||remoteMix,showMix=hasMixer&&prefs.mixFX!=='off';
     $('#mixRow').hidden=!hasMixer;
-    $('#loopTime').parentElement.hidden=$('#flashHint').hidden=!(live||remoteActive());
+    $('#loopTime').parentElement.hidden=!(live||remoteActive());
+    if(prefs.strobeEnabled)assign($('#strobeFeed'),strobeStatus(p));
     $('#scratchMap').hidden=!(live||remoteActive());
     $('#mixCoversRow').hidden=!showMix||prefs.privacy;
     $('#shareRow').hidden=$('#mixLabel').parentElement.hidden=!showMix;
@@ -674,7 +681,7 @@ window.receive=(kind,arg)=>{
   if(kind==='voice')receiveVoice(arg);
   if(kind==='player'&&!live&&!serato){local.time=arg.time;local.playing=arg.playing}
   if(kind==='error'){portError=arg;if(live)toast(t('OSC 监听中断，正在自动重试',arg))}
-  if(kind==='tick'&&performance.now()-lastFrame>=21)frame(performance.now());
+  if(kind==='tick'&&performance.now()-lastFrame>=(lightingClock?0:21))frame(performance.now());
   if(kind==='stageReady'){refreshArt();if(stage.open)reloadFonts()}
   if(kind==='stageState'){
     const opened=!stage.open&&arg.open;
@@ -747,6 +754,7 @@ async function start(){
     prefs.paletteVersion=2;delete prefs.lockPalette;delete prefs.lockAccent;
     if(!fixedStyles.includes(prefs.style)&&!automaticStyle())prefs.style='flow';
   }catch{}
+  restoreStrobe();
   fonts=await request('fonts')||{};
   setCustomImage(await request('cache',{key:'studio-image'})||'');
   if(!custom&&prefs.back==='custom')prefs.back='static';

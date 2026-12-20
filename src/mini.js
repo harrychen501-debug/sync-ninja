@@ -33,7 +33,8 @@ function publishMini(d,p,link,shares){
   const state={meter:shares?.basis==='meters',zh:prefs.lang==='zh',source:live?'djay':serato?'Serato':t('本地','Local'),connected,
     active:d.i,token:miniToken(d),pinned:live?locked:serato?stLocked:-1,decks,
     canFind:!!canFind,following,line:String(line||'').slice(0,340),isLyric:!!lyric,offset:d.offset,
-    canAdjust:ok&&!!d.rows.length,lyrics:!!prefs.showLyrics,fx:!!prefs.fx,blackout};
+    canAdjust:ok&&!!d.rows.length,lyrics:!!prefs.showLyrics,fx:!!prefs.fx,blackout,
+    strobe:!!prefs.strobeEnabled,canStrobe:!!(prefs.fx&&prefs.intensity)};
   const serialized=JSON.stringify(state);
   if(serialized!==sentMini){sentMini=serialized;command('miniState',{state})}
 }
@@ -58,6 +59,7 @@ function miniAction(a){
       break;
     case 'lyrics':$('#showLyrics').click();break;
     case 'fx':$('#fx').click();break;
+    case 'strobe':$('#strobeEnabled').click();break;
     case 'restoreStage':if(blackout)blackoutToggle();break;
     default:return;
   }

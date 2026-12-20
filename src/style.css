@@ -125,7 +125,19 @@ input[role=switch]:checked:before{transform:translateX(18px)}
 .mapping span{flex:1}
 .mapping b{width:42%;font-weight:500;color:#f0f1f4;text-align:right}
 .mapping i[data-ico]{color:#a7acb4}
-#flashHint{font-weight:400;font-size:12px;color:#b1b1b6;margin-left:9px}
+#strobePanel{background:#ffffff06;border:1px solid var(--edge);border-radius:12px;padding:7px 10px}
+#strobePanel:has(:checked#strobeEnabled){background:linear-gradient(115deg,#ff41340e,#ffffff03);border-color:#ff453d63}
+#strobeTitle{cursor:pointer;justify-content:flex-start;gap:6px}
+#strobeTitle i{color:#ff534b}
+#strobeTitle input{margin-left:auto;flex-shrink:0}
+#strobeTitle:has(input:disabled){opacity:.6;cursor:default}
+#strobeTitle input:disabled{cursor:default}
+#flashHint{font-size:12px;color:#e9b6a8;line-height:1.25}
+#strobeSettings{display:grid;gap:5px;padding-top:7px;margin-top:6px;border-top:1px solid var(--edge)}
+#strobeSettings .line,#strobeSettings .range{font-size:13px;gap:7px}
+#strobeSettings .range{min-height:27px}
+#strobeSettings output{min-width:45px;line-height:25px;height:27px}
+#strobeFeed{font-size:12px;margin:2px 0 1px;line-height:1.4;overflow-wrap:anywhere}
 #sourceList button{flex:1 1 auto}
 .sourceDetails{display:grid;gap:13px}
 #seratoState{font-size:13px;font-weight:500;color:#bfc3cb;margin-left:auto}

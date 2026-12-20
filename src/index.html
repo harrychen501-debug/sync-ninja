@@ -94,7 +94,42 @@
 <div id="colors"></div>
 </section>
 <section id="motion" hidden>
-<label class="line"><span><strong data-t="动效|Effects"></strong><small id="flashHint" data-t="循环时有强频闪|Rapid loop flashes"></small></span><input type="checkbox" id="fx" role="switch"></label>
+<label class="line"><strong data-t="动效|Effects"></strong><input type="checkbox" id="fx" role="switch"></label>
+<div id="strobePanel">
+  <label class="line" id="strobeTitle">
+    <i data-ico="bolt" aria-hidden="true"></i>
+    <strong data-t="爆闪|Strobe"></strong>
+    <small id="flashHint" data-t="强频闪 · 光敏风险|Photosensitivity risk"></small>
+    <input type="checkbox" id="strobeEnabled" role="switch" aria-describedby="flashHint">
+  </label>
+  <div id="strobeSettings" hidden>
+    <label class="line"><span data-t="触发方式|Trigger"></span><select id="strobeMode">
+      <option value="auto" data-t="智能跟随|Smart"></option>
+      <option value="beat" data-t="跟随节拍|Beat"></option>
+      <option value="bass" data-t="低频重拍|Bass hits"></option>
+      <option value="hats" data-t="高频连击|Hi-hats"></option>
+      <option value="loop" data-t="循环回跳|Loop return"></option>
+    </select></label>
+    <label class="line"><span data-t="爆闪颜色|Color"></span><select id="strobeColor">
+      <option value="contrast" data-t="自动反差|Auto contrast"></option>
+      <option value="white" data-t="闪白|White"></option>
+      <option value="black" data-t="闪黑|Black"></option>
+      <option value="alternate" data-t="黑白交替|Alternate B/W"></option>
+      <option value="cover" data-t="封面主色|Cover color"></option>
+    </select></label>
+    <label class="line" hidden><span data-t="节拍间隔|Interval"></span><select id="strobeEvery">
+      <option value="0.125" data-t="1/8 拍|1/8 beat"></option>
+      <option value="0.25" data-t="1/4 拍|1/4 beat"></option>
+      <option value="0.5" data-t="1/2 拍|1/2 beat"></option>
+      <option value="1" data-t="每拍|Every beat"></option>
+      <option value="2" data-t="每 2 拍|Every 2 beats"></option>
+      <option value="4" data-t="每 4 拍|Every 4 beats"></option>
+    </select></label>
+    <label class="range"><span data-t="低频响应|Bass"></span><input id="strobeLow" type="range" min="0" max="160"><output id="strobeLowValue" for="strobeLow"></output></label>
+    <label class="range"><span data-t="高频响应|Treble"></span><input id="strobeHigh" type="range" min="0" max="160"><output id="strobeHighValue" for="strobeHigh"></output></label>
+    <div id="strobeFeed" class="note" role="status"></div>
+  </div>
+</div>
 <label class="line"><strong data-t="歌词特效|Lyric FX"></strong>
 <select id="lyricFX">
   <option value="auto" data-t="跟随曲风|By genre"></option>
@@ -241,5 +276,5 @@
 <div id="toast" role="status"></div>
 <script src="js-yaml.min.js"></script><script src="lyrics.js"></script><script src="sources.js"></script>
 <script src="cue.js"></script><script src="live.js"></script><script src="themes.js"></script><script src="ui.js"></script><script src="palette.js"></script>
-<script src="deckmix.js"></script><script src="motion.js"></script><script src="deckbar.js"></script><script src="serato.js"></script><script src="guide.js"></script><script src="mini.js"></script><script src="app.js"></script>
+<script src="deckmix.js"></script><script src="motion.js"></script><script src="strobe.js"></script><script src="deckbar.js"></script><script src="serato.js"></script><script src="guide.js"></script><script src="mini.js"></script><script src="app.js"></script>
 </body></html>

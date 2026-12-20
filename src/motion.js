@@ -1,4 +1,28 @@
 'use strict';
+// One compact buffer per track. Every 8 bytes describe a 5 ms audio hop.
+// The overview arrays remain at 25 Hz for drawing the whole song cheaply.
+function decodeRhythm(base64){
+  try{
+    let data;
+    if(Uint8Array.fromBase64)data=Uint8Array.fromBase64(base64);
+    else {
+      const raw=atob(base64);
+      data=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++)data[i]=raw.charCodeAt(i);
+    }
+    return data.length&&data.length%8===0?data:null;
+  }catch{return null}
+}
+function rhythmPeaks(data,first,last){
+  let kick=0,high=0,body=0,count=0;
+  for(let j=Math.max(0,first)*8,end=Math.min(data.length,(last+1)*8);j<end;j+=8){
+    kick=Math.max(kick,data[j]);
+    high=Math.max(high,data[j+1]);
+    body=Math.max(body,data[j+2]);
+    if(data[j+1])count++;
+  }
+  return {kick:kick/255,high:high/255,body:body/255,count};
+}
 // Both WKWebViews receive the very same integrated state. Transport time is
 // for lyrics and the platter. Independent simulation time survives loop wraps.
 function signalFor(d,ms){
@@ -21,9 +45,15 @@ function signalFor(d,ms){
   const sample=arr=>Math.max(arr?.[i]||0,(arr?.[i+(reverse?1:-1)]||0)*.52);
   const hasFile=d.wave?.length>i;
   const meter=d.hasMeter?sat((d.meter+58)/54):0;
-  const rawLevel=d.hasMeter?Math.pow(meter,1.45):(hasFile?d.wave[i]:0);
+  const hop=Math.floor(Math.max(d.time,0)*200);
+  const precise=d.rhythm?.length>hop*8;
+  const level=precise?d.rhythm[hop*8+4]/255:hasFile?d.wave[i]:0;
+  const from=m.hop!=null&&Math.abs(hop-m.hop)<=Math.ceil(dt*200*speed)+4?m.hop:hop;
+  const peaks=precise?rhythmPeaks(d.rhythm,Math.min(from,hop),Math.max(from,hop)):null;
+  m.hop=hop;
+  const rawLevel=d.hasMeter?Math.pow(meter,1.45):level;
   const gain=d.hasMeter?sat((d.meter+68)/33):1;
-  const env=active?(hasFile?d.wave[i]*gain:rawLevel):0;
+  const env=active?(hasFile?level*gain:rawLevel):0;
   m.level=lerp(m.level,active?rawLevel:0,rawLevel>m.level?.026:.16);
   m.fast=lerp(m.fast,env,.035);
   m.floor=lerp(m.floor,env,.45);
@@ -32,8 +62,8 @@ function signalFor(d,ms){
   const surge=sat(3.4*(m.fast-m.floor));
   const meterHit=(d.surge||0)*hit(d.rise,72);
   const beat=bpm?Math.pow(1-phase,7)*gain:0;
-  const low=hasFile?Math.max(sample(d.bass)*gain,beat*.32*env):Math.max(beat,meterHit*.75);
-  const top=hasFile?Math.max(sample(d.attack)*gain,meterHit*.58):meterHit;
+  const low=hasFile?Math.max((peaks?.kick??sample(d.bass))*gain,beat*.32*env):Math.max(beat,meterHit*.75);
+  const top=hasFile?Math.max((peaks?Math.max(peaks.high,peaks.body):sample(d.attack))*gain,meterHit*.58):meterHit;
   m.kick=active?Math.max(m.kick*Math.exp(-dt/.097),sat(1.16*low+.14*surge)):0;
   m.attack=active?Math.max(m.attack*Math.exp(-dt/.062),sat(1.15*top+.19*surge)):0;
   m.energy=lerp(m.energy,active?sat(env*.75+m.level*.25+surge*.18):0,.069);

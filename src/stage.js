@@ -7,34 +7,14 @@ const set=(el,v)=>{if(el.textContent!==v)el.textContent=v};
 const fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(Math.max(0,n)).padStart(2,'0')).join(':');
 const mixer=new ThemeMixer($('#planes'),$('#mixBase'),$('#intrusion'),monitor);
 const artwork=new Map(),loading=new Set();
-let rows=[],design={},info={},previous,flashTimer,flashTrack,flashUntil=0,lastArt;
-const strobe=$('#strobe');
-function hideFlash(){
-  if(!flashTimer&&strobe.hidden)return;
-  clearTimeout(flashTimer);flashTimer=null;flashTrack=null;
-  strobe.hidden=true;
-}
+let rows=[],design={},info={},previous,lastArt;
+const lighting=new StageLighting(monitor,sampleBackdrop);
 function effect(p){
   if(p.name==='black'){
     $('#blackout').hidden=false;
     mixer.reset();
   }
-  hideFlash();
-}
-function pulse(p){
-  if(!p.playing||!p.loop||p.blackout||!design.fx||!design.intensity||p.mix===0||document.hidden){
-    hideFlash();return;
-  }
-  if(flashTrack!==p.track||p.stamp>=flashUntil)hideFlash();
-  const flash=p.loopFlash;
-  if(!flash||!/^#[0-9a-f]{6}$/i.test(flash.color)||!Number.isFinite(flash.ms))return;
-  hideFlash();
-  const span=clamp(flash.ms,12,92);
-  flashTrack=p.track;flashUntil=p.stamp+span;
-  strobe.style.backgroundColor=flash.color;
-  strobe.hidden=false;
-  // Timer only extinguishes the pulse. No ticker can continue after signal loss.
-  flashTimer=setTimeout(hideFlash,span);
+  lighting.stop();
 }
 function preload({slot,id,src}){
   if(!src||!id)return;
@@ -93,7 +73,7 @@ function scene(v,p){
   const custom=v.mode==='custom'?info.custom:null;
   const missing=(v.mode==='album'&&!current)||(v.mode==='custom'&&!custom);
   const mode=missing?'static':v.mode;
-  return {...v,mode,id:v.track+'|'+mode,stamp:p.stamp,hasSong:hasSong(),custom,art:current};
+  return lighting.boost({...v,mode,id:v.track+'|'+mode,stamp:p.stamp,hasSong:hasSong(),custom,art:current});
 }
 // Downsample the visible layers only when a caption changes or the scene
 // needs a contrast check. No screen capture and no full-resolution readback.
@@ -212,7 +192,7 @@ function sync(p){
   if(!design.back)return;
   if(p.info||p.design)heading();
   $('#blackout').hidden=!p.blackout;
-  pulse(p);
+  lighting.frame(p,design);
   if(p.blackout){mixer.reset();return}
   const wait=!hasSong();
   const lyrics=design.showLyrics!==false;
@@ -232,7 +212,7 @@ function sync(p){
   drawVerse(p,lyrics?rows:null,design);
 }
 window.addEventListener('resize',()=>{if(previous&&$('#blackout').hidden)paint(previous,true)});
-window.addEventListener('visibilitychange',()=>{if(document.hidden)hideFlash()});
+window.addEventListener('visibilitychange',()=>{if(document.hidden)lighting.stop()});
 if(monitor){
   window.addEventListener('message',e=>{if(e.source===parent&&e.data?.sync)sync(e.data.sync)});
   parent.postMessage({monitorReady:true},'*');
@@ -240,7 +220,7 @@ if(monitor){
   window.receive=(name,value)=>{if(name==='sync')sync(value)};
   window.addEventListener('keydown',e=>{
     if(e.metaKey||e.repeat)return;
-    if(e.key.toLowerCase()==='x'){hideFlash();send('blackout')}
+    if(e.key.toLowerCase()==='x'){lighting.stop();send('blackout')}
     if(e.key.toLowerCase()==='f')send('full');
     if(e.key.toLowerCase()==='l'&&!e.ctrlKey&&!e.altKey)send('toggleLyrics');
   });

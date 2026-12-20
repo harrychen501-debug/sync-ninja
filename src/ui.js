@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const assign=(el,v)=>{if(el.textContent!==v)el.textContent=v};
 const icons={
+ bolt:'<path d="M14.2 2 4.5 13.5h6.4L9.8 22l9.7-12h-6.4z" fill="currentColor"/>',
  mini:'<rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none"/>',
  monitor:'<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/>',
  search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
@@ -33,6 +34,7 @@ Object.assign(icons,{
 });
 $$('[data-ico]').forEach(el=>icon(el,el.dataset.ico));
 const prefs={lang:'zh',back:'static',style:'flow',size:100,zhFont:'PingFang SC',zhFontVersion:1,enFont:'Space Grotesk',sung:'#ffffff',current:'#ff3028',upcoming:'#b1b3ba',
+  strobeEnabled:false,strobeMode:'auto',strobeColor:'contrast',strobeEvery:'1',strobeLow:100,strobeHigh:100,
   showLyrics:true,trackInfo:false,privacy:false,lyricFX:'auto',mixFX:'fade',mixCovers:false,mixVersion:2,mixSource:'level',fx:true,intensity:100,blur:0,albumFit:false,colorMode:'cover',paletteVersion:2,manualBase:'cover',sungOpacity:42,online:true,artwork:true,clean:true,locked:false};
 const t=(zh,en)=>prefs.lang==='zh'?zh:en;
 const tr=s=>t(...s.split('|'));
@@ -175,6 +177,31 @@ $('#palette').onclick=()=>{
   prefs.colorMode=prefs.manualBase='cover';prefs.sungOpacity=42;applyPrefs();save();
 };
 const controls=['showLyrics','trackInfo','privacy','lyricFX','mixFX','mixSource','mixCovers','size','blur','intensity','sungOpacity','style','zhFont','enFont','fx','online','artwork','clean','back','colorMode'];
+const strobeControls=['strobeEnabled','strobeMode','strobeColor','strobeEvery','strobeLow','strobeHigh'];
+controls.push(...strobeControls);
+function restoreStrobe(){
+  // Remember the look, not a live lighting cue, when a new session opens.
+  prefs.strobeEnabled=false;
+  for(const k of strobeControls.slice(1)){
+    const el=$('#'+k);
+    if(el.type==='range'){
+      prefs[k]=Number.isFinite(prefs[k])?clamp(Math.round(prefs[k]),0,160):100;
+    }else{
+      const valid=Array.from(el.options).find(o=>o.value===String(prefs[k]));
+      prefs[k]=valid?.value||(k==='strobeEvery'?'1':el.options[0].value);
+    }
+  }
+}
+function strobeControlsState(){
+  const disabled=!prefs.fx||!prefs.intensity;
+  const trigger=prefs.strobeMode;
+  $('#strobeEnabled').disabled=disabled;
+  $('#strobeSettings').hidden=!prefs.strobeEnabled;
+  $('#strobeEvery').parentElement.hidden=trigger!=='beat';
+  $('#strobeLow').parentElement.hidden=!['auto','bass'].includes(trigger);
+  $('#strobeHigh').parentElement.hidden=!['auto','hats'].includes(trigger);
+  $('#strobeTitle').title=disabled?t('请先开启动效并调高强度','Turn on Effects and raise Intensity'):'';
+}
 let colorScene='';
 function applyPrefs(){
   liveTheme=themeFor(current());
@@ -193,6 +220,7 @@ function applyPrefs(){
       assign($('#'+k+'Value'),prefs[k]+(k==='blur'?' px':'%'));
     }
   }
+  strobeControlsState();
   $('#trackInfo').disabled=$('#mixCovers').disabled=prefs.privacy;
   if(prefs.privacy)$('#trackInfo').checked=$('#mixCovers').checked=false;
   label($('#titlePolicy'),prefs.privacy?t('DJ 隐私模式已开启','DJ privacy mode is on'):
@@ -215,7 +243,11 @@ function applyPrefs(){
 for(const k of controls){
   const el=$('#'+k);
   if(el.type==='range'){
-    el.oninput=()=>{prefs[k]=+el.value;applyPrefs()};el.onchange=save;continue;
+    el.oninput=()=>{
+      prefs[k]=+el.value;
+      if(k==='intensity'&&!prefs.intensity)stopStrobe();
+      applyPrefs()
+    };el.onchange=save;continue;
   }
   el.onchange=async()=>{
     const v=el.type==='checkbox'?el.checked:el.value;
@@ -225,6 +257,8 @@ for(const k of controls){
       Object.assign(manualInk(),selectedInk());
     }
     prefs[k]=v;
+    if((k==='fx'||k==='strobeEnabled')&&!v)stopStrobe();
+    if(k==='strobeMode'||k==='strobeEvery'||k==='strobeColor')resetStrobe();
     if(k==='privacy')refreshArt();
     if(k==='style'&&!automaticStyle()){
       const def=({flow:['PingFang SC','Space Grotesk'],ktv:['PingFang SC','Helvetica Neue'],cut:['PingFang SC','Oswald'],slogan:['PingFang SC','Oswald'],center:['PingFang SC','Space Grotesk'],type:['PingFang SC','Helvetica Neue'],poem:['Songti SC','Georgia'],minimal:['PingFang SC','Avenir Next']})[v];

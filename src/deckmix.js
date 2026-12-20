@@ -104,7 +104,15 @@ function lowBandAt(d) {
   const bin=Math.floor(d.time*25), values=d.remote?d.lowRMS:d.lowShare;
   if(!d.at||!values||bin<0||bin>=values.length)return null;
   let total=0,count=0;
-  for(let i=Math.max(0,bin-3);i<=bin;i++){
+  const end=Math.floor(d.time*200)*8;
+  if(d.rhythm?.length>end){
+    // Four adjacent 40 ms windows, sliding every 5 ms. The integration
+    // length stays constant so a held bass note doesn't pump the mix.
+    for(let j=end;j>=Math.max(0,end-3*64);j-=64){
+      const value=d.remote?(d.rhythm[j+6]+256*d.rhythm[j+7])/65535:d.rhythm[j+5]/255;
+      total+=value*value;count++;
+    }
+  }else for(let i=Math.max(0,bin-3);i<=bin;i++){
     total+=values[i]*values[i];count++;
   }
   // A control weight, not an assumed post-EQ dB reading.

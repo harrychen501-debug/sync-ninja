@@ -102,7 +102,7 @@ final class LocalMedia: @unchecked Sendable {
                 DispatchQueue.main.async {
                     callback(["found": true, "done": true, "wave": signal.wave,
                               "bass": signal.bass, "attack": signal.attack, "lowShare": signal.lowShare,
-                              "lowRMS": signal.lowRMS])
+                              "lowRMS": signal.lowRMS, "rhythm": signal.rhythm])
                 }
             }
         }
@@ -357,6 +357,7 @@ final class LocalMedia: @unchecked Sendable {
     }
 
     private struct Signals {
+        var rhythm = ""
         var wave: [Float] = []
         var bass: [Float] = []
         var attack: [Float] = []
@@ -371,7 +372,7 @@ final class LocalMedia: @unchecked Sendable {
         }
     }
 
-    // One bin every 40 ms. This measures energy and attacks, not drum stems.
+    // Retain the existing 40 ms overview, plus 8 rhythm hops per overview bin.
     // Read blockwise so memory use does not scale with raw audio duration.
     private static func read(_ url: URL) throws -> Signals {
         let file = try AVAudioFile(forReading: url, commonFormat: .pcmFormatFloat32, interleaved: false)
@@ -382,8 +383,7 @@ final class LocalMedia: @unchecked Sendable {
               let block = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(ceil(rate / 25))) else {
             return Signals()
         }
-        let pole = Float(1 - exp(-2 * Double.pi * 145 / rate))
-        var lo = [Float](repeating: 0, count: channels), low = lo, prev = lo
+        var rhythm=RhythmAnalysis(rate:rate,channels:channels,length:length)
         var lastBass: Float = 0, lastTop: Float = 0
         var bins = Signals()
         for i in 0..<90000 {
@@ -396,31 +396,12 @@ final class LocalMedia: @unchecked Sendable {
             catch { break }
             let count = Int(block.frameLength)
             guard count > 0, let data = block.floatChannelData else { break }
-            var total: Float = 0, bass: Float = 0, top: Float = 0
-            for c in 0..<channels {
-                let channel = data[c]
-                var l1 = lo[c], l2 = low[c], previous = prev[c]
-                for j in 0..<count {
-                    let sample = channel[j]
-                    let x = sample.isFinite ? min(4, max(-4, sample)) : 0
-                    l1 += pole * (x - l1)
-                    l2 += pole * (l1 - l2)
-                    let diff = x - previous
-                    total += x * x
-                    bass += l2 * l2
-                    top += diff * diff
-                    previous = x
-                }
-                lo[c] = l1
-                low[c] = l2
-                prev[c] = previous
-            }
-            let scale = 1 / Float(channels * count)
-            let b = sqrt(bass * scale), h = sqrt(top * scale)
-            bins.wave.append(sqrt(total * scale))
+            let (total,bass,top)=rhythm.consume(data,count:count)
+            let b=sqrt(bass), h=sqrt(top)
+            bins.wave.append(sqrt(total))
             // Low-frequency RMS relative to the full band, before track normalization.
             // Keep sustained bass here. The separate transient channel drives kicks.
-            bins.lowShare.append(total > 0.000001 ? min(1, sqrt(bass / total)) : 0)
+            bins.lowShare.append(total*Float(count*channels) > 0.000001 ? min(1, sqrt(bass / total)) : 0)
             bins.lowRMS.append(b)
             bins.bass.append(max(0, b - 0.88 * lastBass))
             bins.attack.append(max(0, h - 0.90 * lastTop))
@@ -428,7 +409,7 @@ final class LocalMedia: @unchecked Sendable {
             lastTop = max(h, lastTop * 0.78)
             if count < remaining { break }
         }
-        return Signals(wave: Signals.normalize(bins.wave), bass: Signals.normalize(bins.bass),
+        return Signals(rhythm: rhythm.packed(), wave: Signals.normalize(bins.wave), bass: Signals.normalize(bins.bass),
                        attack: Signals.normalize(bins.attack), lowShare: bins.lowShare, lowRMS:bins.lowRMS)
     }
 }

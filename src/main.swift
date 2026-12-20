@@ -15,6 +15,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     private var miniMode=false
     private var miniAfterExit=false
     private var tick: DispatchSourceTimer?
+    private var lightingClock=false
     private var controlReady = false
     private var controlPage = 0
     private var tickInFlight = false
@@ -211,6 +212,13 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         send("stageState", ["open": stageOpen, "full": stageFull, "screen": screen] as [String: Any])
     }
 
+    // Mini hides the controller, so requestAnimationFrame may be suspended.
+    // Match the output display while there is a live lighting transport.
+    private func setLightingClock(_ active: Bool) {
+        lightingClock=active
+        let hz=active ? max(60,(stage.screen ?? window.screen)?.maximumFramesPerSecond ?? 60) : 30
+        tick?.schedule(deadline:.now(),repeating:.nanoseconds(1_000_000_000/hz),leeway:.milliseconds(active ? 1:2))
+    }
     @objc private func toggleMini() {
         guard controlReady,window.attachedSheet==nil,!miniAfterExit else{return}
         if miniMode {showControl();return}
@@ -232,7 +240,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         miniMode=true
         mini.present(near:window.screen,avoiding:stageOpen ? stage.screen:nil)
         send("miniVisible",true)
-        // The hidden controller still receives the 30 Hz tick and all source
+        // The hidden controller still receives display ticks and all source
         // events. Never reparent or restart either WebView during this switch.
         window.orderOut(nil)
     }
@@ -323,7 +331,10 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         if window === self.window {miniAfterExit=false}
         if window === stage { afterExit = nil; fullTransition = false; reportStage() }
     }
-    func windowDidChangeScreen(_ notification: Notification) { reportStage() }
+    func windowDidChangeScreen(_ notification: Notification) {
+        if lightingClock {setLightingClock(true)}
+        reportStage()
+    }
     func applicationDidChangeScreenParameters(_ notification: Notification) {
         if miniMode {mini?.keepOnScreen()}
         reportStage()
@@ -347,6 +358,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         decisionHandler(action.request.url?.standardizedFileURL == target ? .allow : .cancel)
     }
     private func detachController() {
+        if lightingClock {setLightingClock(false)}
         controlReady = false
         controlPage &+= 1
         tickInFlight = false
@@ -417,6 +429,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         case "updateAction": updates.perform(d["action"] as? String ?? "")
         case "updateState": updates.refresh()
         case "playState": decksPlaying = d["playing"] as? Bool ?? false
+        case "lightingClock":
+            if source === view {setLightingClock(d["active"] as? Bool == true)}
         case "mini":toggleMini()
         case "miniFind":if miniMode { findLyrics() }
         case "miniState":

@@ -23,7 +23,7 @@ struct DjaySnapshot {
         var paths = ["/djay/mixer/crossfader": 0]
         for deck in 1...4 {
             for field in fields { paths["/djay/turntable\(deck)/" + field] = deck }
-            for field in ["eq/low", "filter/position", "lineFader", "externalLineFader", "meter"] {
+            for field in ["eq/low", "eq/high", "filter/position", "lineFader", "externalLineFader", "meter"] {
                 paths["/djay/mixer/turntable\(deck)/" + field] = 0
             }
         }

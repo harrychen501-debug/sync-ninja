@@ -228,7 +228,7 @@ final class MiniConsole: NSPanel {
         surface.autoresizesSubviews=false
         contentView=surface
         title="SYNC NINJA · Mini"
-        for id in ["expand","zoom","auto","track0","track1","track2","track3","line","delay","reset","advance","lyrics","fx"] {
+        for id in ["expand","zoom","auto","track0","track1","track2","track3","line","delay","reset","advance","lyrics","fx","strobe"] {
             let b=MiniKey(frame:.zero)
             b.identifier=NSUserInterfaceItemIdentifier(rawValue:id)
             b.title="";b.isBordered=false;b.focusRingType = .none
@@ -410,8 +410,12 @@ final class MiniConsole: NSPanel {
         badge("reset",adjust ? value:"— ms",box(46,74),t("重置歌词偏移","Reset timing"),enabled:adjust)
         badge("advance","",box(123,32),t("歌词提前 100 毫秒","Advance lyrics by 100 ms"),enabled:adjust,icon:"plus")
         let lyrics=state["lyrics"] as? Bool == true,fx=state["fx"] as? Bool == true
-        badge("lyrics",t("歌词","Lyrics"),box(166,85),lyrics ? t("隐藏歌词","Hide lyrics"):t("显示歌词","Show lyrics"),on:lyrics,icon:"text.bubble")
-        badge("fx",t("动效","FX"),box(257,76),fx ? t("关闭动效","Turn effects off"):t("开启动效","Turn effects on"),on:fx,icon:"waveform")
+        badge("lyrics",t("歌词","Lyrics"),box(162,74),lyrics ? t("隐藏歌词","Hide lyrics"):t("显示歌词","Show lyrics"),on:lyrics,icon:"text.bubble")
+        badge("fx",t("动效","FX"),box(240,57),fx ? t("关闭动效","Turn effects off"):t("开启动效","Turn effects on"),on:fx,icon:"waveform")
+        let lit=state["strobe"] as? Bool == true, available=state["canStrobe"] as? Bool == true
+        let hint=lit ? t("关闭爆闪","Turn strobe off"):t("开启爆闪","Turn strobe on")
+        badge("strobe","",box(301,32),available ? hint:t("请先开启动效并调高强度","Turn on Effects and raise Intensity"),
+              on:lit,enabled:available,icon:lit ? "bolt.fill":"bolt")
     }
 
     // Store the upper edge so changing the number of decks doesn't move the

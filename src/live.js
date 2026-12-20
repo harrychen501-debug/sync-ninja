@@ -214,6 +214,7 @@ function ingest(batch) {
     const d=decks[+match[2]-1], name=match[3], show=live && active===d.i;
     if(match[1]){
       if(name==='eq/low')d.lowEQ=clamp(+v,-1,1);
+      if(name==='eq/high')d.highEQ=clamp(+v,-1,1);
       if(name==='filter/position')d.filter=clamp(+v,-1,1);
       if(show&&name==='lineFader'&&Math.abs(d.line-v)>.001)faderChanged(ms,+v-d.line);
       if(show&&name==='externalLineFader'&&Math.abs(d.ext-v)>.001)faderChanged(ms,+v-d.ext);
