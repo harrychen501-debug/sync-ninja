@@ -2,9 +2,9 @@
 
 [English](../README.md) · [中文介绍](../README.zh-CN.md) · [连接与设置](../Quick-Start.md)
 
-Explore **15 themes** and **8 lyric styles**. The new 1.5.0 scenes are shown with Show title off and the timeline hidden, just as the audience sees them by default. Click a frame for full size.
+Explore **15 themes** and **8 lyric styles**. The pastel scenes are shown with Show title off and the timeline hidden, just as the audience sees them by default. Click a frame for full size.
 
-这里展示了 **15 种主题和 8 种歌词样式**。1.5.0 新主题保留舞台默认设置，隐藏歌名和进度条。点图查看完整画幅。
+这里展示了 **15 种主题和 8 种歌词样式**。四款粉色主题保留舞台默认设置，隐藏歌名和进度条。点图查看完整画幅。
 
 ## 15 themes · 15 种舞台主题
 
@@ -187,20 +187,35 @@ The same hi-hat in *Redline* lights up two different stages. These are still fra
 | :---: | :---: |
 | [![Vinyl grooves](strobe-vinyl.jpg)](strobe-vinyl.jpg) | [![Time tunnel beams](strobe-warp.jpg)](strobe-warp.jpg) |
 
+## SYNC NINJA Pro · 活动品牌视觉
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="standby.jpg"><img src="standby.jpg" width="100%" alt="DJ LOOP CHOKE centered over the Psytrance theme"></a><br>
+      <b>Doors open · Center stage</b>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="live-logo.jpg"><img src="live-logo.jpg" width="100%" alt="粒子云、英文标语歌词与右上角的 DJ LOOP CHOKE 标志"></a><br>
+      <b>演出 · 右上角标</b>
+    </td>
+  </tr>
+</table>
+
 ## Mini · 浮窗与控制台
 
-**One line ahead of the crowd.** At 00:41 in *Redline*, the audience sees “ONE MORE”. Mini already has “Push it to the red” ready above the decks. A separate Console gives you a preview of the full stage.
+**One line ahead of the crowd.** At 00:32 in *Redline*, the crowd sees “FROM THE FRONT”. Mini shows the full phrase and the next line, “Let me hear you”. A separate Console gives you a preview of the full stage.
 
-**全场唱这一句，你已经看到下一句。** 《Redline》播到第 41 秒，大屏唱到「ONE MORE」，Mini 浮窗已经提示下一句「Push it to the red」。支持 150% 放大和最多 12 行预读。
+**全场唱这一句，你已经看到下一句。** 《Redline》播到第 32 秒，大屏亮出「FROM THE FRONT」，Mini 浮窗已经提示下一句「Let me hear you」。支持 150% 放大和最多 12 行预读。
 
 <table>
   <tr>
     <td width="53%" align="center" valign="middle">
-      <a href="mini-stage.webp"><img src="mini-stage.webp" width="100%" alt="金色光轨中，舞台正显示 ONE MORE"></a><br>
+      <a href="mini-output.jpg"><img src="mini-output.jpg" width="100%" alt="电波主题上显示 FROM THE FRONT，右上角保留 DJ 标志"></a><br>
       <b>Stage · 观众大屏</b>
     </td>
     <td width="47%" align="center" valign="middle">
-      <a href="mini-zh.png"><img src="mini-zh.png" width="100%" alt="Mini 浮窗显示两盘曲目、当前句 ONE MORE 和下一句 Push it to the red"></a><br>
+      <a href="mini-zh.png"><img src="mini-zh.png" width="100%" alt="Mini 浮窗显示两盘曲目、当前句 From the front to the back 和下一句 Let me hear you"></a><br>
       <b>Mini · DJ 浮窗</b>
     </td>
   </tr>
@@ -213,11 +228,11 @@ The same hi-hat in *Redline* lights up two different stages. These are still fra
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <a href="console.jpg"><img src="console.jpg" width="100%" alt="English console with Signal, Slogan and Auto colors"></a><br>
+      <a href="console.jpg"><img src="console.jpg" width="100%" alt="Display controls, shared logo and live preview in English"></a><br>
       <b>English</b>
     </td>
     <td width="50%" align="center" valign="top">
-      <a href="console-zh.jpg"><img src="console-zh.jpg" width="100%" alt="中文控制台，已选择电波、标语快切和自动换色"></a><br>
+      <a href="console-zh.jpg"><img src="console-zh.jpg" width="100%" alt="中文控制台、共用 Logo 和播放画面设置"></a><br>
       <b>中文</b>
     </td>
   </tr>
@@ -226,8 +241,8 @@ The same hi-hat in *Redline* lights up two different stages. These are still fra
 <details>
 <summary>How these images were made · 画面来源</summary>
 
-The strobe stills and Mini views were captured with 1.5.1. The four pastel themes, Console and Stage view next to Mini are from 1.5.0. The earlier gallery and reel were captured on 1.4.9. The packaged renderer ran in WebKit with original audio, embedded cover art and timed English lyrics. The app read the files and analyzed their waveforms. The two-deck examples use locally simulated djay OSC signals. The homepage reel cuts between five separate takes. All stage images preserve the full frame, with no added graphics or control overlays.
+The standby, custom logo, Mini, paired stage view and console captures are from 1.6.0. Strobe captures are from 1.5.1 and pastel themes are from 1.5.0. The earlier gallery and reel were captured on 1.4.9. The packaged renderer ran in WebKit with original audio, embedded cover art and timed English lyrics. The app read the files and analyzed their waveforms. The two-deck examples use locally simulated djay OSC signals. The homepage reel cuts between five separate takes. All stage images preserve the full frame, with no added graphics or control overlays.
 
-爆闪静帧和 Mini 浮窗来自 1.5.1。四款粉色主题、控制台以及浮窗旁同一时间点的舞台截图来自 1.5.0，原有图集和动图来自 1.4.9。画面使用软件包中的 WebKit 渲染器、原创音频、内嵌封面和英文时间轴歌词。软件自行读图并分析波形。双盘示例使用本地模拟的 djay OSC 信号。首页动图剪辑了五段独立舞台画面，保留完整画幅。
+动态待机、Logo 角标、Mini、浮窗对应的舞台和控制台截图来自 1.6.0。爆闪静帧来自 1.5.1，四款粉色主题来自 1.5.0，原有图集和动图来自 1.4.9。画面使用软件包中的 WebKit 渲染器、原创音频、内嵌封面和英文时间轴歌词。软件自行读图并分析波形。双盘示例使用本地模拟的 djay OSC 信号。首页动图剪辑了五段独立舞台画面，保留完整画幅。
 
 </details>
