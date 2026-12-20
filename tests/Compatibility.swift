@@ -21,7 +21,7 @@ func miniLayoutChecks() {
     let panel=MiniConsole(resources:source,defaults:defaults)
     let lead:[String:Any]=["i":0,"title":"Night","time":"00:07","progress":20,"share":60]
     let state:[String:Any]=["source":"djay","active":0,"decks":[lead,lead],"isLyric":true,
-        "line":"Now","following":(1...11).map{"Line "+String($0)},"canAdjust":true,"lyrics":true]
+        "line":"Now","following":(1...11).map{"Line "+String($0)},"canAdjust":true,"lyrics":true,"canStrobe":true]
     panel.update(state)
     if let screen=NSScreen.main?.visibleFrame{
         panel.setFrameTopLeftPoint(NSPoint(x:screen.minX+15,y:screen.maxY-15))
@@ -45,6 +45,10 @@ func miniLayoutChecks() {
         mouse(.leftMouseUp,p,count)
     }
     let standard=panel.frame
+    let bolt=key("strobe",in:panel), fx=key("fx",in:panel)
+    precondition(!bolt.isHidden && bolt.isEnabled && bolt.frame.minX>fx.frame.maxX)
+    precondition(bolt.frame.maxX<=panel.contentView!.bounds.width && bolt.frame.midY==fx.frame.midY)
+    precondition(bolt.title.isEmpty && bolt.toolTip=="开启爆闪")
     precondition(!panel.canBecomeKey && !panel.canBecomeMain && labels(panel)==["Now","Line 1"])
     let zoom=key("zoom",in:panel)
     zoom.performClick(nil)

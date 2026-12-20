@@ -296,7 +296,11 @@
     const flash=$('#strobe');
     const hit=(dt,patch={})=>{
       stamp+=dt;
-      send({time:1,stamp,playing:true,loop:true,mix:1,lyricTime:1,track:'A',...patch});
+      const p={time:1,stamp,playing:true,loop:true,mix:1,lyricTime:1,track:'A',...patch};
+      if(p.design)p.design.strobeEnabled=true;
+      if(p.playing)p.light={key:p.track,loop:p.loop,wrap:!!p.loopFlash,seq:stamp,
+        tint:p.loopFlash?.color,width:p.loopFlash?.ms,flash:p.loopFlash?1:0,treble:0,snap:0,sustain:0,phase:0,roll:0};
+      send(p);
     };
     const loopFlash={color:'#fe3142',ms:40};
     hit(10,{design:{...base,back:'black',style:'flow'},loopFlash});
@@ -310,7 +314,44 @@
     }
     hit(50,{loopFlash});await pause(95);
     assert(flash.hidden,'a lost clock must not leave a solid frame');
+    const detail=$('#lightField'), bg=$('#backdrop');
+    const allThemes=['static','ascii','mesh','warp','tunnel','psy','trance','bubble','crush','peach','jelly','vinyl','album','custom','black'];
+    const fingerprints=new Set();
+    for(const mode of allThemes){
+      topic=mode+' lighting';
+      const design={...base,back:mode,strobeEnabled:true};
+      const trigger=(extra={})=>{
+        stamp+=75;
+        const light={key:'A',seq:stamp,tint:'white',width:46,flash:0,sustain:0,treble:0,roll:0,snap:0,phase:2,...extra};
+        send({stamp,track:'A',time:1,playing:true,mix:1,lyricTime:1,rows,light,design,
+          info:{slot:0,artId:10,cover:covers[0],title:'A',custom:photo}});
+      };
+      trigger({flash:1});
+      assert(!flash.hidden&&css(flash).backgroundColor==='rgb(255, 255, 255)'&&css(flash).opacity==='1','white hit');
+      assert(bg.style.transform.includes('scale'),'theme recoil');
+      trigger({flash:1,tint:'black'});
+      assert(!flash.hidden&&css(flash).backgroundColor==='rgb(0, 0, 0)','black hit');
+      trigger({treble:1,roll:2,snap:.7});
+      assert(!detail.hidden&&flash.hidden,'hat-only should light the theme');
+      const data=detail.getContext('2d').getImageData(0,0,detail.width,detail.height).data;
+      let lit=0;
+      for(let i=3;i<data.length;i+=32)if(data[i]>85)lit++;
+      assert(lit>data.length/32*.018,'weak detail '+lit);
+      fingerprints.add(lit);
+      assert(css($('#verse')).opacity==='1'&&$('.vn-focus .vn-glyphs').textContent===rows[0].text,'current lyric');
+      assert(+css(detail).zIndex<+css($('#verse')).zIndex,'treble graphic covered the words');
+      trigger({sustain:.9});
+      assert(flash.hidden&&detail.hidden&&bg.style.transform,'sustained sub must not retrigger');
+      trigger({flash:1,tint:'contrast'});
+      assert(!flash.hidden&&['rgb(0, 0, 0)','rgb(255, 255, 255)'].includes(css(flash).backgroundColor),'auto contrast');
+      send({name:'stop'});
+      assert(flash.hidden&&detail.hidden&&!bg.style.transform,'stop left residual lights');
+    }
+    assert(fingerprints.size>=12,'missed theme-specific accents');
+    hit(100,{design:{...base,back:'mesh'},loopFlash});
+    await pause(250);
+    assert(flash.hidden&&detail.hidden&&!bg.style.transform,'watchdog on a lost clock');
     delete document.hidden;
-    report('PASS '+frames+' frames, '+checks+' checks, theme bridges and blends');
+    report('PASS '+frames+' frames, '+checks+' checks, theme bridges, blends and 15 strobe themes');
   }catch(e){report('FAIL '+String(e)+' '+e.stack)}
 })();

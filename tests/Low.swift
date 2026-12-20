@@ -39,6 +39,10 @@ import Foundation
                 }
             }
             precondition(result["found"] as? Bool==true)
+            let fine=Data(base64Encoded:result["rhythm"] as? String ?? "")!
+            precondition(fine.count==8*200*8)
+            let at=(i==0 ? 100:500)*8
+            precondition(fine[at+5]>204 && fine[at+7]>80,"wrong 5 ms bass data")
             for key in ["lowShare","wave","attack","bass"] {
                 let values=result[key] as! [Float]
                 precondition(values.count==200 && values.allSatisfy{$0.isFinite && $0>=0 && $0<=1})

@@ -10,7 +10,7 @@ const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sync-ninja-fi
 let media;
 try {
   const binary=path.join(folder,'measure');
-  execFileSync('swiftc',['-swift-version','5',path.join(src,'LocalMedia.swift'),path.join(__dirname,'Low.swift'),'-o',binary],{cwd:folder,timeout:60000});
+  execFileSync('swiftc',['-swift-version','5',path.join(src,'LocalMedia.swift'),path.join(src,'Rhythm.swift'),path.join(__dirname,'Low.swift'),'-o',binary],{cwd:folder,timeout:60000});
   media=JSON.parse(execFileSync(binary,[],{cwd:folder,encoding:'utf8',timeout:12000}));
 } finally {fs.rmSync(folder,{recursive:true,force:true})}
 assert.equal(media.length,2);
@@ -24,10 +24,10 @@ for(const [n,d] of media.entries()){
 const app=read('app');
 const callbacks=app.slice(app.indexOf('const requests=new Map()'),app.indexOf('async function onlineCover'));
 assert.ok(callbacks.includes('function mediaUpdate'));
-const source=[read('live'),read('deckmix'),callbacks,'let lastStats=0;function setDeck(i){active=i}'].join('\n');
+const source=[read('live'),read('motion'),read('deckmix'),callbacks,'let lastStats=0;function setDeck(i){active=i}'].join('\n');
 function harness(){
   let ms=1000;
-  const box=vm.createContext({performance:{now:()=>ms},live:true,media,
+  const box=vm.createContext({performance:{now:()=>ms},live:true,media,atob,
     command(){},faderChanged(){},clearTimeout(){},setTimeout(){},syncTrack(){},
     clamp:(x,l,h)=>Math.max(l,Math.min(x,h))});
   const run=code=>vm.runInContext(code,box);

@@ -4,12 +4,12 @@ const ck=(v,e)=>{n++;if(!v)throw new Error(e)};
 try{
  $('#osc').click();$('#useSerato').click();closeDrawer();$('#motionTab').click();
  started=false;
- receive('startup',{guide:false,serato:false,version:'1.5.0',developer:'DJ LOOP CHOKE'});
+ receive('startup',{guide:false,serato:false,version:'1.5.1',developer:'DJ LOOP CHOKE'});
  for(const en of [false,true]){
    if((prefs.lang==='en')!==en)$('#lang').click();
    $('#prefs').click();await wait(80);
    const content=$('#appInfo').innerText;
-   ck(content.includes('DJ LOOP CHOKE')&&content.includes(en?'Developed by':'开发者')&&content.includes('1.5.0'),'credit text '+content);
+   ck(content.includes('DJ LOOP CHOKE')&&content.includes(en?'Developed by':'开发者')&&content.includes('1.5.1'),'credit text '+content);
    ck(!$('#settings').hidden&&!$('#drawer').hidden,'settings visible');
    const drawer=$('#drawer');
    drawer.scrollTop=drawer.scrollHeight;
@@ -38,7 +38,9 @@ try{
  await Promise.all([brand.decode(),signature.decode()]);
  ck(brand.naturalWidth&&signature.naturalWidth&&brand.offsetLeft<signature.offsetLeft&&
    signature.getBoundingClientRect().right<=$('#osc').getBoundingClientRect().left,'left credit overlaps');
- const settings={trackInfo:false,privacy:false,style:'flow',back:'album',mixFX:'cut',mixSource:'level',showLyrics:true,fx:true,intensity:100,clean:false,lyricFX:'off',colorMode:'cover'};
+ ck(!prefs.strobeEnabled&&$('#strobeSettings').hidden,'strobe starts disarmed');
+ const settings={trackInfo:false,privacy:false,style:'flow',back:'album',mixFX:'cut',mixSource:'level',showLyrics:true,fx:true,intensity:100,clean:false,lyricFX:'off',colorMode:'cover',
+   strobeEnabled:false,strobeMode:'auto',strobeColor:'contrast',strobeHigh:100,strobeLow:100};
  const tick=(dt=40)=>{
    ms+=dt;started=true;lastStats=-1000;frame(ms);started=false;
  };
@@ -168,7 +170,21 @@ try{
    await click('reset');ck((await small()).offset===0,'reset offset');
    await click('lyrics');ck(!prefs.showLyrics&&!(await output()).lyrics&&!(await request('inspectPreview')).lyrics&&!(await small()).lyrics&&!(await small()).following.length,'hide');
    await click('lyrics');await which(0,'show',0);
+   ck(!(await small()).strobe&&!!(await small()).canStrobe,'Mini disarmed');
+   await click('strobe');
+   ck($('#strobeEnabled').checked&&(await small()).strobe&&!$('#strobeSettings').hidden,'Mini → Console strobe');
+   ck(!$('#flashHint').hidden&&!!$('#flashHint').offsetWidth,'warning next to main switch');
+   for(const mode of ['beat','bass','hats','loop','auto']){
+     choose('strobeMode',mode);
+     ck($('#strobeEvery').parentElement.hidden===(mode!=='beat'),'beat intervals');
+     ck($('#strobeLow').parentElement.hidden===!['auto','bass'].includes(mode),'low gain visibility');
+     ck($('#strobeHigh').parentElement.hidden===!['auto','hats'].includes(mode),'high gain visibility');
+   }
+   $('#strobeEnabled').click();tick();
+   ck(!(await small()).strobe&&$('#strobeSettings').hidden,'Console → Mini strobe');
+   await click('strobe');
    await click('fx');ck(!prefs.fx&&(await output()).hidden&&(await request('inspectPreview')).hidden&&!(await small()).fx,'FX off');
+   ck(!prefs.strobeEnabled&&$('#strobeEnabled').disabled&&!(await small()).canStrobe,'master FX stops lamps');
    await click('auto');await which(1,'Auto');
    crossAt=.12;settle();await which(0,'FX off auto');
    await click('fx');settle();ck(prefs.fx&&!(await output()).hidden&&!(await request('inspectPreview')).hidden&&(await small()).fx,'FX on');
@@ -340,6 +356,8 @@ try{
       'negative jog '+dir+' '+angle+' → '+rotated);
    events[0].rate=2.5;events[0].position=72.23;emit(50);events[0].position=72.36;emit(50);
    ck(signalFor(current(),ms).scratchDir>0,'positive jog');
+   choose('strobeMode','loop');choose('strobeColor','cover');
+   await click('strobe');emit(24);
    hits=[];
    events[0].rate=1;events[0].loop=true;events[0].position=72.48;emit(100);
    events[0].position=72.01;emit(50);
@@ -375,6 +393,7 @@ try{
    events[0].position=42.055;emit(35);events[0].position=42.003;emit(25);
    $('#fx').click();tick(18);
    ck(hits.length===count,'pause, effects off and stale returns');
+   ck(!(await small()).strobe&&!prefs.strobeEnabled,'no re-arming via master');
    events[0].loop=false;events[0].beats=1;emit(50);
    choose('colorMode','cover');
    ck(!current().loop&&signalFor(current(),ms).wrap===0,'loop exit');
