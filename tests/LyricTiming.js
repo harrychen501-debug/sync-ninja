@@ -84,6 +84,24 @@
       rows=[raw];start();frame(2.2);
       equal(text($('#verse')),'一起去跳舞','punctuation on '+style);
     }
+    context='harmonies, both parentheses and repeated hyphenated sounds';
+    const harmonySource='[00:01]<00:01>跟我<00:01.5>唱<00:02>（和<00:02.5>声）<00:03> 再来<00:04>\n[00:04]<00:04>Go-<00:04.5>Go-<00:05>Go<00:05.5>';
+    rows=parseLyrics(harmonySource);
+    for(style of ['flow','ktv','center','cut','type','minimal','poem','slogan']){
+      start();
+      for(const [time,want,i] of [[1.3,'跟我唱',0],[2.01,'和声',1],[3.01,'再来',2],[4.69,'Go',4],[5.01,'Go',5],[1.99,'跟我唱',0],[2.79,'和声',1]]){
+        frame(time);
+        const selected=style==='ktv'?slot(i):$('.vn-focus');
+        equal(text(selected).replace(/\s/g,''),want,'separate harmony '+style+' '+time);
+        equal(/[()（）\-]/u.test(text($('#verse'))),false,'hidden delimiters '+style);
+      }
+    }
+    const ttml='<tt xmlns:ttm="http://www.w3.org/ns/ttml#metadata"><body><p begin="1s" end="5s"><span begin="1s" end="2s">Main</span><span ttm:role="x-bg"><span begin="2s" end="3s">Echo</span></span><span ttm:role="x-translation">Translation</span><span begin="3s" end="5s">Next</span></p></body></tt>';
+    const voices=displayCues(parseLyrics(ttml));
+    equal(voices.map(v=>v.text).join('/'),'Main/Echo/Next','TTML backing voice kept, translation skipped');
+    equal(voices[1].words[0].start,2,'TTML harmony time');
+    const parallel=displayCues(parseLyrics('<tt><body><p begin="1s" end="3s">Lead</p><p begin="1s" end="3s" role="x-bg">(Reply)</p></body></tt>'));
+    equal(parallel.map(v=>v.text).join('/'),'Lead/Reply','parallel backing voice retained');
     context='repeated slogan and playhead';
     style='slogan';
     rows=parseLyrics('[00:01]<00:01>Go, <00:01.40>GO, <00:01.80>go.<00:02.20>\n[00:03]别回头别回头别回头\n[00:06]MOVE\n[00:07]Lean in\n[00:08]Catch the light, cut the noise\n[00:10]');

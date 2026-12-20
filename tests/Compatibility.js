@@ -4,12 +4,12 @@ const ck=(v,e)=>{n++;if(!v)throw new Error(e)};
 try{
  $('#osc').click();$('#useSerato').click();closeDrawer();$('#motionTab').click();
  started=false;
- receive('startup',{guide:false,serato:false,version:'1.5.1',developer:'DJ LOOP CHOKE'});
+ receive('startup',{guide:false,serato:false,version:'1.6.0',developer:'DJ LOOP CHOKE'});
  for(const en of [false,true]){
    if((prefs.lang==='en')!==en)$('#lang').click();
    $('#prefs').click();await wait(80);
    const content=$('#appInfo').innerText;
-   ck(content.includes('DJ LOOP CHOKE')&&content.includes(en?'Developed by':'开发者')&&content.includes('1.5.1'),'credit text '+content);
+   ck(content.includes('DJ LOOP CHOKE')&&content.includes(en?'Developed by':'开发者')&&content.includes('1.6.0'),'credit text '+content);
    ck(!$('#settings').hidden&&!$('#drawer').hidden,'settings visible');
    const drawer=$('#drawer');
    drawer.scrollTop=drawer.scrollHeight;
@@ -174,6 +174,51 @@ try{
    await click('strobe');
    ck($('#strobeEnabled').checked&&(await small()).strobe&&!$('#strobeSettings').hidden,'Mini → Console strobe');
    ck(!$('#flashHint').hidden&&!!$('#flashHint').offsetWidth,'warning next to main switch');
+   const checkStill=async mode=>{
+     for(const x of [await output(),await request('inspectPreview')]){
+       ck(x.standby&&x.centered&&x.readyLogo&&!x.flashing&&!x.liveMark&&!x.timeline&&!x.header&&!x.idle&&
+         !x.lyrics&&!x.text&&x.layers.length===1&&x.layers[0].mode===mode,'incorrect standby '+mode+' '+JSON.stringify(x));
+     }
+   };
+   ck(!standbyDesk.manual&&$('#stillMode').options.length===15,'independent standby defaults');
+   ck(!$('#brandLive').checked&&!(await small()).brand,'no overlay by default');
+   await click('brand');settle();
+   ck($('#brandLive').checked&&(await output()).liveMark&&(await request('inspectPreview')).liveMark,'Mini enables free overlay');
+   $('#brandLive').click();settle();
+   ck(!(await small()).brand&&!(await output()).liveMark,'main disables overlay');
+   await click('hold');settle();
+   await checkStill('static');
+   ck($('#brandLive').checked&&(await small()).brand&&(await output()).showLogo,'standby starts with a logo');
+   await click('brand');settle();
+   ck(!$('#brandLive').checked&&!(await output()).showLogo&&!(await request('inspectPreview')).showLogo,'standby toggle');
+   $('#brandLive').click();settle();
+   ck((await output()).showLogo&&$('#brandLive').checked,'restore just standby logo');
+   ck(!lightingClock&&prefs.strobeEnabled&&($('#hold').getAttribute('aria-pressed')==='true')&&(await small()).hold,'hold stopped stage clock');
+   ck((await small()).line===words[0]&&current().playing,'private cue still follows audio');
+   choose('stillMode','album');emit();await wait(60);await checkStill('album');
+   $('#privacy').click();emit();await checkStill('static');
+   $('#privacy').click();emit();await wait(60);await checkStill('album');
+   choose('stillMode','psy');emit();await checkStill('psy');
+   $('#stillLight').value=53;$('#stillLight').dispatchEvent(new Event('input'));emit();
+   ck((await output()).dim==='0.53','independent standby brightness');
+   receive('stageReady',true);emit();await checkStill('psy');
+   $('#black').click();emit();ck((await output()).black,'blackout beats hold');
+   $('#resume').click();emit();await checkStill('psy');
+   choose('stillMode','static');emit();
+   const kept=prefs.back;
+   receive('toggleHold',true);settle();await wait(65);emit();
+   ck(!standbyDesk.manual&&!($('#hold').getAttribute('aria-pressed')==='true')&&!(await small()).hold&&!(await output()).standby,'resume via stage key');
+   ck(!$('#brandLive').checked&&!(await small()).brand&&!(await output()).liveMark,'restore independent logo state');
+   ck(prefs.back===kept&&prefs.showLyrics&&prefs.strobeEnabled,'live settings retained');
+   await which(0,'live return',0);
+   const originalCues=current().rows,at=current().time;
+   current().rows=[{start:at-1.5,end:at+2.5,text:'听见（回声）继续',words:[
+     {start:at-1.5,end:at-.2,text:'听见'},{start:at-.2,end:at+.9,text:'（回声）'},{start:at+.9,end:at+2.5,text:'继续'}
+   ]}];
+   emit();
+   const background=await small();
+   ck(background.line==='回声'&&background.following[0]==='继续'&&(await output()).text==='回声','stage/Mini backing voice sync');
+   current().rows=originalCues;emit();
    for(const mode of ['beat','bass','hats','loop','auto']){
      choose('strobeMode',mode);
      ck($('#strobeEvery').parentElement.hidden===(mode!=='beat'),'beat intervals');
@@ -414,6 +459,17 @@ try{
    // Old async responses must not insert stale art or change a replacement.
    const outgoing=current(),oldArt=outgoing.artId,oldMedia=outgoing.mediaToken;
    const prevAction=await small();
+   choose('stillMode','vinyl');$('#hold').click();emit();await checkStill('vinyl');
+   const standbyAngle=(await output()).rotate;
+   await wait(240);
+   ck((await output()).rotate!==standbyAngle,'standby vinyl stopped while covered');
+   await request('outputVisibility',{open:false});
+   const parked=(await output()).rotate;
+   await wait(135);
+   ck((await output()).rotate===parked,'closed output still drawing');
+   await request('outputVisibility',{open:true});
+   await wait(95);
+   ck((await output()).rotate!==parked,'reopened output stopped');
    events[0].entryID-=500;events[0].title='New cover';events[0].position=33;
    emit(40,true);await wait(80);emit();
    receive('media',{token:oldMedia,done:true,found:true,cover:imgs[0]});
@@ -421,6 +477,9 @@ try{
    seed(current());setCover(current(),imgs[2]);emit();
    receive('miniAction',{name:'advance',i:prevAction.active,token:prevAction.token});
    ck(current().offset===0&&current().artId!==oldArt&&current().cover===imgs[2],'replacement race');
+   await checkStill('vinyl');
+   choose('stillMode','static');$('#hold').click();emit();
+   ck(!(await output()).standby&&(await output()).title==='New cover','resume with current metadata');
    events[0].entryID--;events[0].title=names[0];emit(40,true);await wait(75);seed(current());emit();
    await which(0,'replacement');
    const rows=current().rows;
@@ -437,6 +496,7 @@ try{
      receive('seratoRemote',{state:'searching',tracks:[]});tick();
      ck(!(await small()).connected&&!stMixer&&!(await small()).decks.length,'Remote loss');
    }
+   ck((await output()).standby&&!standbyDesk.manual,'automatic standby on signal loss');
    emit(45,true);await wait(80);if(!current().rows.length)seed(current());
    emit();await which(0,'recovery');
    $('#lang').click();emit();

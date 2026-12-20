@@ -161,6 +161,12 @@ final class Harness: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
                 }else{reply(id,false)}
             case "inspectPreview":
                 stagePreview(id)
+            case "outputVisibility":
+                let open=payload["open"] as? Bool == true
+                stage.callAsyncJavaScript("window.receive('stageOpen', open)",arguments:["open":open],in:nil,in:.page) { result in
+                    if case .failure(let error)=result { print("FAIL",error);exit(1) }
+                    self.reply(id,true)
+                }
             case "inspectStage":
                 stage.callAsyncJavaScript(sample,arguments:[:],in:nil,in:.page) { result in
                     switch result {

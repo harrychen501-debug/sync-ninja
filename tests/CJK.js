@@ -105,6 +105,25 @@
         }
       }
     }
-    report(true,innerWidth+'×'+innerHeight+' '+frames+' frames, '+checks+' checks. Font loading, mixed Latin/Cantonese, fallback, clipping and reverse progress.');
+    for(const style of styles)for(const join of [' ','　','  ','\u00a0','\u200b']){
+      const design={style,zhFont:sans,enFont:latin,back:'black',size:158,fx:false,clean:true,
+        lyricFX:'off',showLyrics:true,current:'#ffffff',upcoming:'#bddbff',sung:'#e8fff0',sungOpacity:42};
+      // The KTV lane reserves less height and legitimately fits a short
+      // sentence on a single line. Use a sentence long enough to require two.
+      const first=style==='ktv'?'我們相約直到天色慢慢亮了':'天色慢慢亮了';
+      const second=style==='ktv'?'我們沿著海岸出發一起看日出':'我們沿著海岸出發';
+      const text=first+join+second;
+      const words=[...text].map((text,i)=>({start:i*.22,end:(i+1)*.22,text}));
+      context='explicit Chinese whitespace '+style+' '+join.charCodeAt(0);
+      tick(1.2,{design,rows:[{start:0,end:5,text,words}],info:{title:'Gap'}});
+      const lead=$('#verse .vn-focus,#verse .vn-cue');
+      const lines=all(lead,'.vn-line').map(l=>l.dataset.copy);
+      assert(lines.join('').replace(/[\s\u200b]/g,'')===first+second,'lost characters '+lines);
+      assert(!lines.some(l=>l.endsWith('了 我')||l.startsWith('了 我')),'orphan by the gap '+lines);
+      if(lines.length===2)assert(lines[0]===first&&lines[1]===second,'ignored the space '+lines.join('/'));
+      if(style==='flow'||style==='ktv')assert(lines.length===2,'expected two lines '+lines);
+      geometry(lead);
+    }
+    report(true,innerWidth+'×'+innerHeight+' '+frames+' frames, '+checks+' checks. Font loading, whitespace-first wrapping, mixed Latin/Cantonese, fallback, clipping and reverse progress.');
   }catch(e){report(false,context+' '+e+' '+e.stack)}
 })();
