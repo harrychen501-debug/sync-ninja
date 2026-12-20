@@ -38,11 +38,11 @@
   function lineData(row, timed, source=false) {
     if(!source)row=lyricForDisplay(row);
     if (!timed || !(row.words?.length > 1))
-      return {text: row.text.replace(/\s+/gu, ' ').trim(), runs: []};
+      return {text: row.text.replace(/[\s\u200b]+/gu, ' ').trim(), runs: []};
     const runs = [];
     let text = '';
     for (const word of row.words) {
-      let part = word.text.replace(/\s+/gu, ' ');
+      let part = word.text.replace(/[\s\u200b]+/gu, ' ');
       if (text.endsWith(' ')) part = part.trimStart();
       const begin = text.length;
       text += part;
@@ -73,13 +73,23 @@
         for (const m of text.matchAll(new RegExp(cjk, 'gu'))) out.set(m.index+m[0].length, .009);
       }
     }
+    // Do not borrow just the first character of a new Chinese phrase or
+    // strand its last character before an authored space. A space itself
+    // is always a candidate, including when the next word starts with 的.
+    const hasSpace=cjk.test(text)&&text.includes(' ');
+    const orphan=at=>{
+      if(!hasSpace||text[at-1]===' ')return false;
+      const left=text.slice(Math.max(0,at-6),at),right=text.slice(at,at+6);
+      return /(?:^| )\p{Script=Han}\p{M}*$/u.test(left)||/^\p{Script=Han}\p{M}*(?: |$)/u.test(right);
+    };
     const list = [...out.keys()].sort((a,b) => a-b).filter(at =>
       at > 0 && at < text.length && !noEnd.test(text.slice(Math.max(0,at-2),at).trimEnd()) &&
-      !noStart.test(text[at]) && !/^\p{M}/u.test(text[at]));
+      !noStart.test(text[at]) && !/^\p{M}/u.test(text[at]) && !orphan(at));
     // Bound the cost of malformed single-line imports without discarding text.
     const stride = Math.ceil(list.length/140) || 1;
     const phraseBreaks = /[,，、；。！？…]/u.test(text);
     return list.filter((_,i) => i % stride === 0).map(at => {
+      if(hasSpace&&text[at-1]===' ')return {at,penalty:0,space:true};
       let penalty = out.get(at) || 0;
       if (phraseBreaks && penalty) penalty += .029;
       if (/[了的着过吗呢吧啊]/.test(text[at])) penalty += .032;
@@ -137,6 +147,10 @@
   function makePhrases(row,cue,tempo){
     const {text,runs}=lineData(row,true,true),begin=cue.start,end=cue.end;
     const repeat=repeatsIn(text);
+    if(row.backing&&!repeat.size){
+      const units=cjk.test(text)?[...text].length*.53:text.split(/\s+/u).length;
+      return [{text,hit:false,start:begin,end,units,number:0}];
+    }
     const raw=new Set([0,...cuts(text).map(p=>p.at)]);
     for(const [a,b] of repeat){
       for(const k of raw)if(k>a&&k<b)raw.delete(k);
@@ -187,7 +201,8 @@
         if(repeat.has(points[j-1]))break;
         const last=parts[j-1],next=parts[j],span=times[j]-times[i];
         const size=units[j]-units[i];
-        const ending=last.stop||next?.gap>.22;
+        const authored=next&&text[points[j]-1]===' '&&cjk.test(last.word)&&cjk.test(next.word);
+        const ending=last.stop||next?.gap>.22||authored;
         let price=.62+Math.pow(size-2.22,2)*.54+Math.max(0,size-3)**2;
         price+=Math.min(3,Math.abs(span/target-1))**2*.62+crossed;
         if(span<minTime)price+=12+60*(minTime-span);
@@ -253,7 +268,21 @@
     const full = measure(text);
     if (full*px <= width && px*leading <= height)
       return {px, spans:[[0,text.length]]};
-    const points = cuts(text), n = points.length;
+    const points=cuts(text);
+    const spaces=points.filter(p=>p.space||p.at===text.length);
+    if(spaces.length>1&&spaces.length<points.length){
+      // First try only the breaks chosen by the lyricist. The dictionary
+      // remains available inside an unusually long, unspaced phrase.
+      const natural=fitLines(text,spaces,measure,full,width,height,px,leading,lines);
+      if(natural.px>=px*.86)return natural;
+      const flexible=fitLines(text,points,measure,full,width,height,px,leading,lines);
+      if(natural.spans.length>1&&natural.quality>=flexible.quality*.78)return natural;
+      return flexible;
+    }
+    return fitLines(text,points,measure,full,width,height,px,leading,lines);
+  }
+  function fitLines(text,points,measure,full,width,height,px,leading,lines){
+    const n = points.length;
     const end = [0], start = [0];
     let last = 0;
     for (const {at} of points) {
@@ -265,6 +294,7 @@
     const costs = Array(n+1).fill(Infinity);
     costs[0] = 0;
     const back = [];
+    const explicit=points.some(p=>p.space);
     let best;
     for (let count=1; count<=Math.min(lines,n); count++) {
       // Sum of squares minimizes variance for any fixed row count.
@@ -275,7 +305,7 @@
           const next = costs[i] + ((end[j]-start[i])/Math.max(1,full))**2;
           if (next < cost) { cost = next; split[j] = i; }
         }
-        costs[j] = cost + points[j-1].penalty;
+        costs[j] = cost + points[j-1].penalty + (explicit&&j<n&&!points[j-1].space ? .044 : 0);
       }
       let j=n, widest=0, spans=[];
       for (let k=count;k>0;k--) {

@@ -8,6 +8,7 @@ const fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(Math.max(0,n)).pa
 const mixer=new ThemeMixer($('#planes'),$('#mixBase'),$('#intrusion'),monitor);
 const artwork=new Map(),loading=new Set();
 let rows=[],design={},info={},previous,lastArt;
+let still=null,stillArt=null;
 const lighting=new StageLighting(monitor,sampleBackdrop);
 function effect(p){
   if(p.name==='black'){
@@ -23,7 +24,7 @@ function preload({slot,id,src}){
   const img=new Image();
   artwork.set(slot,{id,src,img});
   img.onload=()=>{
-    if(!previous||artwork.get(slot)?.img!==img||previous.blackout||!$('#blackout').hidden)return;
+    if(still||!previous||artwork.get(slot)?.img!==img||previous.blackout||!$('#blackout').hidden)return;
     sampleBackdrop.revision++;
     // Refresh the actual deck, even if its lyrics are currently on the other side.
     if((info.slot===slot&&info.artId===id)||
@@ -41,7 +42,7 @@ async function font(item){
     const face=new FontFace(item.key,'url(data:font/ttf;base64,'+item.data+')');
     await face.load();document.fonts.add(face);
     design.fontRev=(design.fontRev||0)+1;
-    if(previous && design.showLyrics!==false)drawVerse(previous,rows,design);
+    if(!still&&previous && design.showLyrics!==false)drawVerse(previous,rows,design);
   } catch {loading.delete(item.key)}
 }
 const hasSong=()=>info.loaded??!!info.title;
@@ -148,7 +149,7 @@ function sampleBackdrop(design){
 sampleBackdrop.revision=0;
 window.sampleLyricBackdrop=sampleBackdrop;
 function paint(p,force=false){
-  if(p.blackout||!design.back)return;
+  if(still||p.blackout||!design.back)return;
   const pair=p.blend?.scenes;
   const valid=!!(pair&&pair.length===2&&pair[0].track!==pair[1].track&&
     pair.every((v,i)=>v.slot===(i?p.blend.b:p.blend.a)&&
@@ -168,12 +169,93 @@ function paint(p,force=false){
   }
   mixer.update(lead,duo,p,design,force);
 }
+// The controller sends a scene once. Each WebView advances the same quiet
+// clock locally, independent of the decks, strobe, cue points and mix.
+let standbyFrame=0,standbyTimer=0,standbyEpoch=0,outputOpen=true;
+function stopStandby(){
+  if(standbyFrame)cancelAnimationFrame(standbyFrame);
+  if(standbyTimer)clearTimeout(standbyTimer);
+  standbyFrame=standbyTimer=0;
+}
+function stepStandby(){
+  standbyFrame=standbyTimer=0;
+  renderStill(false);
+}
+function renderStill(force=true){
+  if(!still||!outputOpen||!$('#blackout').hidden){stopStandby();return}
+  const {mode,custom}=still;
+  const time=5.125+Math.max(0,performance.now()-standbyEpoch)*.001;
+  const view={id:'standby',track:'standby',slot:-2,stamp:time*1000,time,seed:17,mode,
+    clock:time,travel:time,flow:time*.54,flight:time*3.88,
+    playing:false,hasSong:false,accent:'#ff3028',art:stillArt,custom};
+  const layer=mixer.layers[0];
+  const ambient={fx:true,blur:0,intensity:100,showLyrics:false};
+  if(force)mixer.single(layer,view,ambient,true);
+  else layer.render(view,ambient,false,false);
+  if(mode==='custom'||mode==='album'){
+    layer.nodes.image.style.transform='scale('+(1.032-.032*Math.cos(time*.22))+')';
+  }
+  if(mode==='black'){stopStandby();return}
+  // Screen capture still needs motion when another window covers the
+  // audience WebView. WebKit suspends requestAnimationFrame in that case.
+  if(!standbyFrame&&!standbyTimer){
+    if(!monitor&&document.hidden)standbyTimer=setTimeout(stepStandby,1000/30);
+    else standbyFrame=requestAnimationFrame(stepStandby);
+  }
+}
+function hold(p){
+  lighting.stop();
+  const config={mode:'static',...still,...p.still};
+  const first=!still;
+  const change=first||still.mode!==config.mode||still.cover!==config.cover||still.custom!==config.custom;
+  if(first){
+    drawVerse({time:0},null,design);
+    $('#screen').hidden=true;
+    for(const s of ['header','#verse','#idle','footer'])$(s).hidden=true;
+    window.liveIdentity?.hide();
+    document.body.classList.remove('paper');
+    info={};rows=[];previous=null;
+    $('#still').hidden=false;
+  }
+  if(first||still.startedAt!==config.startedAt){
+    standbyEpoch=performance.now()-Math.max(0,Date.now()-(config.startedAt||Date.now()));
+  }
+  still=config;
+  $('#blackout').hidden=!p.blackout;
+  $('#backdrop').style.opacity=String(clamp(still.light||72,10,100)/100);
+  const logo=$('#waiting'),src=still.logo||'logo.svg';
+  logo.hidden=still.showLogo===false||!!(monitor&&p.prompt);
+  if((first||Object.hasOwn(p.still||{},'logo'))&&logo.getAttribute('src')!==src)logo.src=src;
+  logo.style.width=clamp(still.size||32,10,72)+'vw';
+  if(change||mixer.layers[0].root.hidden){
+    mixer.reset();
+    stillArt=null;
+    if(still.cover){
+      const img=new Image();
+      stillArt={src:still.cover,img};
+      img.onload=()=>{if(stillArt?.img===img)renderStill()};
+      img.src=still.cover;
+    }
+  }
+  renderStill();
+}
 function sync(p){
   if(p.warm){preload(p.warm);return}
   if(p.font){font(p.font);return}
   if(p.name){effect(p);return}
+  if(p.standby){hold(p);return}
+  if(still){
+    if(!p.info||!p.design)return;
+    stopStandby();
+    still=stillArt=null;
+    $('#still').hidden=true;
+    $('#waiting').src='logo.svg';
+    $('#screen').hidden=false;
+    mixer.reset();
+    sampleBackdrop.revision++;
+  }
   previous=p;
-  if(p.rows)rows=p.rows;
+  if(p.rows)rows=displayCues(p.rows);
   if(p.design){
     if(p.design.privacy&&!design.privacy){
       artwork.clear();
@@ -192,13 +274,13 @@ function sync(p){
   if(!design.back)return;
   if(p.info||p.design)heading();
   $('#blackout').hidden=!p.blackout;
+  window.liveIdentity?.frame(p,design);
   lighting.frame(p,design);
   if(p.blackout){mixer.reset();return}
   const wait=!hasSong();
   const lyrics=design.showLyrics!==false;
   $('#verse').hidden=!lyrics;
   $('#idle').hidden=!showTrack()||!lyrics||wait||!!rows.length;
-  $('#waiting').hidden=monitor||!wait;
   $('header').hidden=!showTrack()||wait||(lyrics&&!rows.length);
   $('footer').hidden=design.clean||wait||!p.duration;
   if(!design.clean){
@@ -211,16 +293,26 @@ function sync(p){
   paint(p,!!p.design||!!p.info);
   drawVerse(p,lyrics?rows:null,design);
 }
-window.addEventListener('resize',()=>{if(previous&&$('#blackout').hidden)paint(previous,true)});
-window.addEventListener('visibilitychange',()=>{if(document.hidden)lighting.stop()});
+window.addEventListener('resize',()=>{if(still)renderStill();else if(previous&&$('#blackout').hidden)paint(previous,true)});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)lighting.stop();
+  if(still){stopStandby();renderStill()}
+});
 if(monitor){
   window.addEventListener('message',e=>{if(e.source===parent&&e.data?.sync)sync(e.data.sync)});
   parent.postMessage({monitorReady:true},'*');
 }else{
-  window.receive=(name,value)=>{if(name==='sync')sync(value)};
+  window.receive=(name,value)=>{
+    if(name==='sync')sync(value);
+    if(name==='stageOpen'&&outputOpen!==value){
+      outputOpen=value;
+      if(still){stopStandby();renderStill()}
+    }
+  };
   window.addEventListener('keydown',e=>{
     if(e.metaKey||e.repeat)return;
     if(e.key.toLowerCase()==='x'){lighting.stop();send('blackout')}
+    if(e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.altKey)send('toggleHold');
     if(e.key.toLowerCase()==='f')send('full');
     if(e.key.toLowerCase()==='l'&&!e.ctrlKey&&!e.altKey)send('toggleLyrics');
   });

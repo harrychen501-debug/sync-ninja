@@ -49,7 +49,14 @@
       row.text = row.text.trim();
       const prev = rows[rows.length - 1];
       if (prev && row.start === prev.start) {
-        if (!prev.text || (!prev.words.length && row.words.length)) rows[rows.length - 1] = row;
+        if(prev.text&&row.text&&!!prev.backing!==!!row.backing){
+          // Simultaneous TTML paragraphs can be a lead/backing pair instead
+          // of translations. Keep both voices in the same source interval.
+          const lead=row.backing?prev:row,bg=row.backing?row:prev;
+          const text=lead.text+' '+bg.text;
+          const end=Math.max(lead.end||0,bg.end||0)||NaN;
+          rows[rows.length-1]={start:lead.start,end,text,words:[]};
+        }else if (!prev.text || (!prev.words.length && row.words.length)) rows[rows.length - 1] = row;
       } else rows.push(row);
     }
     rows.forEach((row, i) => {
@@ -132,7 +139,8 @@
     const rows = [];
     const attr = (node, name) => Array.from(node.attributes)
       .find(a => a.localName === name)?.value || '';
-    const aux = node => /(?:^|\s)(?:x-)?(?:translation|roman|romanization|transliteration|bg|background)(?:\s|$)/i.test(attr(node, 'role'))
+    const backing = node => /(?:^|\s)(?:x-)?(?:bg|background)(?:\s|$)/i.test(attr(node,'role'));
+    const aux = node => /(?:^|\s)(?:x-)?(?:translation|roman|romanization|transliteration)(?:\s|$)/i.test(attr(node, 'role'))
       || /^(?:text|textContainer|delimiter)$/.test(attr(node, 'ruby'))
       || ['rt','rp','metadata'].includes(node.localName);
     function interval(node, fallback) {
@@ -160,6 +168,10 @@
       }
       function walk(el, segment, level) {
         if (level > 64) return;
+        // An explicit background-vocal span may omit its parentheses.
+        // Preserve it as a phrase while still excluding translation metadata.
+        const wrap=backing(el)&&!/^\s*[（(]/u.test(el.textContent);
+        if(wrap)append('(',null);
         for (const child of el.childNodes) {
           if (child.nodeType === 3 || child.nodeType === 4) {
             const value = child.data;
@@ -172,13 +184,14 @@
             walk(child, finite(timing.start) ? timing : segment, level+1);
           }
         }
+        if(wrap)append(')',null);
       }
       walk(p, null, 0);
       const span = interval(p, words[0]?.start);
       const start = finite(span.start) ? span.start : words[0]?.start;
       const end = finite(span.end) ? span.end : words[words.length-1]?.end;
       const text = words.length ? words.map(w => w.text).join('') : prefix;
-      if (text.trim()) rows.push({start, end, text, words});
+      if (text.trim()) rows.push({start, end, text, words,...(backing(p)?{backing:true}:{})});
     }
     return finish(rows);
   }

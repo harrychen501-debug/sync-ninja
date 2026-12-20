@@ -1,0 +1,88 @@
+header #hold{border:1px solid #ffffff20;background:#ffffff08;padding:0 10px}
+header #hold[aria-pressed=true]{background:#ffe0b313;border-color:#ffca8075;color:#ffce8b}
+#inspector #stage{gap:0;padding-top:12px}
+#stage .snGroup,#stage .snSettings{display:flex;flex-direction:column;gap:7px}
+#stage .snGroup+.snGroup{margin-top:14px;border-top:1px solid var(--edge);padding-top:13px}
+#stage .snHead{display:flex;align-items:center;justify-content:space-between;min-height:23px;margin-bottom:2px}
+#stage .snHead strong{font-weight:610;font-size:15px;letter-spacing:.05px}
+#stage .snHead .link{font-size:13px;font-weight:480;display:flex;align-items:center;gap:5px;min-height:20px;height:22px;padding:0}
+#stage .snHead .link svg{width:13px;height:13px}
+#stage .snGroup .range,#stage .snGroup .line{font-size:14px;line-height:1.2;min-height:32px}
+#stage .snTag{display:inline-flex;align-items:center;gap:6px;font-weight:480;color:#bcbcc3;font-size:12px}
+#stage .snTag:before{display:block;content:'';height:6px;width:6px;border-radius:50%;background:#5dde92}
+#stage #holdRow .snTag{color:#ffc987}
+#stage #holdRow .snTag:before{background:#ffc16d}
+#stage .snTag[hidden]{display:none!important}
+#stage .snGroup .snBrand{border-radius:9px;background:linear-gradient(108deg,#101011,#151518);display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 13px;gap:11px;width:100%;border:1px solid #ffffff19;color:#a5a5af;font-weight:400;box-shadow:none;font-size:12px}
+#stage .snBrand img{max-width:51%;width:116px;height:30px;object-fit:contain;object-position:left}
+#stage .snBrand svg{width:14px;height:18px;color:#e6e6e8}
+#stage .snGroup input[type=range]{margin-left:4px;margin-right:3px}
+#stage output{background:#232326;color:#ececf0;border-color:#ffffff12;height:29px;line-height:27px;box-shadow:none}
+#stage .snOptions{display:flex;align-items:center;gap:3px;justify-content:flex-start;line-height:1.2;background:none;box-shadow:none;border:0;padding:0;height:21px;font-size:13px;color:#bdbdc4}
+#stage .snOptions svg{width:13px;height:13px}
+#stage .pos{display:flex;flex-direction:column;gap:6px}
+#stage .pos span{color:var(--dim);font-size:12px}
+#stage .snLogoSize small{margin-left:5px;font-size:12px;color:var(--dim);font-weight:400}
+#stage .snGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#0f0f11;padding:4px;border-radius:8px;width:104px}
+#stage .snGrid button{padding:0;height:16px;min-width:24px;background:#ffffff0e;border:0;position:relative;border-radius:3px}
+#stage .snGrid button:after{content:'';border-radius:50%;height:4px;width:4px;background:#aaa}
+#stage .snGrid button[aria-pressed=true]{background:#f52c24}
+#stage .snGrid button[aria-pressed=true]:after{background:white}
+#stage .snSelect{width:62%;height:32px}
+#stage .range>span{min-width:65px}
+.snPlus{display:inline-flex;align-items:center;justify-content:center;height:16px;letter-spacing:.046em;border-radius:5px;font:700 9.5px/14px -apple-system,sans-serif;padding:0 5px;color:#ff9685;background:#fe492219;border:1px solid #ff6d501f}
+#stage .link .snPlus{margin-left:2px}
+#switchLogo{margin-left:5px}
+#proBadge{height:18px;box-shadow:none;margin-left:-10px;min-width:32px}
+#proBadge:hover{background:#fe492238;color:#ffb5a8}
+.strip.lyrics #source{margin-left:5px}
+.onStandby #hold{color:#ffce8b}
+.onStandby .strip.lyrics .lyricSwitch:not(#switchLogo),.onStandby .strip.lyrics #timing,.onStandby .strip.lyrics #offset,.onStandby .strip.lyrics #source{opacity:.44;color:#aaabb2}
+.onStandby .strip:not(.lyrics)>:is(i,label,select,#lock,#replace,#albumLayout){opacity:.5}
+.onStandby .strip #visualNote{color:#ffce8b;display:inline-flex;align-items:center;gap:7px}
+.onStandby #visualNote:before{content:"";width:6px;height:6px;border-radius:50%;background:#ffbc68}
+@media(max-width:1140px){#switchLogo{margin-left:0}.strip.lyrics #source{display:none}.strip.lyrics{gap:6px}.strip.lyrics .lyricSwitch{gap:5px;margin-right:2px}}
+@media(max-width:1040px){.strip.lyrics #timing{display:none}.strip.lyrics #offset #value{min-width:52px}.strip.lyrics #offset button{min-width:26px;padding:0 5px}.strip.lyrics .lyricSwitch{margin:0}.strip.lyrics #find{padding:0;font-size:13px}.strip.lyrics #find i{display:none}.strip.lyrics #titlePolicy{margin-left:0}.strip.lyrics #switchLogo{margin-left:0}.strip.lyrics .lyricSwitch span{font-size:12px}}
+@media(max-height:780px){#stage .snGroup,#stage .snSettings{gap:4px}#stage .snGroup+.snGroup{margin-top:11px;padding-top:10px}#stage .snGroup .snBrand{height:47px}#stage .snGroup .range,#stage .snGroup .line{min-height:29px}}
+#stage button.snHead{border:0;background:none;box-shadow:none;padding:0;height:24px;gap:8px}
+#stage button.snHead:hover strong,#stage .snOptions:hover{color:#fff}
+#stage .snHead[aria-expanded=false]:before{content:"";width:6px;height:6px;transform:rotate(-45deg);border-right:1.7px solid #adadb4;border-bottom:1.7px solid #adadb4;margin-left:2px}
+#stage .snHead[aria-expanded=false] .snTag,#stage .snHead[aria-expanded=false]:has(.snTag[hidden]):after{margin-left:auto}
+#stage .snHead[aria-expanded=false]:has(.snTag[hidden]):after{content:attr(data-preview);font-size:12px;color:#a2a2aa;font-weight:400}
+#stage .snOptions[aria-expanded=true] svg{transform:rotate(90deg)}
+#stage .pos b{font-weight:inherit}
+#stage .snBrand{position:relative}
+#stage .snBrand:focus-within{outline:2px solid #fd6659}
+#badgeName{margin-left:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stage #badgePick{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#stage #badgePick:disabled{cursor:default}
+#stage .snBrand:has(:disabled) svg{display:none}
+#stage .snGrid button:hover{box-shadow:inset 0 0 0 1px #fff6}
+#holdHint{color:var(--dim);font-size:12px;line-height:1.55}
+#stage .range input{min-width:38px}
+#stage .range output{min-width:48px;padding:0 3px}
+/* Keep the indicator in step with the stage, including a WebView
+   that macOS has suspended behind a full-screen DJ application. */
+#stage input[role=switch],#stage input[role=switch]:before,#brandLive,#brandLive:before{transition:none}
+@media(max-width:1140px){#proBadge{margin-left:-3px}}
+@media(max-height:795px){
+ #stage .snHead[aria-expanded=true]:before{content:"";width:6px;height:6px;transform:translateY(-1px) rotate(45deg);border-right:1.7px solid #adadb4;border-bottom:1.7px solid #adadb4;margin-left:3px;margin-right:2px}
+ #stage .snHead strong{margin-right:auto}
+ #inspector #stage{padding-top:7px}
+ #stage .snGroup+.snGroup{margin-top:9px;padding-top:8px}
+ #stage .snGroup .snBrand{height:43px}
+}
+@media(max-width:1110px){
+ header{gap:4px}
+ header .grow{min-width:2px}
+ header .credits{gap:7px}
+ header #hold{padding:0 7px}
+ header #mini span{display:none}
+}
+@media(max-width:975px){
+ header .credits .brand{width:104px}
+ header .credits .author{width:78px}
+ header #mini{padding:0 3px}
+ header .divide{display:none}
+ header #showStage{margin-left:1px}
+}

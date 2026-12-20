@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const assign=(el,v)=>{if(el.textContent!==v)el.textContent=v};
 const icons={
+ hold:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6m4-6v6" stroke-width="2.4"/>',
  bolt:'<path d="M14.2 2 4.5 13.5h6.4L9.8 22l9.7-12h-6.4z" fill="currentColor"/>',
  mini:'<rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none"/>',
  monitor:'<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/>',
@@ -49,7 +50,7 @@ function localized(){
   assign($('#lang'),t('中 / EN','EN / 中'));
   $('#qTitle').placeholder=t('歌名','Song title');$('#qArtist').placeholder=t('艺人','Artist');
   command('locale',{lang:prefs.lang});
-  fillFonts();drawColors();applyPrefs();reportStage();renderUpdate();lastStats=-1000;
+  fillFonts();drawColors();applyPrefs();reportStage();renderUpdate();standbyDesk.localize();lastStats=-1000;
 }
 const fontChoices={zhFont:[['PingFang SC','苹方黑体','PingFang SC'],['Smiley Sans','得意黑','Smiley Sans'],['Noto Sans CJK TC','Noto 黑体 · 繁','Noto Sans TC'],['Noto Serif CJK TC','Noto 宋体 · 繁','Noto Serif TC'],['Songti SC','宋体','Songti'],['Kaiti SC','楷体','Kaiti'],['Hiragino Sans GB','冬青黑体','Hiragino Sans']],
   enFont:[['Space Grotesk'],['Oswald'],['Helvetica Neue'],['Avenir Next'],['Futura'],['Georgia'],['Menlo']]};
@@ -284,7 +285,8 @@ for(const b of $$('#albumLayout button'))b.onclick=()=>{prefs.albumFit=b.id==='a
 $('#replace').onclick=chooseImage;
 $('#lock').onclick=()=>{const design=styleState(current());prefs.lockSeed=design.seed;prefs.locked=!prefs.locked;applyPrefs();save()};
 $('#lang').onclick=()=>{prefs.lang=t('en','zh');localized();save()};
-for(const k of ['type','motion'])$('#'+k+'Tab').onclick=()=>{
-  for(const item of ['type','motion']){$('#'+item).hidden=item!==k;$('#'+item+'Tab').classList.toggle('active',item===k)}
+for(const k of ['type','motion','stage'])$('#'+k+'Tab').onclick=()=>{
+  for(const item of ['type','motion','stage']){$('#'+item).hidden=item!==k;$('#'+item+'Tab').classList.toggle('active',item===k)}
+  standbyDesk.inspector();
   $('#inspector').scrollTop=0;lastStats=-1000;
 };

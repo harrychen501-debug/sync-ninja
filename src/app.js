@@ -229,6 +229,7 @@ function warmArt(d){
 }
 function refreshArt(){
   artGeneration++;
+  standbyDesk.resend();
   invalidate();
   for(const d of allTracks())if(d!==current()&&d.cover)warmArt(d);
 }
@@ -298,7 +299,8 @@ function stageCues(d){
 }
 function styleState(d,set=visibleSet(d),mixFX=prefs.mixFX,lyricFX=lyricEffectFor(d)){
   const style=lyricStyleFor(d),art=artDirection(d,set);
-  return {...prefs,...displayInk(d,set,style),style,mixFX,lyricFX,back:stageMode(liveTheme),
+  const {branding,...appearance}=prefs;
+  return {...appearance,...displayInk(d,set,style),style,mixFX,lyricFX,back:stageMode(liveTheme),
     coverTones:true,trackInfo:showTrack(),mixCovers:prefs.mixCovers&&!prefs.privacy,
     lyricPalette:prefs.colorMode==='auto'?artSet(artworkFor(d))?.spectrum:null,
     phraseTempo:style==='slogan'?(d.base||Math.round(d.bpm)||0):0,fontRev,...art};
@@ -326,7 +328,8 @@ function frame(ms){
   if(serato)advanceSerato(ms);
   const d=current(),ok=!live||link&&hasPosition(d);
   if(themeFor(d)!==liveTheme)applyPrefs();
-  const p={stamp:ms,time:d.time,lyricTime:d.time+d.offset*.001,duration:d.duration,loop:d.loop&&ok,playing:d.playing&&ok,blackout,...signalFor(d,ms)};
+  const standby=standbyDesk.begin(d,link);
+  const p={stamp:ms,time:d.time,lyricTime:d.time+d.offset*.001,duration:d.duration,loop:d.loop&&ok,playing:d.playing&&ok,standby,blackout,...signalFor(d,ms)};
   const lyricFX=lyricEffectFor(d);
   if(live&&ok&&prefs.fx&&prefs.showLyrics&&prefs.intensity>0&&lyricStyleFor(d)!=='ktv'&&['auto','echo'].includes(lyricFX)){
     const echo=echoFor(d);if(echo)p.echo=echo;
@@ -351,7 +354,7 @@ function frame(ms){
     reportedPlayback=performing;command('playState',{playing:performing});
   }
   const mixer=seratoPairReady()?stMixer:null;
-  const enabledMix=ok&&(live||mixer)&&prefs.mixFX!=='off'&&prefs.fx&&prefs.intensity>0&&(prefs.back!=='black'||(prefs.mixCovers&&!prefs.privacy));
+  const enabledMix=!standby&&ok&&(live||mixer)&&prefs.mixFX!=='off'&&prefs.fx&&prefs.intensity>0&&(prefs.back!=='black'||(prefs.mixCovers&&!prefs.privacy));
   const blend=enabledMix?deckBlend(channels,lead,cross,ms,prefs.mixSource,mixer?.weights):null;
   if(!enabledMix&&blendPair)resetDeckBlend();
   const pin=serato?stLocked:locked;
@@ -376,6 +379,7 @@ function frame(ms){
   if(rows!==lastRows){p.rows=lastRows=rows}
   if(d.cover!==lastCover){
     lastCover=d.cover;artRev++;
+    standbyDesk.updatePreview();
   }
   const info=[d.i,d.title,d.artist,d.artId,artRev,customRev,prefs.back==='custom',showTrack(),prefs.privacy].join('/');
   if(lastInfo!==info){
@@ -394,7 +398,9 @@ function frame(ms){
   const design=styleState(d,set,mixFX,lyricFX),sig=JSON.stringify(design);
   if(sig!==lastDesign){lastDesign=sig;p.design=design}
   if(ms-lastStats>65||link!==lastOnline||p.info||p.design||p.rows){status(d,p,ms,link,mixFX,lyricFX);lastStats=ms}
-  const activeFrame=p.playing||p.light||p.scratch||p.design||p.rows||p.info||p.blackout!==lastVisible;
+  if(standbyDesk.send(p)){lastOnline=link;lastVisible=p.blackout;return}
+  logoDesk.frame(p);
+  const activeFrame=p.playing||p.light||p.scratch||p.design||p.rows||p.info||p.brand||p.blackout!==lastVisible;
   lastVisible=p.blackout;
   if(activeFrame||ms-lastSend>=(!d.title?40:32)){broadcast(p);lastSend=ms}
   lastOnline=link;
@@ -434,7 +440,7 @@ function status(d,p,ms,link,mixFX,lyricFX){
   assign($('#oscState'),state);$('#useLive').classList.toggle('selected',live);
   const issue=portError?t('端口 10000 暂不可用，正在自动重试。请关闭占用端口的接收器。','Retrying port 10000. Close any other receiver using this port.'):lastOSC&&!link?t('信号中断，保留曲目并等待 djay 恢复发送。','Signal interrupted. Waiting for djay to resume.'):link&&d.suspended?t('正在等待唱盘的播放位置。','Waiting for the deck position.'):link&&(!has||d.needsTitle)?t('正在匹配当前曲目。多盘同时播放时，等待 djay 确认曲名。','Matching track. With multiple decks playing, waiting for titles from djay.'):'';
   assign($('#issue'),issue);$('#issue').hidden=!issue;
-  $('#intro').hidden=has||blackout;
+  $('#intro').hidden=!standbyDesk.prompt;
   assign($('#welcome'),ready?t('等待载入歌曲','Waiting for a track'):portError?t('OSC 端口不可用','OSC port unavailable'):t('连接 djay Pro','Connect djay Pro'));
   assign($('#connectText'),ready?t('在 djay 播放歌曲，系统将自动识别。','Play a track in djay for automatic recognition.'):portError?issue:t('在「设置 → 高级」中启用 OSC，发送到 127.0.0.1:10000','Settings → Advanced → OSC · 127.0.0.1:10000'));
   if(serato){
@@ -462,7 +468,7 @@ function status(d,p,ms,link,mixFX,lyricFX){
   const tip=tr($('#cover').dataset.tip)+(has?' · '+artworkStatus:'');
   if($('#cover').title!==tip)label($('#cover'),tip);
   const visualName=automaticTheme()&&has?$('#back option[value="'+liveTheme+'"]')?.textContent:'';
-  assign($('#visualNote'),prefs.privacy?t('DJ 隐私模式','DJ privacy'):missing?artworkStatus:visualName||'');
+  assign($('#visualNote'),standbyDesk.note()||(prefs.privacy?t('DJ 隐私模式','DJ privacy'):missing?artworkStatus:visualName||''));
   if(played!==d.playing){played=d.playing;icon($('#play'),played?'pause':'play')}
   if(!live&&!serato&&!$('#seek').matches(':active'))$('#seek').value=d.time;
   assign($('#now'),has&&(!live||hasPosition(d))&&(!serato||d.synchronized)?fmt(d.time):'--:--');assign($('#end'),d.duration?fmt(Math.round(d.duration)):'--:--');
@@ -688,6 +694,7 @@ window.receive=(kind,arg)=>{
     stage=arg;reportStage();invalidate();if(opened){refreshArt();reloadFonts()}
   }
   if(kind==='blackout')blackoutToggle();
+  if(kind==='toggleHold')standbyDesk.toggle();
   if(kind==='toggleLyrics')$('#showLyrics').click();
   if(kind==='menu'){closeDrawer();$('#'+arg)?.click()}
 };
@@ -716,7 +723,7 @@ window.addEventListener('keydown',e=>{
     e.preventDefault();command('seek',{time:local.time+(e.key==='ArrowLeft'?-5:5)});return
   }
   if(e.repeat)return;
-  const target=({f:'full',h:'clean',l:'showLyrics'})[code]||(!live&&!serato&&code===' '?'play':null);
+  const target=({f:'full',h:'clean',l:'showLyrics',s:'hold'})[code]||(!live&&!serato&&code===' '?'play':null);
   if(target){e.preventDefault();$('#'+target).click()}
 });
 async function start(){
@@ -758,6 +765,7 @@ async function start(){
   fonts=await request('fonts')||{};
   setCustomImage(await request('cache',{key:'studio-image'})||'');
   if(!custom&&prefs.back==='custom')prefs.back='static';
+  await standbyDesk.load();
   localized();reloadFonts();started=true;command('ready');requestAnimationFrame(raf)
 }
 start();

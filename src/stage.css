@@ -58,8 +58,10 @@ body.paper{background:#f2ede2}
 .vinyl #idle{right:46%}
 #idle h1{font:700 min(7vw,12vh)/1.12 "Space Grotesk","Noto Sans CJK TC","PingFang HK","PingFang TC","PingFang SC","Plangothic P1","Plangothic P2",sans-serif;letter-spacing:-.045em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 #idle p{font:500 2.8vw/1.4 "Space Grotesk","PingFang SC",sans-serif;opacity:.78;margin-top:.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#waiting{width:29vw;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
-.paper #waiting{background:#0c0c0c;padding:2.5vw;border-radius:1.5vw}.paper #idle,.paper header,.paper footer{color:#171714;text-shadow:none}
+#still:has(#waiting[hidden]){background:none}
+#still{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:18;background:radial-gradient(ellipse 44% 38% at center,rgba(0,0,0,.38),transparent 98%)}
+#waiting{width:32vw;max-height:70vh;object-fit:contain;filter:drop-shadow(0 .2vh .8vh #0007) drop-shadow(0 .4vh 2.2vh #0008)}
+.paper #idle,.paper header,.paper footer{color:#171714;text-shadow:none}
 header,footer{font-family:-apple-system,"Noto Sans CJK TC","PingFang HK","PingFang TC","Plangothic P1","Plangothic P2",sans-serif;position:absolute;left:6.9vw;right:6.9vw;display:flex;align-items:center;gap:1.2vw;font-size:min(2vw,3.3vh);font-weight:500}
 header{top:6.2vh}
 header section{min-width:0;max-width:75%}

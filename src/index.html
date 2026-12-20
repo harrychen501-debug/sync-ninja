@@ -2,7 +2,7 @@
 <html lang="zh-Hans"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' file:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:">
-<title>SYNC NINJA</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="deckbar.css"><link rel="stylesheet" href="guide.css">
+<title>SYNC NINJA</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="deckbar.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="standby.css">
 </head><body>
 <header>
 <div class="credits">
@@ -15,6 +15,7 @@
 <span class="divide"></span><button id="lang">中 / EN</button><span class="divide"></span>
 <button id="prefs" class="icon" data-ico="gear" data-tip="设置|Settings"></button>
 <button id="mini" data-ico="mini" data-tip="切换到浮窗 ⌘3|Float controls ⌘3"><span data-t="浮窗|Mini"></span></button>
+<button id="hold" data-ico="hold" aria-pressed="false" data-tip="切换待机画面 S|Toggle standby S"><span></span></button>
 <button class="primary" id="showStage" data-ico="monitor" data-tip="显示舞台 ⌘2|Show stage ⌘2"><span data-t="显示舞台|Show Stage"></span></button>
 <button class="icon" id="full" data-ico="full" data-tip="舞台全屏 F|Full screen F"></button>
 </header>
@@ -56,6 +57,8 @@
   <button id="find" data-ico="text" data-tip="查找或导入歌词 ⌘L|Find or import lyrics ⌘L"><span data-t="歌词|Lyrics"></span><i data-ico="down"></i></button>
   <label class="lyricSwitch" data-tip="显示歌词  L|Show lyrics  L"><input id="showLyrics" type="checkbox" role="switch" checked><span data-t="显示歌词|Show lyrics"></span></label>
   <label class="lyricSwitch" id="titlePolicy" data-tip="控制舞台上的歌名与艺人|Show track and artist on stage"><input id="trackInfo" type="checkbox" role="switch"><span data-t="显示歌名|Show title"></span></label>
+  <label class="lyricSwitch" id="switchLogo"><input type="checkbox" role="switch" id="brandLive"><span data-t="显示 Logo|Show logo"></span></label>
+  <button id="proBadge" class="snPlus" hidden>PRO</button>
   <span id="source"></span>
   <div class="grow"></div>
   <span id="timing" data-t="歌词偏移|Timing"></span>
@@ -63,7 +66,7 @@
 </div>
 </section>
 <aside>
-<nav class="segment"><button id="typeTab" class="active" data-t="字体|Type"></button><button id="motionTab" data-t="动效|Motion"></button></nav>
+<nav class="segment"><button id="typeTab" class="active" data-t="字体|Type"></button><button id="motionTab" data-t="动效|Motion"></button><button id="stageTab" data-t="画面|Display"></button></nav>
 <div id="inspector">
 <section id="type">
 <h2 class="row"><span data-t="歌词样式|Lyric style"></span><span class="grow"></span><span id="currentStyle" hidden></span></h2>
@@ -173,6 +176,58 @@
 <hr>
 <label class="range"><span data-t="强度|Intensity"></span><input id="intensity" type="range" min="0" max="160"><output id="intensityValue"></output></label>
 </section>
+<section id="stage" hidden>
+  <div class="snGroup" id="stageBrand">
+    <div class="snHead">
+      <strong>Logo</strong>
+      <button id="proEntry" class="link" hidden data-ico="plus"><span></span><b class="snPlus">PRO</b></button>
+    </div>
+    <div class="snBrand">
+      <img id="badgeThumb" alt="" src="logo.svg">
+      <span id="badgeName"></span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4-4 4 4m-8 4 4 4 4-4"/></svg>
+      <select id="badgePick" data-tip="播放与待机共用 Logo|Logo for playback and standby"></select>
+    </div>
+  </div>
+  <div class="snGroup" id="playRow">
+    <button class="snHead" aria-controls="playSettings" aria-expanded="true">
+      <strong data-t="播放画面|Playback"></strong><span class="snTag" data-t="显示中|On screen"></span>
+    </button>
+    <div class="snSettings" id="playSettings">
+      <div class="line">
+        <div class="pos"><b data-t="Logo 位置|Position"></b><span id="placeName"></span></div>
+        <div id="placement" class="snGrid" role="group" data-tip="Logo 位置|Logo position"></div>
+      </div>
+      <label class="range"><span data-t="Logo 大小|Logo size"></span><input type="range" id="markSize" min="4" max="45"><output id="markSizeValue"></output></label>
+      <label class="range"><span data-t="不透明度|Opacity"></span><input type="range" id="markAlpha" min="10" max="100"><output id="markAlphaValue"></output></label>
+      <button class="snOptions" aria-expanded="false" aria-controls="markMore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg><span data-t="更多设置|More settings"></span></button>
+      <div id="markMore" class="snSettings" hidden>
+        <label class="range"><span data-t="边距|Inset"></span><input type="range" id="markMargin" min="0" max="20"><output id="markMarginValue"></output></label>
+        <label class="line"><span data-t="阴影|Shadow"></span><input type="checkbox" id="markShadow" role="switch"></label>
+        <label class="line"><span data-t="响应|Motion"></span><select id="markMotion" class="snSelect">
+          <option value="still" data-t="静态|Still"></option><option value="pulse" data-t="跟拍|Pulse"></option>
+          <option value="breathe" data-t="呼吸|Breathe"></option><option value="scratch" data-t="搓碟与循环|Scratch &amp; loop"></option>
+        </select></label>
+        <label class="line" id="cycleRow" hidden><span data-t="轮换|Rotate logos"></span><select id="markCycle" class="snSelect">
+          <option value="off" data-t="关闭|Off"></option><option value="song" data-t="每首歌|Per song"></option>
+          <option value="15" data-t="每 15 秒|Every 15 sec"></option><option value="30" data-t="每 30 秒|Every 30 sec"></option>
+          <option value="60" data-t="每 60 秒|Every 60 sec"></option></select></label>
+      </div>
+    </div>
+  </div>
+  <div class="snGroup" id="holdRow">
+    <button class="snHead" aria-controls="holdSettings" aria-expanded="true">
+      <strong data-t="待机画面|Standby"></strong><span class="snTag" data-t="显示中|On screen" hidden></span>
+    </button>
+    <div class="snSettings" id="holdSettings">
+      <label class="line"><span data-t="背景|Background"></span><select class="snSelect" id="stillMode"></select></label>
+      <button id="stillChoose" class="wide" data-ico="open" hidden><span data-t="更换待机图片|Replace image"></span></button>
+      <span id="holdHint" hidden data-t="没有可用封面，待机时显示电波。|No cover available. Using Signal."></span>
+      <label class="range"><span data-t="背景亮度|Brightness"></span><input type="range" id="stillLight" min="10" max="100"><output id="stillLightValue"></output></label>
+      <label class="range"><span data-t="Logo 大小|Logo size"></span><input type="range" id="stillSize" min="10" max="72"><output id="stillSizeValue"></output></label>
+    </div>
+  </div>
+</section>
 </div>
 </aside>
 </main>
@@ -276,5 +331,7 @@
 <div id="toast" role="status"></div>
 <script src="js-yaml.min.js"></script><script src="lyrics.js"></script><script src="sources.js"></script>
 <script src="cue.js"></script><script src="live.js"></script><script src="themes.js"></script><script src="ui.js"></script><script src="palette.js"></script>
-<script src="deckmix.js"></script><script src="motion.js"></script><script src="strobe.js"></script><script src="deckbar.js"></script><script src="serato.js"></script><script src="guide.js"></script><script src="mini.js"></script><script src="app.js"></script>
+<script src="deckmix.js"></script><script src="motion.js"></script><script src="strobe.js"></script><script src="deckbar.js"></script><script src="serato.js"></script><script src="guide.js"></script><script src="mini.js"></script><script src="logos.js"></script><script src="standby.js"></script>
+<!-- stage-extensions -->
+<script src="app.js"></script>
 </body></html>

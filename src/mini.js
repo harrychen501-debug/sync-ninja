@@ -17,13 +17,14 @@ function publishMini(d,p,link,shares){
   });
   const ok=!!(d.title&&timed(d));
   const show=ok&&prefs.showLyrics&&!blackout&&Number.isFinite(p.lyricTime);
-  const cue=show?visibleLyricCue(d.rows,p.lyricTime):null;
-  const clean=row=>(lyricForDisplay(row)?.text||'').replace(/\s+/g,' ').trim().slice(0,340);
-  const lyric=cue?clean(d.rows[cue.index]):'';
+  const rows=show?displayCues(d.rows):[];
+  const cue=show?visibleLyricCue(rows,p.lyricTime):null;
+  const clean=row=>(lyricForDisplay(row)?.text||'').replace(/[\s\u200b]+/g,' ').trim().slice(0,340);
+  const lyric=cue?clean(rows[cue.index]):'';
   // Keep one small look-ahead window. A seek or a deck change replaces
   // the whole snapshot together, including the final empty tail.
-  const from=!show?-1:cue?cue.index+1:nextCueIndex(d.rows,p.lyricTime);
-  const following=from<0?[]:d.rows.slice(from,from+11).map(clean);
+  const from=!show?-1:cue?cue.index+1:nextCueIndex(rows,p.lyricTime);
+  const following=from<0?[]:rows.slice(from,from+11).map(clean);
   const canFind=ok&&prefs.showLyrics&&!blackout&&!d.rows.length&&d.state!=='searching';
   const line=blackout?t('舞台已黑屏','Stage blacked out'):
     !connected?(live||serato?t('等待连接','Waiting for connection'):t('打开歌曲','Open a song')):
@@ -34,6 +35,7 @@ function publishMini(d,p,link,shares){
     active:d.i,token:miniToken(d),pinned:live?locked:serato?stLocked:-1,decks,
     canFind:!!canFind,following,line:String(line||'').slice(0,340),isLyric:!!lyric,offset:d.offset,
     canAdjust:ok&&!!d.rows.length,lyrics:!!prefs.showLyrics,fx:!!prefs.fx,blackout,
+    hold:standbyDesk.manual,canBrand:true,brand:logoDesk.visible(),
     strobe:!!prefs.strobeEnabled,canStrobe:!!(prefs.fx&&prefs.intensity)};
   const serialized=JSON.stringify(state);
   if(serialized!==sentMini){sentMini=serialized;command('miniState',{state})}
@@ -58,6 +60,8 @@ function miniAction(a){
       if(idx===d.i&&d.title&&miniToken(d)===a.token&&!d.rows.length)command('miniFind');
       break;
     case 'lyrics':$('#showLyrics').click();break;
+    case 'hold':standbyDesk.toggle();break;
+    case 'brand':logoDesk.toggle();break;
     case 'fx':$('#fx').click();break;
     case 'strobe':$('#strobeEnabled').click();break;
     case 'restoreStage':if(blackout)blackoutToggle();break;

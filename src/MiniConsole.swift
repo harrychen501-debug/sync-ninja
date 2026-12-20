@@ -102,7 +102,7 @@ private final class MiniSurface: NSView {
     required init?(coder:NSCoder){fatalError()}
     override func resetCursorRects(){
         super.resetCursorRects()
-        addCursorRect(NSRect(x:5,y:2,width:185,height:33),cursor:.openHand)
+        addCursorRect(NSRect(x:5,y:2,width:150,height:33),cursor:.openHand)
         if canStretch {
             addCursorRect(NSRect(x:5,y:bounds.height-14,width:bounds.width-10,height:14),cursor:.resizeUpDown)
         }
@@ -115,13 +115,12 @@ private final class MiniSurface: NSView {
             Ink.fill(NSRect(x:bounds.midX-23,y:bounds.maxY-9,width:46,height:3),NSColor(white:0.46,alpha:1),1.5)
         }
         if let logo {
-            logo.draw(in:NSRect(x:11,y:8,width:100,height:21),from:.zero,operation:.sourceOver,fraction:1,respectFlipped:true,hints:nil)
+            logo.draw(in:NSRect(x:11,y:10,width:79,height:17),from:.zero,operation:.sourceOver,fraction:1,respectFlipped:true,hints:nil)
         } else {
-            Ink.text("SYNC NINJA",in:NSRect(x:14,y:3,width:98,height:31),font:.systemFont(ofSize:14,weight:.heavy),color:Ink.white)
+            Ink.text("SYNC NINJA",in:NSRect(x:11,y:3,width:80,height:31),font:.systemFont(ofSize:12,weight:.heavy),color:Ink.white)
         }
-        Ink.fill(NSRect(x:119,y:11,width:1,height:15),Ink.rail)
-        Ink.fill(NSRect(x:132,y:15,width:7,height:7),connected ? NSColor.systemGreen : NSColor.systemOrange,4)
-        Ink.text(source,in:NSRect(x:145,y:4,width:48,height:29),font:.systemFont(ofSize:12,weight:.semibold),color:Ink.dim)
+        Ink.fill(NSRect(x:99,y:15,width:7,height:7),connected ? NSColor.systemGreen : NSColor.systemOrange,4)
+        Ink.text(source,in:NSRect(x:111,y:4,width:47,height:29),font:.systemFont(ofSize:12,weight:.semibold),color:Ink.dim)
         if source.isEmpty {return}
         if subviews.first(where:{$0.identifier?.rawValue=="line"})?.isHidden == true,
            subviews.first(where:{$0.identifier?.rawValue=="track0"})?.isHidden != false {
@@ -167,7 +166,7 @@ final class MiniConsole: NSPanel {
                 resize=(convertPoint(toScreen:p).y,shownLines)
                 return
             }
-            if local.y<37 && local.x<194 {
+            if local.y<37 && local.x<159 {
                 if event.clickCount==2 {restore?();return}
                 grab=(frame.origin,event.cgEvent?.location,p)
                 return
@@ -228,7 +227,7 @@ final class MiniConsole: NSPanel {
         surface.autoresizesSubviews=false
         contentView=surface
         title="SYNC NINJA · Mini"
-        for id in ["expand","zoom","auto","track0","track1","track2","track3","line","delay","reset","advance","lyrics","fx","strobe"] {
+        for id in ["expand","zoom","auto","track0","track1","track2","track3","line","delay","reset","advance","lyrics","fx","strobe","hold","brand"] {
             let b=MiniKey(frame:.zero)
             b.identifier=NSUserInterfaceItemIdentifier(rawValue:id)
             b.title="";b.isBordered=false;b.focusRingType = .none
@@ -332,6 +331,10 @@ final class MiniConsole: NSPanel {
             invalidateCursorRects(for:surface)
         } else if resizeChanged {invalidateCursorRects(for:surface)}
         surface.needsDisplay=true
+        let held=state["hold"] as? Bool == true
+        badge("hold","",NSRect(x:160,y:6,width:28,height:25),
+              held ? t("退出待机","Leave standby"):t("保持待机画面","Hold standby screen"),
+              on:held,icon:"pause.rectangle")
         badge("zoom","",NSRect(x:194,y:6,width:28,height:25),
               enlarged ? t("缩回原大小","Return to actual size"):t("放大浮窗至 150%","Enlarge Mini to 150%"),
               on:enlarged,icon:enlarged ? "minus.magnifyingglass":"plus.magnifyingglass")
@@ -410,8 +413,13 @@ final class MiniConsole: NSPanel {
         badge("reset",adjust ? value:"— ms",box(46,74),t("重置歌词偏移","Reset timing"),enabled:adjust)
         badge("advance","",box(123,32),t("歌词提前 100 毫秒","Advance lyrics by 100 ms"),enabled:adjust,icon:"plus")
         let lyrics=state["lyrics"] as? Bool == true,fx=state["fx"] as? Bool == true
-        badge("lyrics",t("歌词","Lyrics"),box(162,74),lyrics ? t("隐藏歌词","Hide lyrics"):t("显示歌词","Show lyrics"),on:lyrics,icon:"text.bubble")
-        badge("fx",t("动效","FX"),box(240,57),fx ? t("关闭动效","Turn effects off"):t("开启动效","Turn effects on"),on:fx,icon:"waveform")
+        let branded=state["canBrand"] as? Bool == true, mark=state["brand"] as? Bool == true
+        controls["brand"]?.isHidden = !branded
+        badge("lyrics",branded ? "":t("歌词","Lyrics"),branded ? box(162,42):box(162,74),lyrics ? t("隐藏歌词","Hide lyrics"):t("显示歌词","Show lyrics"),on:lyrics,icon:"text.bubble")
+        badge("fx",branded ? "":t("动效","FX"),branded ? box(208,42):box(240,57),fx ? t("关闭动效","Turn effects off"):t("开启动效","Turn effects on"),on:fx,icon:"waveform")
+        if branded {
+            badge("brand","",box(254,43),mark ? t("隐藏 Logo","Hide logo"):t("显示 Logo","Show logo"),on:mark,icon:"seal")
+        }
         let lit=state["strobe"] as? Bool == true, available=state["canStrobe"] as? Bool == true
         let hint=lit ? t("关闭爆闪","Turn strobe off"):t("开启爆闪","Turn strobe on")
         badge("strobe","",box(301,32),available ? hint:t("请先开启动效并调高强度","Turn on Effects and raise Intensity"),

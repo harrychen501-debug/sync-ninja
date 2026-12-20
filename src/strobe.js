@@ -86,7 +86,7 @@ function lightTime(q,ms){
   return time;
 }
 function strobeFrame(p,lead,channels,mixer,ms){
-  const enabled=prefs.fx&&prefs.intensity>0&&prefs.strobeEnabled&&!p.blackout;
+  const enabled=prefs.fx&&prefs.intensity>0&&prefs.strobeEnabled&&!p.blackout&&!p.standby;
   const q=enabled&&p.mix>0?lightingLead(channels,lead,mixer,ms):null;
   if(lightingClock!==!!q){
     lightingClock=!!q;

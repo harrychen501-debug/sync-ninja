@@ -23,6 +23,9 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     private var mediaTokens = [Int: Int]()
     private var stageReady = false
     private var decksPlaying = false
+#if BRANDING_PRO
+    private lazy var branding = BrandingBridge()
+#endif
     private lazy var updates = AppUpdates(performing: { [weak self] in
         guard let self else { return true }
         return self.decksPlaying || self.stage.isVisible || self.player?.isPlaying == true
@@ -210,6 +213,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         guard controlReady, stage != nil else { return }
         let screen = NSScreen.screens.firstIndex(where: { $0 == stage.screen }) ?? 0
         send("stageState", ["open": stageOpen, "full": stageFull, "screen": screen] as [String: Any])
+        if stageReady { send("stageOpen", stageOpen, to: stageView) }
     }
 
     // Mini hides the controller, so requestAnimationFrame may be suspended.
@@ -399,12 +403,12 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             completionHandler: completion.map { done in { @MainActor @Sendable _ in done() } })
     }
 
-    private static func scaledBackground(_ url: URL) -> String? {
+    private static func scaledBackground(_ url: URL,edge:Int = 1600) -> String? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 1600,
+            kCGImageSourceThumbnailMaxPixelSize: edge,
             kCGImageSourceShouldCacheImmediately: true
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
@@ -412,19 +416,25 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         guard let dest = CGImageDestinationCreateWithData(result, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
         CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.86] as CFDictionary)
         guard CGImageDestinationFinalize(dest) else { return nil }
+        if result.length>5_900_000 && edge>1600 {return scaledBackground(url)}
         return "data:image/jpeg;base64," + result.base64EncodedString()
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, let source = message.webView,
               let d = message.body as? [String: Any], let cmd = d["cmd"] as? String else { return }
-        if source !== view && !["stageReady","blackout","full","toggleLyrics"].contains(cmd) { return }
+        if source !== view && !["stageReady","blackout","full","toggleLyrics","toggleHold"].contains(cmd) { return }
         let id = d["id"] as? Int ?? 0, page = controlPage
         func answer(_ result: Any) {
             guard self.controlPage == page else { return }
             self.send("answer", [id, result], to: source)
         }
         switch cmd {
+#if BRANDING_PRO
+        case "branding":
+            guard source === view else { return }
+            branding.handle(d,window:window,zh:zh,answer:answer)
+#endif
         case "about":showAbout()
         case "updateAction": updates.perform(d["action"] as? String ?? "")
         case "updateState": updates.refresh()
@@ -437,6 +447,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             if miniMode,let state=d["state"] as? [String:Any] { mini?.update(state) }
         case "toggleLyrics":
             if source === stageView { send("toggleLyrics", true) }
+        case "toggleHold":
+            if source === stageView { send("toggleHold", true) }
         case "blackout":
             if source === stageView { send("blackout", true) }
         case "stageReady":
@@ -531,12 +543,13 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             moveStage(to: NSScreen.screens[index])
         case "background":
             let panel = NSOpenPanel()
-            panel.title = zh ? "选择舞台图片" : "Choose a stage image"
+            let still = d["standby"] as? Bool == true
+            panel.title = still ? (zh ? "选择待机图片" : "Choose a standby image") : (zh ? "选择舞台图片" : "Choose a stage image")
             panel.allowedContentTypes = [.png, .jpeg, .heic, .webP]
             panel.beginSheetModal(for: window) { reply in
                 guard reply == .OK, let url = panel.url else { answer(false); return }
                 DispatchQueue.global(qos: .userInitiated).async {
-                    let image = Self.scaledBackground(url)
+                    let image = Self.scaledBackground(url,edge:still ? 3840:1600)
                     DispatchQueue.main.async { answer(image as Any? ?? false) }
                 }
             }

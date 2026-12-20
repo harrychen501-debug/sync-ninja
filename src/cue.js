@@ -110,3 +110,183 @@ function withoutIntroCredits(rows,track){
   }
   return i?rows.slice(i):rows;
 }
+
+// The stage and Mini use the same derived cue sheet. The DJ's vocal selector,
+// source file, cache, and offset calculations continue to use the original.
+(() => {
+  'use strict';
+  const cache=new WeakMap();
+  const marker=/[()（）﹙﹚\p{Pd}−]/u;
+  const open=/[(（﹙]/u,close=/[)）﹚]/u;
+  const han=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+  const sung=/[\p{L}\p{N}\p{S}]/u;
+  const weight=text=>Math.max(1,text.match(/[\p{L}\p{N}\p{S}]/gu)?.length||0);
+  const fold=s=>s.normalize('NFKC').toLowerCase();
+
+  // Separate line text and word stamps may differ only in whitespace,
+  // parentheses or joiners. Align using sung characters before slicing.
+  function restoreGaps(row){
+    if(!row.words?.length||!marker.test(row.text)&&!/[\s\u200b]/u.test(row.text))return row;
+    const raw=row.words.map(w=>w.text).join('');
+    if(raw===row.text)return row;
+    const plain=s=>s.replace(/[\s\u200b()（）﹙﹚\p{Pd}−]/gu,'');
+    if(plain(raw)!==plain(row.text))return marker.test(row.text)?{...row,words:[]}:row;
+    let at=0;
+    const words=[];
+    for(const w of row.words){
+      const count=plain(w.text).length;
+      if(!count)continue;
+      const from=at;
+      let n=0;
+      while(at<row.text.length&&n<count)if(!/[\s\u200b()（）﹙﹚\p{Pd}−]/u.test(row.text[at++]))n++;
+      if(at>from)words.push({...w,text:row.text.slice(from,at)});
+    }
+    if(words.length&&at<row.text.length)words.at(-1).text+=row.text.slice(at);
+    return {...row,words};
+  }
+
+  // Recognize a repeated hook even if its first/last syllable is joined
+  // directly to surrounding Han text. Keep lexical hyphens and number ranges.
+  function joiner(text,a,b){
+    const prefix=text.slice(Math.max(0,a-96),a),suffix=text.slice(b,b+96);
+    const l=prefix.replace(/[\s\u200b]+$/u,''),r=suffix.replace(/^[\s\u200b]+/u,'');
+    const end=a-prefix.length+l.length,start=b+suffix.length-r.length;
+    const left=l.match(/[\p{L}\p{N}\p{M}’']+$/u)?.[0]||'';
+    const right=r.match(/^[\p{L}\p{N}\p{M}’']+/u)?.[0]||'';
+    if(left&&right&&/\p{L}/u.test(left)&&fold(left)===fold(right))return [end-left.length,start+right.length];
+    if(left&&right){
+      // D-d-dance and oh-o-o have a partial syllable next to a repeated
+      // pair. Don't leave that last (or first) dash on the screen.
+      const before=l.slice(0,-left.length).match(/([\p{L}\p{M}]+)[\p{Pd}−]$/u)?.[1];
+      const after=r.slice(right.length).match(/^[\p{Pd}−]([\p{L}\p{M}]+)/u)?.[1];
+      if((before&&fold(before)===fold(left))||(after&&fold(after)===fold(right)))return [];
+    }
+    if(left&&right&&/\s/u.test(l)&&/\s/u.test(r)){
+      const before=l.split(/[^\p{L}\p{M}\p{N}'’\s]/u).at(-1);
+      const after=r.split(/[^\p{L}\p{M}\p{N}'’\s]/u)[0];
+      const lhs=[...before.matchAll(/\S+/gu)],rhs=[...after.matchAll(/\S+/gu)];
+      for(let n=Math.min(lhs.length,rhs.length,8);n>1;n--){
+        const x=before.slice(lhs.at(-n).index),y=after.slice(0,rhs[n-1].index+rhs[n-1][0].length);
+        if(fold(x.replace(/\s+/gu,' '))===fold(y.replace(/\s+/gu,' ')))return [end-x.length,start+y.length];
+      }
+    }
+    if(han.test(left)&&han.test(right)){
+      const x=[...left],y=[...right];
+      for(let i=Math.min(12,x.length,y.length);i>0;i--){
+        const m=x.slice(-i).join(''),n=y.slice(0,i).join('');
+        if(fold(m)===fold(n))return [end-m.length,start+n.length];
+      }
+      return [];
+    }
+    if(han.test(left)||han.test(right))return [];
+    if(/^\d+$/u.test(left)&&/^\d+$/u.test(right))return null;
+    return !l||!r||end!==a||start!==b||/[)）﹚]$/u.test(l)||/^[(（﹙]/u.test(r)||/[—–―]/u.test(text.slice(a,b))||b-a>1?[]:null;
+  }
+
+  function pieces(text){
+    const out=[];
+    let depth=0,at=0;
+    function push(end){
+      let a=at,b=end;
+      while(a<b&&/[\s\u200b]/u.test(text[a]))a++;
+      while(b>a&&/[\s\u200b]/u.test(text[b-1]))b--;
+      if(b>a&&sung.test(text.slice(a,b)))out.push({a,b,backing:depth>0});
+      at=end;
+    }
+    const points=new Map();
+    // Keep the two edges of each separator distinct. The separator itself
+    // never gets a cue or a fraction of an untimed line.
+    for(const match of text.matchAll(/[()（）﹙﹚]|[\p{Pd}−]+/gu)){
+      const a=match.index,b=a+match[0].length;
+      if(open.test(match[0])||close.test(match[0])){points.set(a,{b,paren:match[0]});continue}
+      const cut=joiner(text,a,b);
+      if(!cut)continue;
+      points.set(a,{b});
+      for(const k of cut){
+        // Never manufacture an isolated non-repeating Chinese character
+        // beside a hook merely to give the repeated sound its own cue.
+        const rest=k<a?text.slice(Math.max(0,k-5),k):text.slice(k,k+5);
+        if(k<a?/(?:^|[\s（(])\p{Script=Han}$/u.test(rest):/^\p{Script=Han}(?:[\s）)]|$)/u.test(rest))continue;
+        if(!points.has(k))points.set(k,{b:k});
+      }
+      if(points.size>800)break;
+    }
+    if(!points.size)return null;
+    for(const [a,v] of [...points].sort((x,y)=>x[0]-y[0])){
+      if(a<at)continue;
+      push(a);
+      if(v.paren)depth=Math.max(0,depth+(open.test(v.paren)?1:-1));
+      at=v.b;
+    }
+    push(text.length);
+    return out;
+  }
+
+  function derive(row,next){
+    if(!marker.test(row.text))return [row];
+    const ranges=pieces(row.text);
+    if(!ranges)return [row];
+    if(!ranges.length)return [];
+    const groups=ranges.map(({a,b,backing})=>({
+      text:row.text.slice(a,b),words:[],...(backing?{backing:true}:{})
+    }));
+    // Intersect timed words with the visible ranges. A word belonging to
+    // only one phrase keeps its exact start and end, including held notes.
+    let offset=0,part=0;
+    for(const word of row.words||[]){
+      const end=offset+word.text.length,fragments=[];
+      while(part<ranges.length&&ranges[part].b<=offset)part++;
+      for(let i=part;i<ranges.length&&ranges[i].a<end;i++){
+        const chunk=row.text.slice(Math.max(offset,ranges[i].a),Math.min(end,ranges[i].b));
+        if(chunk.trim())fragments.push({i,chunk,n:weight(chunk)});
+        else if(chunk&&groups[i].words.length)groups[i].words.at(-1).text+=chunk;
+      }
+      const total=fragments.reduce((s,f)=>s+f.n,0);
+      let units=0;
+      const time=n=>n===0?word.start:n===total?word.end:word.start+(word.end-word.start)*n/total;
+      for(const f of fragments){
+        const start=time(units);units+=f.n;
+        groups[f.i].words.push({...word,text:f.chunk,start,end:time(units)});
+      }
+      offset=end;
+    }
+    const limit=Math.min(row.end,next?.start??Infinity);
+    const exact=groups.every((g,i)=>{
+      const first=g.words[0],last=g.words.at(-1);
+      return first&&last.end>first.start&&first.start>=row.start&&first.start<limit&&
+        (!i||first.start>groups[i-1].words[0].start);
+    });
+    if(exact){
+      for(const group of groups){
+        group.start=group.words[0].start;group.end=group.words.at(-1).end;
+      }
+    }else{
+      // No reliable per-phrase timing. Divide just this cue by sung units.
+      // A long break, another line or an adjacent translation stays untouched.
+      const total=groups.reduce((s,g)=>s+weight(g.text),0);
+      let n=0;
+      for(const g of groups){
+        g.start=row.start+(limit-row.start)*n/total;
+        n+=weight(g.text);
+        g.end=n===total?limit:row.start+(limit-row.start)*n/total;
+        g.words=[];
+      }
+    }
+    return groups;
+  }
+  globalThis.displayCues=rows=>{
+    if(!rows?.length)return rows||[];
+    if(cache.has(rows))return cache.get(rows);
+    const out=[];
+    let changed=false;
+    for(let i=0;i<rows.length;i++){
+      const row=restoreGaps(rows[i]);
+      const parts=derive(row,rows[i+1]);
+      if(parts.length!==1||parts[0]!==rows[i])changed=true;
+      out.push(...parts);
+    }
+    const value=changed?out:rows;
+    cache.set(rows,value);
+    return value;
+  };
+})();
