@@ -32,6 +32,7 @@ run_swift_check() {
   "$temp/$suite" "$bundle"
 }
 run_swift_check VocalAnalysis src/VocalAnalysis.swift
+run_swift_check Rhythm src/Rhythm.swift
 run_swift_check OSCReceive src/OSC.swift
 run_swift_check Compatibility src/MiniConsole.swift
 for script in tests/{LyricTiming,Readability,CJK,Dissolve}.swift; do

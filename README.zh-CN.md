@@ -9,7 +9,7 @@
 一台 Mac，把 DJ 台、现场大屏和直播间连在一起。</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.0/SYNC-NINJA-1.5.0-macOS-universal.zip"><b>Mac 通用版 · v1.5.0</b></a> &nbsp; / &nbsp; <a href="#mini-浮窗">Mini 浮窗</a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.1/SYNC-NINJA-1.5.1-macOS-universal.zip"><b>Mac 通用版 · v1.5.1</b></a> &nbsp; / &nbsp; <a href="#mini-浮窗">Mini 浮窗</a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
 </p>
 
 ## 让你的现场和直播更有视觉冲击力
@@ -42,7 +42,28 @@ djay Pro 或 Serato DJ Pro 开着全屏，Mini 就浮在唱盘上方。哪一盘
   </tr>
 </table>
 
-离屏幕远一点，浮窗能放大到 **150%**。想提前看整段副歌，最多能显示 **12 行**。锁定唱盘、微调歌词时间、开关动效，都不用切走 DJ 软件。
+离屏幕远一点，浮窗能放大到 **150%**。想提前看整段副歌，最多能显示 **12 行**。锁定唱盘、微调歌词时间、点亮闪电开启爆闪，都不用切走 DJ 软件。
+
+## 底鼓一响，整面 LED 墙亮起
+
+**爆闪 · 1.5.1**　Drop 落下，全屏闪白。808 拖着画面往前冲。Trap 的踩镲越滚越密，黑胶上的光圈也跟着一圈圈跳。切到时空隧道，同一串鼓点变成迎面冲来的光束。
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/strobe-vinyl.jpg"><img src="docs/strobe-vinyl.jpg" width="100%" alt="黑胶唱片的沟槽随踩镲亮起，英文歌词 ONE MORE 保持清晰"></a><br>
+      <b>黑胶唱片 · 沟槽扫光</b>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/strobe-warp.jpg"><img src="docs/strobe-warp.jpg" width="100%" alt="同一记踩镲在时空隧道中打出放射光束"></a><br>
+      <b>时空隧道 · 放射光束</b>
+    </td>
+  </tr>
+</table>
+
+**15 种主题，5 种触发方式，5 种闪色。** 跟拍、突出底鼓、追着踩镲跑，或让每一次 Loop 回跳都闪出唱片的主色。智能跟随可以同时响应高低频。
+
+<sub>图片为静帧。频段识别需要匹配本地原曲。爆闪默认关闭，强频闪有光敏风险。</sub>
 
 ## 把副歌交给全场
 
@@ -88,7 +109,7 @@ B 盘的鼓已经进来，A 盘还剩最后一句。**跟随人声**把更多画
 
 **7 种混音特效**，从平滑叠化到节拍硬切。用「黑客入侵」接歌，两盘画面踩着拍子轮流占满全屏。下一首越响，画面停留越久。混音还可以跟随电平、混音比例或低频。
 
-**14 种封面过渡**让下一张唱片从粒子中浮现，或从黑胶圆心放大到整块屏幕。Loop 越短，封面主色闪得越快。
+**14 种封面过渡**让下一张唱片从粒子中浮现，或从黑胶圆心放大到整块屏幕。
 
 ## 从地下舞池到粉色派对
 
@@ -142,7 +163,7 @@ B 盘的鼓已经进来，A 盘还剩最后一句。**跟随人声**把更多画
 
 [![SYNC NINJA 控制台，左上角为 DJ LOOP CHOKE 署名，双盘与英文舞台预览](docs/console-zh.jpg)](docs/console-zh.jpg)
 
-<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.0/SYNC-NINJA-1.5.0-macOS-universal.zip"><b>Mac 通用版 · v1.5.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
+<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.1/SYNC-NINJA-1.5.1-macOS-universal.zip"><b>Mac 通用版 · v1.5.1</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
 
 ---
 

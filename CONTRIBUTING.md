@@ -17,6 +17,7 @@ Build on macOS with the Xcode Command Line Tools and Python 3. The first build f
 | Serato DJ Pro | `src/SeratoRemote.swift`, `src/SeratoDeckStream.swift`, `src/Serato.swift`, `src/serato.js` |
 | Media matching, analysis and artwork | `src/LocalMedia.swift`, `src/Artwork.swift`, `src/palette.js` |
 | Vocal analysis | `src/VocalAnalysis.swift`, `src/deckmix.js`, `prepare-vocals.py` |
+| Strobe, beat tracking and 5 ms audio bands | `src/Rhythm.swift`, `src/motion.js`, `src/strobe.js`, `src/lighting.js` |
 | Lyrics, timing and local files | `src/sources.js`, `src/lyrics.js`, `src/cue.js`, `src/verse.js` |
 | Controller, preview and stage | `src/index.html`, `src/app.js`, `src/ui.js`, `src/stage.js` |
 | Themes and mix effects | `src/themes.js`, `src/scene.js`, `src/sweets.js`, `src/deckmix.js`, `src/intrusion.js`, `src/dissolve.js`, `src/layer.js`, `src/bridge.js` |

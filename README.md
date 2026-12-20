@@ -9,7 +9,7 @@
 One Mac for the booth, the big screen and the stream.</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.0/SYNC-NINJA-1.5.0-macOS-universal.zip"><b>Mac · Universal ZIP · v1.5.0</b></a> &nbsp; / &nbsp; <a href="#mini">Mini</a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.1/SYNC-NINJA-1.5.1-macOS-universal.zip"><b>Mac · Universal ZIP · v1.5.1</b></a> &nbsp; / &nbsp; <a href="#mini">Mini</a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
 </p>
 
 ## Give your live sets and streams more visual impact
@@ -42,7 +42,28 @@ Keep djay Pro or Serato DJ Pro full screen. Mini floats above your decks with th
   </tr>
 </table>
 
-**150% zoom** makes the words easy to read from the decks. Expand Mini to see **up to 12 lines** before the chorus hits. Pin lyrics to a deck, nudge the timing or switch effects without leaving the mix.
+**150% zoom** makes the words easy to read from the decks. Expand Mini to see **up to 12 lines** before the chorus hits. Pin lyrics to a deck, nudge the timing or tap the lightning bolt to bring in the strobe without leaving the mix.
+
+## Light up the drop
+
+**Strobe · 1.5.1** The kick hits and the whole wall flashes white. A sustained 808 pushes the scene forward. A trap hi-hat roll lights up the grooves on a spinning record. Switch to Time tunnel and the same hits send streaks of light straight at the crowd.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/strobe-vinyl.jpg"><img src="docs/strobe-vinyl.jpg" width="100%" alt="Grooves light up around a record next to the words ONE MORE"></a><br>
+      <b>Vinyl · Glowing grooves</b>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/strobe-warp.jpg"><img src="docs/strobe-warp.jpg" width="100%" alt="The same hi-hat sends beams of light through Time tunnel"></a><br>
+      <b>Time tunnel · Light trails</b>
+    </td>
+  </tr>
+</table>
+
+**15 themes. 5 triggers. 5 color modes.** Follow the beat, isolate the lows or highs, or flash the sleeve color on every loop return. Smart brings the bass and treble together.
+
+<sub>Still images. Bass and treble detection require a matching local track. Strobe starts off. Intense flashing carries a photosensitivity risk.</sub>
 
 ## Give the crowd the chorus
 
@@ -88,7 +109,7 @@ Deck B is already kicking. Deck A has one line left. **Vocals** gives the strong
 
 **7 mix effects** take you from a slow crossfade to a hard cut on the beat. With Intrusion, both tracks trade the entire screen. The louder the incoming track gets, the longer its scene stays. Mixes can also follow levels, mix balance or bass.
 
-**14 cover transitions** pull artwork out of a particle cloud or zoom from a spinning record to a full-screen sleeve. Tighten a loop and the cover color flashes faster.
+**14 cover transitions** pull artwork out of a particle cloud or zoom from a spinning record to a full-screen sleeve.
 
 ## From warehouse raves to bubblegum pop
 
@@ -142,7 +163,7 @@ The **four-deck Console** keeps track names, mix balance and a live preview in t
 
 [![SYNC NINJA with DJ LOOP CHOKE credit, two loaded decks and a Slogan preview](docs/console.jpg)](docs/console.jpg)
 
-<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.0/SYNC-NINJA-1.5.0-macOS-universal.zip"><b>Mac · Universal ZIP · v1.5.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
+<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.5.1/SYNC-NINJA-1.5.1-macOS-universal.zip"><b>Mac · Universal ZIP · v1.5.1</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
 
 ---
 
