@@ -44,11 +44,12 @@ For a timing issue, state whether the source was playing, paused, looping, scrat
 The framework and its command-line tools come from the same SHA-256-pinned [Sparkle release](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.0). Normal builds need no signing key. A release maintainer needs the matching EdDSA key in their login Keychain under the account local.syncninja.stage.releases.
 
 1. Increase CFBundleVersion and CFBundleShortVersionString in src/Info.plist. Update the version shown by the About page, documentation and regression fixtures.
-2. Run the following commands in a clean checkout, using a new build directory.
+2. Test the build in a clean checkout, using a new build directory.
 
-    bash build.sh --release "build/SYNC NINJA.app"
+    bash build.sh "build/SYNC NINJA.app"
     bash test.sh "build/SYNC NINJA.app"
-    (cd build && shasum -a 256 -c SHA256SUMS.txt)
+
+   The optional `--release` flag only signs the Sparkle feed and archive. It leaves the app ad hoc signed. For official releases from 1.7.0 onward, sign the nested Sparkle helpers, framework and outer app with Developer ID, hardened runtime and secure timestamps. Submit the signed app to Apple, staple the accepted ticket and validate it. Create the final ZIP from this stapled app. Use the pinned Sparkle tools and the account above to generate and verify appcast.xml against the **final** ZIP. Generate SHA256SUMS.txt from that same file. Verify the extracted app with codesign, stapler and syspolicy_check and run the test suite again.
 
 3. Test a previous build in isolation. Check the update path with a paused transport and while the stage is open. Also verify rejection of a modified archive.
 4. Create a GitHub release tagged v followed by CFBundleShortVersionString. Attach the Universal ZIP, appcast.xml and SHA256SUMS.txt together. The signed feed must stay byte-for-byte unchanged. Confirm it is the latest stable release and verify the downloaded ZIP.

@@ -39,3 +39,16 @@ The [MIT license](src/Spleeter-LICENSE.txt) accompanies the app and source.
 The build converts the official [2stems checkpoint](https://github.com/deezer/spleeter/releases/tag/v1.4.0)
 into a pair of half-precision Core ML mask networks. SYNC NINJA uses the masks to estimate
 short-time vocal energy. It does not export separated music.
+
+### JIZURA
+
+The optional Kinetic lyric animation draws on JIZURA's seeded layout and motion
+design. SYNC NINJA uses its own live, transport-driven renderer for this effect.
+Project [852wa/JIZURA](https://github.com/852wa/JIZURA) · Copyright (c) 2026 hakoniwa.
+The MIT license is bundled in `JIZURA-LICENSE.txt`.
+
+### DayBetter P06C
+
+GLOW uses the independently documented P06C zone framing described in
+[DTTerastar/daybetter_ble](https://github.com/DTTerastar/daybetter_ble#protocol-notes).
+DayBetter is a third-party brand. No endorsement or official SDK is implied.

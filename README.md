@@ -9,7 +9,7 @@
 One Mac for the booth, the big screen and the stream.</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.6.0/SYNC-NINJA-1.6.0-macOS-universal.zip"><b>Mac · Universal ZIP · v1.6.0</b></a> &nbsp; / &nbsp; <a href="#mini">Mini</a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.0/SYNC-NINJA-1.7.0-macOS-universal.zip"><b>Universal Mac · v1.7.0</b></a> &nbsp; / &nbsp; <a href="#mini">Mini</a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
 </p>
 
 ## Give your live sets and streams more visual impact
@@ -19,9 +19,22 @@ One Mac for the booth, the big screen and the stream.</p>
   <img src="docs/stage-live.webp" width="100%" alt="Five live Stage captures with English lyrics, from Signal to Time tunnel">
 </picture></a>
 
-<p align="center"><b>15</b> stage themes &nbsp; · &nbsp; <b>8</b> lyric styles &nbsp; · &nbsp; <b>4</b> lyric effects &nbsp; · &nbsp; <b>7</b> mix effects &nbsp; · &nbsp; <b>14</b> cover transitions</p>
+<p align="center"><b>15</b> stage themes &nbsp; · &nbsp; <b>8</b> lyric styles &nbsp; · &nbsp; <b>5</b> lyric effects &nbsp; · &nbsp; <b>7</b> mix effects &nbsp; · &nbsp; <b>14</b> cover transitions</p>
 
 Jump straight to the chorus and the words are already there. Spin it back and the crowd gets another shot at the hook. **Cues, tempo changes, scratches and loops** take the lyrics with them.
+
+## GLOW brings the stage lights into your mix
+
+Scratch a record and the chase changes direction. Time tunnel pulls light toward the middle. Particle cloud sends bursts out from several points at once. Each of the **15 stage themes** has its own lighting pattern, right through mixes and standby.
+
+GLOW controls **20 addressable zones** on a compatible DayBetter P06C strip. Drag across the preview to paint a static look, or let the scene take the lead.
+
+<table>
+  <tr>
+    <td width="50%" valign="middle"><a href="docs/glow-console.jpg"><img src="docs/glow-console.jpg" width="100%" alt="GLOW console showing a live 20-zone lighting preview during Psytrance"></a></td>
+    <td width="50%" valign="middle"><a href="docs/kinetic-tunnel.jpg"><img src="docs/kinetic-tunnel.jpg" width="100%" alt="JIZURA kinetic lyrics in the Time tunnel audience view"></a></td>
+  </tr>
+</table>
 
 ## Put your name on the night
 
@@ -105,7 +118,7 @@ Keep djay Pro or Serato DJ Pro full screen. Mini floats above your decks with th
   </tr>
 </table>
 
-**Four lyric effects** let words tear, split into color, leave echoes or bounce to the beat. When the drop hits, clear the lyrics and give the visuals the whole screen.
+**JIZURA · Kinetic** shifts the emphasis as a phrase unfolds. Short hooks fill the screen. Spin back and the words retrace their steps. Signal tear, RGB split, Echo trails and Beat bounce round out the **five lyric effects**.
 
 ## Bring in the beat. Keep the vocal.
 
@@ -184,10 +197,10 @@ The **four-deck Console** keeps track names, mix balance and a live preview in t
 
 [![SYNC NINJA with DJ LOOP CHOKE credit, two loaded decks and a Slogan preview](docs/console.jpg)](docs/console.jpg)
 
-<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.6.0/SYNC-NINJA-1.6.0-macOS-universal.zip"><b>Mac · Universal ZIP · v1.6.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
+<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.0/SYNC-NINJA-1.7.0-macOS-universal.zip"><b>Universal Mac · v1.7.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
 
 ---
 
 **DJ LOOP CHOKE** · [MIT core](LICENSE) · Pro extension licensed separately · [Stage gallery](docs/README.md) · [Compatibility](OSC-Visuals.md) · [Build & contribute](CONTRIBUTING.md) · [Notices](THIRD_PARTY_NOTICES.md)
 
-<sub>macOS 13+ · Apple silicon and Intel · Independent of Algoriddim and Serato. Ad hoc signed for Mac. No Apple notarization.</sub>
+<sub>macOS 13+ · Apple silicon and Intel · Independent of Algoriddim and Serato. The official 1.7.0 Mac release is signed with Developer ID and notarized by Apple.</sub>

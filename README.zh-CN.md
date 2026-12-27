@@ -9,7 +9,7 @@
 一台 Mac，把 DJ 台、现场大屏和直播间连在一起。</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.6.0/SYNC-NINJA-1.6.0-macOS-universal.zip"><b>Mac 通用版 · v1.6.0</b></a> &nbsp; / &nbsp; <a href="#mini-浮窗">Mini 浮窗</a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.0/SYNC-NINJA-1.7.0-macOS-universal.zip"><b>Mac 通用版 · v1.7.0</b></a> &nbsp; / &nbsp; <a href="#mini-浮窗">Mini 浮窗</a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
 </p>
 
 ## 让你的现场和直播更有视觉冲击力
@@ -19,9 +19,22 @@
   <img src="docs/stage-live.webp" width="100%" alt="英文歌词与电波、粒子云、黑胶、穿越、时空隧道五段独立舞台画面">
 </picture></a>
 
-<p align="center"><b>15</b> 舞台主题 &nbsp; · &nbsp; <b>8</b> 歌词样式 &nbsp; · &nbsp; <b>4</b> 歌词动效 &nbsp; · &nbsp; <b>7</b> 混音特效 &nbsp; · &nbsp; <b>14</b> 封面过渡</p>
+<p align="center"><b>15</b> 舞台主题 &nbsp; · &nbsp; <b>8</b> 歌词样式 &nbsp; · &nbsp; <b>5</b> 歌词动效 &nbsp; · &nbsp; <b>7</b> 混音特效 &nbsp; · &nbsp; <b>14</b> 封面过渡</p>
 
 跳到副歌，歌词直接跟上。把最上头的那句拉回来，全场再唱一遍。**跳 Cue、变速、搓碟、打 Loop**，大屏跟着你的手走。
+
+## GLOW，让灯光跟着你打碟
+
+黑胶倒转，追光也跟着倒走。进入时空隧道，灯光从两端奔向中心。切到粒子云，几簇亮点在不同位置同时绽开。**15 个主题**各有一套灯光表现，换歌、混音、待机都跟着画面走。
+
+兼容的 DayBetter P06C 灯带支持 **20 段独立调色**。想给现场配一套固定色，就在灯带上拖出自己的图案。连接之前也能看预览。
+
+<table>
+  <tr>
+    <td width="50%" valign="middle"><a href="docs/glow-console.jpg"><img src="docs/glow-console.jpg" width="100%" alt="GLOW 控制台与迷幻曼陀罗的 20 段灯光预览"></a></td>
+    <td width="50%" valign="middle"><a href="docs/kinetic-tunnel.jpg"><img src="docs/kinetic-tunnel.jpg" width="100%" alt="时空隧道上的 JIZURA 动态编排，舞台完整画幅"></a></td>
+  </tr>
+</table>
 
 ## 开门就亮出你的厂牌
 
@@ -105,7 +118,7 @@ SYNC NINJA **自动匹配同步歌词**。一句 Hook 重复三遍，标语快�
   </tr>
 </table>
 
-**4 种歌词动效**，从信号撕裂、色差故障，到多重残影、节拍弹跳。到了 Drop，一键收起歌词，把整块屏幕留给视觉。
+**动态编排 · JIZURA** 让一句歌词在演唱中变换重心。长句错落铺开，短词突然放大。回拉唱盘，文字跟着倒带。加上信号撕裂、色差故障、多重残影和节拍弹跳，一共有 **5 种歌词动效**。
 
 ## 鼓点先换，主唱接着唱
 
@@ -184,10 +197,10 @@ B 盘的鼓已经进来，A 盘还剩最后一句。**跟随人声**把更多画
 
 [![SYNC NINJA 控制台，左上角为 DJ LOOP CHOKE 署名，双盘与英文舞台预览](docs/console-zh.jpg)](docs/console-zh.jpg)
 
-<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.6.0/SYNC-NINJA-1.6.0-macOS-universal.zip"><b>Mac 通用版 · v1.6.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
+<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.0/SYNC-NINJA-1.7.0-macOS-universal.zip"><b>Mac 通用版 · v1.7.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
 
 ---
 
 **DJ LOOP CHOKE** · [开源核心 MIT](LICENSE) · Pro 商业扩展单独授权 · [使用指南](Quick-Start.md) · [兼容性](OSC-Visuals.md) · [贡献代码](CONTRIBUTING.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
 
-<sub>macOS 13+ · Apple 芯片和 Intel Mac · 独立项目，与 Algoriddim 和 Serato 无隶属关系。Mac 版采用临时签名，尚未通过 Apple 公证。</sub>
+<sub>macOS 13+ · Apple 芯片和 Intel Mac · 独立项目，与 Algoriddim 和 Serato 无隶属关系。1.7.0 官方 Mac 版已使用 Developer ID 签名并通过 Apple 公证。</sub>
