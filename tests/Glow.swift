@@ -179,3 +179,124 @@ precondition(holding.acknowledged()==nil)
 while holding.next(initiallyOn:true) != nil { _ = holding.acknowledged() }
 precondition(holding.last==solid)
 print("PASS GLOW · passive connection, arm, blackout, pause, manual painting, switch, stop, dropped radio and delayed callbacks")
+
+// Build synthetic status messages. No device snapshot or paired identifier
+// is included in the project.
+func statusPacket(preset:UInt8, level:UInt8, on:Bool=true) -> Data {
+    var data=Data([0xa1,0x10,0x69,on ? 1:0,0xa0,preset,35,0,level])
+    data.append(Data(repeating:0,count:105-data.count))
+    let crc=P06C.crc(data)
+    data.append(contentsOf:[UInt8(crc & 255),UInt8(crc >> 8)])
+    return data
+}
+func sound(_ value:Int,level:Int=35) -> GlowTarget {
+    GlowTarget.parse(["mode":"music","gain":level,"micGain":value])!
+}
+let silentPreset=statusPacket(preset:0,level:22)
+let sound23=statusPacket(preset:5,level:22)
+let sound76=statusPacket(preset:5,level:75)
+precondition(P06C.decode(silentPreset)?.music==false)
+precondition(P06C.decode(sound76)?.sensitivity==75)
+precondition(!sound(23).confirmed(by:P06C.decode(silentPreset)!))
+precondition(!sound(23).confirmed(by:P06C.decode(sound76)!))
+precondition(!sound(23).confirmed(by:P06C.decode(statusPacket(preset:5,level:22,on:false))!))
+precondition(sound(23).confirmed(by:P06C.decode(sound23)!))
+var damaged=sound76;damaged[8]=22
+precondition(P06C.decode(damaged)==nil && P06C.decode(sound76.dropLast())==nil)
+precondition(sound(23).frames(after:solid)==[P06C.brightness(35),P06C.music,P06C.sensitivity(22)])
+precondition(sound(23).frames(after:sound(76))==[P06C.sensitivity(22)])
+precondition(sound(76).frames(after:sound(23))==[P06C.sensitivity(75)])
+precondition(sound(76).frames(after:sound(76)).isEmpty)
+precondition(sound(23,level:78).frames(after:sound(23))==[P06C.brightness(78),P06C.music])
+for n in 1...100 {
+    let t=sound(n)
+    precondition(t.sensitivity==n-1)
+    let packet=P06C.sensitivity(t.sensitivity!)
+    precondition(packet[1]==0x17 && packet[3]==n-1)
+    _=encoded(packet)
+}
+for invalid:Any in [0,-1,23.5,101,true,"23",NSNull()] {
+    precondition(GlowTarget.parse(["mode":"music","gain":35,"micGain":invalid])==nil)
+}
+
+// A whole-strip flash can retire a moving head in a single color command.
+// Preemption never interrupts an outstanding ATT write, power or setup.
+func fullHit(_ value:String) -> GlowTarget {
+    GlowTarget.parse(["mode":"zones","gain":35,"pixels":Array(repeating:value,count:20),
+                      "kind":"follow","edge":true])!
+}
+let dark=fullHit("#000000"),hit=fullHit("#ffffff")
+let bands=target((0..<20).map{known[$0%4]})
+var urgent=GlowOutbox()
+urgent.offer(bands)
+precondition(urgent.next(initiallyOn:false)==P06C.power(true))
+urgent.offer(hit)
+precondition(urgent.next(initiallyOn:true)==nil && urgent.batch==bands)
+_ = urgent.acknowledged()
+precondition(urgent.next(initiallyOn:true)==P06C.solid)
+_ = urgent.acknowledged()
+precondition(urgent.next(initiallyOn:true)==P06C.brightness(35))
+_ = urgent.acknowledged()
+precondition(urgent.next(initiallyOn:true)?[1]==4)
+urgent.offer(hit);urgent.offer(dark)
+precondition(urgent.next(initiallyOn:true)==nil && urgent.acknowledged()==nil)
+precondition(urgent.next(initiallyOn:true)==P06C.color(LampColor(0,0,0)))
+precondition(urgent.acknowledged()==dark && urgent.last==dark)
+urgent.offer(hit)
+precondition(urgent.next(initiallyOn:true)==P06C.color(LampColor(255,255,255)))
+urgent.offer(.off)
+precondition(urgent.acknowledged()==nil && urgent.next(initiallyOn:true)==P06C.power(false))
+precondition(urgent.acknowledged() == .off)
+print("PASS GLOW · 100 microphone positions, independent gain, full preset, status checks and priority beat edges")
+
+// Reconnect is scoped to the user's selection. Neither startup nor a radio
+// recovery can restore an armed mode. A manual release survives relaunch.
+for good in ["P06C","P06C_Z2","SYNC NINJA GLOW","Sync Ninja Glow-A3"] {
+    precondition(GlowCoordinator.valid(good))
+}
+for bad in ["GLOW","P06CXYZ","SYNC NINJA","lamp-P06C","SYNC NINJA GLOW/OTHER"] {
+    precondition(!GlowCoordinator.valid(bad))
+}
+let key="Glow.P06C.last"
+var allowed=false
+var timers=[(Double,DispatchWorkItem)](), radios=[Recorder](), updates=[[String:Any]]()
+store.set(false,forKey:key+".paused")
+func makeManager() -> GlowCoordinator {
+    GlowCoordinator(defaults:store,permitted:{allowed},later:{timers.append(($0,$1))},makeLink:{_,uuid in
+        precondition(uuid==id)
+        let lamp=Recorder();radios.append(lamp);return lamp
+    }){updates.append($0)}
+}
+let resumeController=makeManager()
+resumeController.resume()
+precondition(radios.isEmpty)
+allowed=true
+resumeController.resume();resumeController.resume()
+precondition(radios.count==1)
+radios[0].snapshot?(P06C.decode(sound76)!)
+radios[0].changed?(.ready)
+precondition(updates.last?["name"] as? String=="SYNC NINJA GLOW" && updates.last?["micGain"] as? Int==76)
+precondition(updates.last?["active"] as? String=="" && radios[0].writes.isEmpty)
+radios[0].changed?(.failure("Lost connection"))
+for delay:Double in [1,3,8,18] {
+    precondition(timers.count==1 && timers[0].0==delay)
+    timers.removeFirst().1.perform()
+    radios.last!.changed?(.failure("Unavailable"))
+}
+precondition(radios.count==5 && timers.isEmpty && updates.last?["retrying"] as? Bool==false)
+resumeController.resume()
+precondition(radios.count==6)
+radios.last!.changed?(.ready)
+radios.last!.changed?(.failure("Lost connection"))
+precondition(timers.count==1 && timers[0].0==1)
+resumeController.handle(["op":"disconnect","session":updates.last!["session"]!])
+timers.removeFirst().1.perform()
+let relaunched=makeManager()
+relaunched.resume()
+precondition(radios.count==6 && radios.allSatisfy{$0.writes.isEmpty})
+relaunched.handle(["op":"automatic","session":0,"enabled":true])
+precondition(radios.count==7)
+relaunched.handle(["op":"automatic","session":updates.last!["session"]!,"enabled":false])
+relaunched.resume()
+precondition(radios.count==7 && radios[6].stops==1 && updates.last?["automatic"] as? Bool==false)
+print("PASS GLOW · named passive reconnect, permission gate, retry limit, manual disconnect, cancellation and opt-out")

@@ -36,7 +36,10 @@ for(const back of modes){
 assert.equal(outputs.size,modes.length);
 const d={...design,back:'vinyl'};
 const disc=t=>new G.Renderer().render(sample(t),d).pixels;
-assert.deepEqual(disc(1.12),disc(1.12+360/200));
+// The original platter graphic still spins at 200 degrees/s. The strip now
+// travels in beats: same head at the next beat, same colors after four.
+assert.deepEqual(disc(1.12).map(c=>c==='#000000'),disc(1.12+60/128).map(c=>c==='#000000'));
+assert.deepEqual(disc(1.12),disc(1.12+4*60/128));
 assert.notDeepEqual(disc(1.2),disc(1.12));
 const e=new G.Renderer();
 const p=sample(.95);
@@ -72,7 +75,7 @@ const strobed=flash.render({...p,stamp:p.stamp+35},{...d,strobeEnabled:true});
 assert.deepEqual(strobed.pixels,Array(20).fill('#ffffff'));
 assert.deepEqual(flash.render({...p,stamp:p.stamp+160},{...d,strobeEnabled:true}),forward);
 assert.deepEqual(new G.Renderer().render(p,d),new G.Renderer().render(p,{...d,current:'#00ff00',colorMode:'manual'}));
-console.log('PASS GLOW · '+modes.length+' stage themes, 20 zones, 5 direction overrides, vinyl phase, 6 mixes, artwork, blackout, idle and strobe');
+console.log('PASS GLOW · '+modes.length+' stage themes, 20 zones, 5 direction overrides, vinyl beat phase, 6 mixes, artwork, blackout, idle and strobe');
 
 // Four beats, including retargeting before the first manual change settles.
 {
@@ -117,4 +120,92 @@ console.log('PASS GLOW · '+modes.length+' stage themes, 20 zones, 5 direction o
   assert.deepEqual(replace.pixels,new G.Renderer().render({...q,stamp:9050,track:'c',loaded:['c',null]},
     {...design,back:'mesh'},opt).pixels);
   console.log('PASS GLOW · exact 4-beat stage weights, reversals, time-share cuts, sleeve bridge reversal and deck replacement');
+}
+
+// The strip and the projector share the actual tempo and OSC helpers.
+{
+  const vm=require('node:vm');
+  const host={live:true,clamp:(v,a,b)=>Math.max(a,Math.min(v,b))};
+  vm.runInNewContext(fs.readFileSync('src/strobe.js','utf8'),host);
+  const timing={time:host.lightTime,beat:host.lightBeat,position:host.beatPosition};
+  const clock=new G.BeatGrid();
+  const a={i:0,time:10,base:120,bpm:150},b={i:1,time:5,base:96,bpm:96};
+  const read=(q,ms,extra={})=>clock.read(q,{track:q.i,playing:true,...extra},ms,timing);
+  const near=(v,w)=>assert(Math.abs(v-w)<1e-7,v+' vs '+w);
+  near(read(a,1000),20);near(read(b,1000),8);
+  a.time+=.125;b.time+=.1;
+  near(read(a,1100),20.25);near(read(b,1100),8.16);
+  a.time=9.5;near(read(a,1116,{scratch:.8,scratchDir:-1}),19);
+  a.time=7;near(read(a,1130,{playing:false}),14);
+  a.loop=true;a.a=7;a.b=7.25;a.time=7.2;near(read(a,1230),14.4);
+  a.time=7.01;a.lastWrap=1280;near(read(a,1280),14.52);
+  a.loop=false;a.cueAt=1300;a.time=2.25;near(read(a,1300),4.5);
+  a.phase=.99;a.phaseAt=1350;a.bar=2;a.beat=1;near(read(a,1350),4.99);
+  a.time+=.02;a.phase=.03;a.phaseAt=1366;near(read(a,1366),5.03);
+  clock.clear();assert.equal(clock.history.size,0);
+  assert.equal(read({i:2,time:0},1400),null);
+  console.log('PASS GLOW · shared OSC phase, base BPM, pitch, cue, scratch, loop return, pause and two independent decks');
+}
+
+{
+  const strip=(t,bpm,extra={})=>({...sample(t),bpm,attack:0,kick:0,...extra});
+  const mask=frame=>frame.pixels.map(c=>c==='#000000'?'0':'1').join('');
+  const dark=f=>f.pixels.every(c=>c==='#000000');
+  for(const bpm of [80,120,160,180])for(const rate of [.5,1,2,4]){
+    const pattern=(turns,extra={})=>new G.Renderer().render(
+      strip(60/bpm*turns/rate,bpm,extra),design,{rate,direction:'up'});
+    const start=mask(pattern(.14));
+    const next=mask(pattern(1.14));
+    // The primary head returns each cycle. At fast tempos the thin marker
+    // also advances on a separate three-over-four path.
+    for(const n of [0,1,2,19])assert.equal(next[n],start[n]);
+    assert.equal(mask(pattern(.14+rate*4)),start);
+    assert.notEqual(mask(pattern(.49)),start);
+    assert.equal(mask(pattern(1.14,{stripBeat:.14/rate})),start);
+    const live=new G.Renderer(),on=new Set(),black=new Set();
+    for(let i=0;i<480;i++){
+      const t=i/120;
+      const f=live.render(strip(t,bpm),design,{rate,direction:'up'});
+      assert.equal(f.mode,'zones');
+      assert(new Set(f.pixels).size<=2);
+      f.pixels.forEach((c,j)=>(c==='#000000'?black:on).add(j));
+      if(dark(f))assert(f.edge);
+    }
+    assert.equal(on.size,20);assert.equal(black.size,20);
+  }
+  // Simulate an unfortunate exact cadence of two writes per 100 ms.
+  const phases=new Set();
+  for(let i=0;i<40;i++){
+    const f=new G.Renderer().render(strip(i*.1,150),design,{rate:4,direction:'up'});
+    phases.add(mask(f));
+  }
+  assert(phases.size>=10,'a fast head must remain readable at a resonant update rate');
+  for(const back of modes.filter(x=>x!=='black')){
+    const config={...design,back};
+    const run=(beat,more={})=>new G.Renderer().render(strip(beat/2,120,more),config,{burst:true});
+    assert(run(1).pixels.every(c=>c==='#ffffff'),back);
+    assert(dark(run(1.36))&&run(1.36).edge,back);
+    assert(dark(run(1.16,{loop:true})),back);
+    assert.equal(run(1,{blackout:true}).mode,'off');
+    assert.equal(run(1,{playing:false}).edge,false);
+    assert.equal(run(1,{mix:0}).pixels[0],'#000000');
+    const idle=new G.Renderer().render(strip(.5,120),config,{burst:true},{mode:back,age:300});
+    assert(!idle.edge);
+  }
+  const transient=new G.Renderer();
+  const read=(ms,kick,attack,active=true)=>transient.render(
+    strip(ms/1000,0,{kick,attack}),design,{burst:active});
+  const hit=read(100,1,0);
+  assert(hit.edge&&!dark(hit));assert(dark(read(162,1,0)));
+  assert(!read(229,1,0).edge,'sustained level must release');
+  const hat=read(246,0,1);
+  assert(hat.edge&&!dark(hat));assert.notEqual(hat.pixels[0],hit.pixels[0]);
+  assert(!read(266,0,1,false).edge,'turning the strip strobe off clears its pulse');
+  const stopped=new G.Renderer(),base=strip(.13,120);
+  stopped.pulse({...base,light:{flash:1,tint:'white'}});
+  assert.deepEqual(stopped.render(base,{...design,strobeEnabled:true},{burst:false}),
+    new G.Renderer().render(base,design,{}));
+  assert.deepEqual(stopped.render(base,{...design,fx:false},{burst:true}),
+    new G.Renderer().render(base,{...design,fx:false},{}));
+  console.log('PASS GLOW · 4 tempos × 4 chase rates, all zones, strobe isolation, dark beats, true onsets without a tempo and all themes');
 }

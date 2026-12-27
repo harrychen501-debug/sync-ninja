@@ -14,9 +14,13 @@ The strobe checks run offscreen. Rhythm.swift generates stereo PCM at 44.1, 48 a
 
 The GLOW suite never scans for peripherals. Glow.swift checks all 20 legal
 addresses, reconciles decoded writes with 500 target patterns and exercises a
-recording transport. Glow.cjs checks every stage theme and the shared transition
-clock, including reversals and deck replacement. LiveVisuals.swift opens private
-WebKit views with no DJ or Bluetooth transport. It checks GLOW's controls and
-the kinetic layout at monitor, landscape, narrow and portrait dimensions.
+recording transport. Synthetic status packets cover the microphone preset,
+100 gain positions, priority writes, reconnection, cancellation and permission
+handling. Glow.cjs checks every stage theme, chase speeds at four tempos,
+OSC timing, independent strobe, transition reversals and deck replacement.
+LiveVisuals.swift opens private WebKit views with no DJ or Bluetooth transport.
+It checks GLOW's controls and the kinetic layout at monitor, landscape, narrow
+and portrait dimensions. In the official edition it also checks gift entry,
+ordinary purchase and keyboard focus without sending an activation request.
 Physical zone order, lamp response and radio throughput require separate
 on-device checks.
