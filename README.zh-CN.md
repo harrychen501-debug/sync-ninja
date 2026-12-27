@@ -9,7 +9,7 @@
 一台 Mac，把 DJ 台、现场大屏和直播间连在一起。</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.0/SYNC-NINJA-1.7.0-macOS-universal.zip"><b>Mac 通用版 · v1.7.0</b></a> &nbsp; / &nbsp; <a href="#mini-浮窗">Mini 浮窗</a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.1/SYNC-NINJA-1.7.1-macOS-universal.zip"><b>Mac 通用版 · v1.7.1</b></a> &nbsp; / &nbsp; <a href="#mini-浮窗">Mini 浮窗</a> &nbsp; / &nbsp; <a href="docs/README.md">舞台全图鉴</a> &nbsp; / &nbsp; <a href="README.md">English</a>
 </p>
 
 ## 让你的现场和直播更有视觉冲击力
@@ -23,15 +23,17 @@
 
 跳到副歌，歌词直接跟上。把最上头的那句拉回来，全场再唱一遍。**跳 Cue、变速、搓碟、打 Loop**，大屏跟着你的手走。
 
-## GLOW，让灯光跟着你打碟
+## SYNC NINJA GLOW，让灯光跟着你打碟
 
-黑胶倒转，追光也跟着倒走。进入时空隧道，灯光从两端奔向中心。切到粒子云，几簇亮点在不同位置同时绽开。**15 个主题**各有一套灯光表现，换歌、混音、待机都跟着画面走。
+**20 段独立控光，15 个舞台主题，4 档追光速度。** 黑胶倒转，追光也跟着倒走。粒子云在灯身上多点绽开，切到时空隧道，光从两端冲向中心。推入下一首，灯光跟着两张封面的颜色一起混。
 
-兼容的 DayBetter P06C 灯带支持 **20 段独立调色**。想给现场配一套固定色，就在灯带上拖出自己的图案。连接之前也能看预览。
+从两拍扫完一轮，到四分之一拍冲完全程。打开**灯带爆闪**，底鼓打出重击，踩镲带出连闪，两拍之间瞬间全黑。大屏可以保持原来的画面。
+
+**SYNC NINJA GLOW** 是一盏 360° 音乐律动落地灯。自动重连 Mac，20 段灯光随手涂色。切到灯体拾音，增益随场地调节。**硬件另购，随灯赠送 SYNC NINJA Pro 激活码。**
 
 <table>
   <tr>
-    <td width="50%" valign="middle"><a href="docs/glow-console.jpg"><img src="docs/glow-console.jpg" width="100%" alt="GLOW 控制台与迷幻曼陀罗的 20 段灯光预览"></a></td>
+    <td width="50%" valign="middle"><a href="docs/glow-console-zh.jpg"><img src="docs/glow-console-zh.jpg" width="100%" alt="SYNC NINJA GLOW 控制台与电波主题的 20 段追光预览"></a></td>
     <td width="50%" valign="middle"><a href="docs/kinetic-tunnel.jpg"><img src="docs/kinetic-tunnel.jpg" width="100%" alt="时空隧道上的 JIZURA 动态编排，舞台完整画幅"></a></td>
   </tr>
 </table>
@@ -197,10 +199,10 @@ B 盘的鼓已经进来，A 盘还剩最后一句。**跟随人声**把更多画
 
 [![SYNC NINJA 控制台，左上角为 DJ LOOP CHOKE 署名，双盘与英文舞台预览](docs/console-zh.jpg)](docs/console-zh.jpg)
 
-<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.0/SYNC-NINJA-1.7.0-macOS-universal.zip"><b>Mac 通用版 · v1.7.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
+<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.1/SYNC-NINJA-1.7.1-macOS-universal.zip"><b>Mac 通用版 · v1.7.1</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
 
 ---
 
 **DJ LOOP CHOKE** · [开源核心 MIT](LICENSE) · Pro 商业扩展单独授权 · [使用指南](Quick-Start.md) · [兼容性](OSC-Visuals.md) · [贡献代码](CONTRIBUTING.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
 
-<sub>macOS 13+ · Apple 芯片和 Intel Mac · 独立项目，与 Algoriddim 和 Serato 无隶属关系。1.7.0 官方 Mac 版已使用 Developer ID 签名并通过 Apple 公证。</sub>
+<sub>macOS 13+ · Apple 芯片和 Intel Mac · 独立项目，与 Algoriddim 和 Serato 无隶属关系。1.7.1 官方 Mac 版已使用 Developer ID 签名并通过 Apple 公证。</sub>

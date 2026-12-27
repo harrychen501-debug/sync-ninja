@@ -9,7 +9,7 @@
 One Mac for the booth, the big screen and the stream.</p>
 
 <p align="center">
-  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.0/SYNC-NINJA-1.7.0-macOS-universal.zip"><b>Universal Mac · v1.7.0</b></a> &nbsp; / &nbsp; <a href="#mini">Mini</a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
+  <a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.1/SYNC-NINJA-1.7.1-macOS-universal.zip"><b>Universal Mac · v1.7.1</b></a> &nbsp; / &nbsp; <a href="#mini">Mini</a> &nbsp; / &nbsp; <a href="docs/README.md">Stage gallery</a> &nbsp; / &nbsp; <a href="README.zh-CN.md">中文</a>
 </p>
 
 ## Give your live sets and streams more visual impact
@@ -23,15 +23,17 @@ One Mac for the booth, the big screen and the stream.</p>
 
 Jump straight to the chorus and the words are already there. Spin it back and the crowd gets another shot at the hook. **Cues, tempo changes, scratches and loops** take the lyrics with them.
 
-## GLOW brings the stage lights into your mix
+## SYNC NINJA GLOW lights up the room
 
-Scratch a record and the chase changes direction. Time tunnel pulls light toward the middle. Particle cloud sends bursts out from several points at once. Each of the **15 stage themes** has its own lighting pattern, right through mixes and standby.
+**20 lighting zones. 15 stage themes. 4 chase speeds.** Scratch a record and the chase reverses. Particle cloud scatters points of light down the lamp. Time tunnel pulls them back to the center. The colors move with the artwork and the mix.
 
-GLOW controls **20 addressable zones** on a compatible DayBetter P06C strip. Drag across the preview to paint a static look, or let the scene take the lead.
+A slow sweep takes two beats. At full speed the chase flies from end to end in a quarter beat. **Strip strobe** adds sharp hits and dark breaks to kicks and hi-hats while the screen can stay steady.
+
+**SYNC NINJA GLOW** is a 360° floor lamp sold separately with a **SYNC NINJA Pro activation code**. It reconnects to your Mac and has its own microphone with adjustable gain. Paint all 20 zones by hand or let the room set the rhythm.
 
 <table>
   <tr>
-    <td width="50%" valign="middle"><a href="docs/glow-console.jpg"><img src="docs/glow-console.jpg" width="100%" alt="GLOW console showing a live 20-zone lighting preview during Psytrance"></a></td>
+    <td width="50%" valign="middle"><a href="docs/glow-console.jpg"><img src="docs/glow-console.jpg" width="100%" alt="SYNC NINJA GLOW, the 20-zone lighting preview and the Signal theme"></a></td>
     <td width="50%" valign="middle"><a href="docs/kinetic-tunnel.jpg"><img src="docs/kinetic-tunnel.jpg" width="100%" alt="JIZURA kinetic lyrics in the Time tunnel audience view"></a></td>
   </tr>
 </table>
@@ -197,10 +199,10 @@ The **four-deck Console** keeps track names, mix balance and a live preview in t
 
 [![SYNC NINJA with DJ LOOP CHOKE credit, two loaded decks and a Slogan preview](docs/console.jpg)](docs/console.jpg)
 
-<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.0/SYNC-NINJA-1.7.0-macOS-universal.zip"><b>Universal Mac · v1.7.0</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
+<p align="center"><a href="https://github.com/harrychen501-debug/sync-ninja/releases/download/v1.7.1/SYNC-NINJA-1.7.1-macOS-universal.zip"><b>Universal Mac · v1.7.1</b></a> &nbsp; · &nbsp; <a href="https://github.com/harrychen501-debug/sync-ninja/releases/latest">GitHub Releases</a></p>
 
 ---
 
 **DJ LOOP CHOKE** · [MIT core](LICENSE) · Pro extension licensed separately · [Stage gallery](docs/README.md) · [Compatibility](OSC-Visuals.md) · [Build & contribute](CONTRIBUTING.md) · [Notices](THIRD_PARTY_NOTICES.md)
 
-<sub>macOS 13+ · Apple silicon and Intel · Independent of Algoriddim and Serato. The official 1.7.0 Mac release is signed with Developer ID and notarized by Apple.</sub>
+<sub>macOS 13+ · Apple silicon and Intel · Independent of Algoriddim and Serato. The official 1.7.1 Mac release is signed with Developer ID and notarized by Apple.</sub>
