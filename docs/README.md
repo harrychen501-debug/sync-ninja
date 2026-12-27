@@ -16,9 +16,9 @@ Explore **15 themes** and **8 lyric styles**. The pastel scenes are shown with S
   <td width="33%"><a href="kinetic-pulse.jpg"><img width="100%" alt="One more wave" src="kinetic-pulse.jpg"></a></td>
 </tr></table>
 
-These captures use the 1.7.0 renderer with original English cues and simulated playback. The console shows the lighting preview with no device connected. The three Stage frames show JIZURA in motion.
+[中文控制台](glow-console-zh.jpg) · The 1.7.1 console previews SYNC NINJA GLOW before pairing. The three Stage frames show JIZURA in 1.7.0. Each capture uses the app’s own renderer, original English cues and simulated playback.
 
-上图来自 1.7.0 的实际渲染画面，使用原创英文字幕和模拟播放数据。控制台展示未连接设备时的灯光预览，下面三张是动态编排的舞台画面。
+1.7.1 控制台展示首次连接前的灯光预览，三张舞台图来自 1.7.0 的动态编排。全部由应用实际渲染，使用原创英文字幕和模拟播放数据。
 
 ## 15 themes · 15 种舞台主题
 
