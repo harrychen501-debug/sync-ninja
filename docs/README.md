@@ -6,6 +6,20 @@ Explore **15 themes** and **8 lyric styles**. The pastel scenes are shown with S
 
 这里展示了 **15 种主题和 8 种歌词样式**。四款粉色主题保留舞台默认设置，隐藏歌名和进度条。点图查看完整画幅。
 
+## GLOW & JIZURA · 灯光与动态编排
+
+[![GLOW lighting preview in the console · 控制台中的分段灯光预览](glow-console.jpg)](glow-console.jpg)
+
+<table><tr>
+  <td width="33%"><a href="kinetic-signal.jpg"><img width="100%" alt="Neon starts to climb" src="kinetic-signal.jpg"></a></td>
+  <td width="34%"><a href="kinetic-tunnel.jpg"><img width="100%" alt="Every color hits" src="kinetic-tunnel.jpg"></a></td>
+  <td width="33%"><a href="kinetic-pulse.jpg"><img width="100%" alt="One more wave" src="kinetic-pulse.jpg"></a></td>
+</tr></table>
+
+These captures use the 1.7.0 renderer with original English cues and simulated playback. The console shows the lighting preview with no device connected. The three Stage frames show JIZURA in motion.
+
+上图来自 1.7.0 的实际渲染画面，使用原创英文字幕和模拟播放数据。控制台展示未连接设备时的灯光预览，下面三张是动态编排的舞台画面。
+
 ## 15 themes · 15 种舞台主题
 
 <table>
