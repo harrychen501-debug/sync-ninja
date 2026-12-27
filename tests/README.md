@@ -11,3 +11,12 @@ The stage checks include word-timed repeats, seek and pause, CJK phrases without
 The vocal checks load the bundled Core ML model, test block boundaries and controller reloads, then compare two gains of local synthesized speech over an instrumental at 44.1 and 48 kHz when the system voice is available. Speech is written to a temporary file only. Separate event tests cover missing tracks, stale positions, four-deck ranking, muted stems and manual locks. The private WebKit views also check title suppression, clearing album art, the credit layout and both deck palettes across all lyric color modes.
 
 The strobe checks run offscreen. Rhythm.swift generates stereo PCM at 44.1, 48 and 96 kHz, including triplets, 32nd-note hats, isolated mid-band attacks, sustained low notes and silence. Strobe.cjs replays transport events at 30, 60 and 120 Hz and checks deck selection, gain, beat subdivisions, EQ, loop returns and signal loss. The AppKit suite clicks the Mini lightning button. Both private WebKit displays render and inspect all 15 themes, including flash expiry and lyric stacking. No flashing test is shown on the desktop.
+
+The GLOW suite never scans for peripherals. Glow.swift checks all 20 legal
+addresses, reconciles decoded writes with 500 target patterns and exercises a
+recording transport. Glow.cjs checks every stage theme and the shared transition
+clock, including reversals and deck replacement. LiveVisuals.swift opens private
+WebKit views with no DJ or Bluetooth transport. It checks GLOW's controls and
+the kinetic layout at monitor, landscape, narrow and portrait dimensions.
+Physical zone order, lamp response and radio throughput require separate
+on-device checks.
