@@ -1,8 +1,8 @@
 import Foundation
 import CoreBluetooth
 
-// Created lazily by the controller. Asking for current UI state does not
-// initialize CoreBluetooth, request permission, scan, connect or send a frame.
+// A status request is always passive. On startup and wake, resume() may
+// connect a previously selected light if permission has already been granted.
 final class GlowCoordinator: NSObject, CBCentralManagerDelegate {
     private struct Choice {
         let identifier: UUID
@@ -12,6 +12,13 @@ final class GlowCoordinator: NSObject, CBCentralManagerDelegate {
     private var choices: [Choice] = []
     private var manager: CBCentralManager?
     private var timer: DispatchWorkItem?
+    private var retry: DispatchWorkItem?
+    private var attempts = 0
+    private var autoInFlight = false
+    private let permitted: () -> Bool
+    private let later: (Double, DispatchWorkItem) -> Void
+    private var auto: Bool { defaults.object(forKey: key+".auto") as? Bool ?? true }
+    private var paused: Bool { defaults.bool(forKey:key+".paused") }
     private var link: GlowTransport?
     private let makeLink: (String, UUID) -> GlowTransport
     private var phase = "idle"
@@ -29,14 +36,20 @@ final class GlowCoordinator: NSObject, CBCentralManagerDelegate {
               let name = record["name"], Self.valid(name) else { return nil }
         return Choice(identifier: uuid, name: name)
     }
-    private static func valid(_ name: String) -> Bool {
-        name.range(of: #"^P06C(?:[_ -][A-Za-z0-9-]{1,18})?$"#, options: [.regularExpression, .caseInsensitive]) != nil
+    static func valid(_ name: String) -> Bool {
+        name.range(of: #"^(?:P06C|SYNC NINJA GLOW)(?:[_ -][A-Za-z0-9-]{1,18})?$"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     init(defaults: UserDefaults = .standard,
+         permitted: @escaping () -> Bool = { CBManager.authorization == .allowedAlways },
+         later: @escaping (Double, DispatchWorkItem) -> Void = { delay, item in
+             DispatchQueue.main.asyncAfter(deadline:.now()+delay,execute:item)
+         },
          makeLink: @escaping (String, UUID) -> GlowTransport = { LampLink(name: $0, identifier: $1) },
          publish: @escaping ([String: Any]) -> Void) {
         self.makeLink = makeLink
+        self.permitted = permitted
+        self.later = later
         self.publish = publish
         self.defaults = defaults
         super.init()
@@ -44,12 +57,18 @@ final class GlowCoordinator: NSObject, CBCentralManagerDelegate {
 
     private func report() {
         var info: [String: Any] = ["phase":phase, "active":active, "error":failure,
-            "session":session, "waiting":waiting, "name":link?.name ?? recent?.name ?? "",
-            "recent":recent != nil, "choices": choices.map { ["token":$0.token, "name":$0.name] }]
+            "session":session, "waiting":waiting, "name":"SYNC NINJA GLOW",
+            "automatic":auto, "retrying":retry != nil || autoInFlight,
+            "recent":recent != nil, "choices": choices.enumerated().map { index, choice in
+                let named = !["SYNC NINJA GLOW","P06C"].contains(choice.name.uppercased())
+                let suffix = named ? String(choice.name.suffix(4)) : String(index+1)
+                return ["token":choice.token, "name":suffix]
+            }]
         if let state, phase == "ready" {
             info["on"] = state.on
             info["music"] = state.music
             info["brightness"] = state.brightness
+            if let value = state.sensitivity { info["micGain"] = min(100,value+1) }
         }
         publish(info)
     }
@@ -58,6 +77,15 @@ final class GlowCoordinator: NSObject, CBCentralManagerDelegate {
         if op == "status" { report(); return }
         guard (data["session"] as? Int) == session else { return }
         switch op {
+        case "automatic":
+            guard let enabled = data["enabled"] as? Bool else { return }
+            defaults.set(enabled, forKey:key+".auto")
+            if enabled {
+                defaults.set(false, forKey:key+".paused")
+                report()
+                resume()
+            } else if autoInFlight || retry != nil { disconnect() }
+            else { report() }
         case "scan":
             guard link == nil, manager == nil else { return }
             scan()
@@ -67,7 +95,11 @@ final class GlowCoordinator: NSObject, CBCentralManagerDelegate {
                 guard let choice = choices.first(where: { $0.token == token }) else { return }
                 select(choice)
             } else if let recent { select(recent) }
-        case "disconnect": disconnect()
+        case "disconnect":
+            // Releasing to the phone or the standalone app must survive a
+            // sleep/wake, controller reload or app restart.
+            defaults.set(true, forKey:key+".paused")
+            disconnect()
         case "start", "frame":
             guard let link, phase == "ready", let kind = data["kind"] as? String,
                   ["follow","solid","paint","music"].contains(kind),
@@ -75,11 +107,15 @@ final class GlowCoordinator: NSObject, CBCentralManagerDelegate {
                   (kind == "music") == (scene.mode == .music),
                   scene.mode != .off || kind == "follow" else { return }
             if op == "start" {
-                if active != kind { link.replace() }
+                if active != kind || kind == "music" { link.replace() }
                 active = kind
                 waiting = true
                 report()
             } else if active != kind { return }
+            else if kind == "music" && !waiting {
+                waiting = true
+                report()
+            }
             link.set(scene)
         case "freeze":
             guard phase == "ready", active == "follow" else { return }
@@ -98,6 +134,9 @@ final class GlowCoordinator: NSObject, CBCentralManagerDelegate {
     }
     func disconnect(_ message: String = "", notify: Bool = true) {
         session &+= 1
+        retry?.cancel()
+        retry = nil
+        autoInFlight = false
         closeScanner()
         link?.changed = nil
         link?.snapshot = nil
@@ -166,32 +205,69 @@ final class GlowCoordinator: NSObject, CBCentralManagerDelegate {
         report()
     }
 
-    private func select(_ choice: Choice) {
+    // An automatic connection may only use a previously selected device.
+    // There is no scan of alternatives and no saved output is ever resumed.
+    func resume() {
+        guard link == nil, manager == nil, retry == nil, choices.isEmpty,
+              auto, !paused, let recent, permitted() else { return }
+        attempts = 0
+        select(recent, automatic: true)
+    }
+    private func lost(_ why: String, reconnect: Bool) {
+        disconnect(why, notify: false)
+        if reconnect && auto && !paused, let choice = recent, permitted(), attempts < 4 {
+            let stamp = session
+            let work = DispatchWorkItem { [weak self] in
+                guard let self, stamp == self.session, self.link == nil, self.manager == nil,
+                      self.retry != nil, self.auto, !self.paused else { return }
+                self.retry = nil
+                guard self.permitted() else { self.report(); return }
+                self.select(choice, automatic: true)
+            }
+            retry = work
+            later([1.0,3.0,8.0,18.0][attempts],work)
+            attempts += 1
+        }
+        report()
+    }
+    private func select(_ choice: Choice, automatic: Bool = false) {
         disconnect(notify: false)
+        autoInFlight = automatic
+        if !automatic { attempts = 0 }
         let lamp = makeLink(choice.name, choice.identifier)
         link = lamp
-        lamp.snapshot = { [weak self] snapshot in self?.state = snapshot }
+        lamp.snapshot = { [weak self, weak lamp] snapshot in
+            guard let self, let lamp, self.link === lamp else { return }
+            self.state = snapshot
+        }
         lamp.changed = { [weak self, weak lamp] value in
             guard let self, let lamp, self.link === lamp else { return }
             switch value {
             case .ready:
                 self.phase = "ready"
+                self.autoInFlight = false
+                self.attempts = 0
+                self.defaults.set(false, forKey:self.key+".paused")
                 self.defaults.set(["uuid":choice.identifier.uuidString, "name":choice.name], forKey:self.key)
             case .connecting: self.phase = "connecting"
             case .idle: self.disconnect(); return
-            case .failure(let why): self.disconnect(why); return
+            case .failure(let why):
+                let recoverable = !["控制接口不匹配","找不到灯光服务","灯体未确认拾音模式，请重新连接","灯体未确认拾音增益，请重试",
+                    "请在系统设置的「隐私与安全性 → 蓝牙」允许访问"].contains(why)
+                self.lost(why, reconnect: recoverable && (self.phase == "ready" || self.autoInFlight))
+                return
             }
             self.report()
         }
-        lamp.delivered = { [weak self] target in
-            guard let self else { return }
+        lamp.delivered = { [weak self, weak lamp] target in
+            guard let self, let lamp, self.link === lamp else { return }
             let on = target.mode != .off
             let music = target.mode == .music
             let gain = on ? target.brightness : self.state?.brightness ?? 30
             let changed = self.waiting || self.state?.on != on || self.state?.music != music || self.state?.brightness != gain
             self.waiting = false
             self.state = LightState(on: on, rgb: target.pixels.first ?? self.state?.rgb ?? .honey,
-                                    brightness: gain, music: music)
+                                    brightness: gain, music: music, sensitivity:target.sensitivity ?? self.state?.sensitivity)
             if changed { self.report() }
         }
         lamp.connect()

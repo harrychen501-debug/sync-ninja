@@ -230,16 +230,39 @@
     </div>
   </div>
 </section>
+<template id="glowGiftTemplate">
+  <div id="glowGift">
+    <div class="glowProduct" aria-hidden="true"><i class="glowStem"></i><i class="glowBase"></i></div>
+    <div class="glowPitch">
+      <div class="glowBrand"><img src="logo.svg" alt="SYNC NINJA"> <strong>GLOW</strong></div>
+      <h1 data-t="激活你的 SYNC NINJA Pro|Unlock SYNC NINJA Pro"></h1>
+      <p data-t="输入随灯赠送的激活码，解锁自定义 Logo，无需另行付费。|Enter the code included with GLOW to add your own logos at no extra cost."></p>
+    </div>
+  </div>
+</template>
 <section id="glow" hidden>
+  <div id="glowHero">
+    <div class="glowProduct" aria-hidden="true"><i class="glowStem"></i><i class="glowBase"></i></div>
+    <div class="glowPitch">
+      <div class="glowBrand"><img src="logo.svg" alt="SYNC NINJA"> <strong>GLOW</strong></div>
+      <p data-t="360° 音乐律动落地灯。20 段灯光，跟随节拍与舞台主题。|360° music floor lamp. 20 zones move with your beat and stage themes."></p>
+      <span class="glowOffer"></span>
+      <button type="button" id="glowRedeem" class="link" hidden></button>
+    </div>
+  </div>
   <div id="glowDevice" class="row">
     <div class="glowDeviceIcon" aria-hidden="true">
-      <svg viewBox="0 0 28 28"><path d="M3 17V9a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 0-3 3v1"/><path d="M7 10v5m5-5v5m4-5v5m5-5v5"/></svg>
+      <svg viewBox="0 0 28 28"><path d="M8 7l12 12-6 5V4l6 5L8 21"/></svg>
     </div>
-    <div class="grow"><strong id="glowDeviceName">DayBetter</strong>
+    <div class="grow"><strong id="glowDeviceName">SYNC NINJA GLOW</strong>
       <div id="glowStatus" role="status"></div>
     </div>
     <button id="glowLink"></button>
   </div>
+  <p id="glowSetup" data-t="首次连接请给灯通电，断开手机和独立版 GLOW，再点「连接」选灯。|Power on GLOW and disconnect other controllers. Click Connect and select your light."></p>
+  <label id="glowReconnect" class="line"><span data-t="自动重连|Auto reconnect"></span>
+    <input id="glowAuto" type="checkbox" role="switch" checked>
+  </label>
   <div id="glowScan" hidden></div>
   <p id="glowError" role="alert" hidden></p>
   <button id="glowAnother" class="link" hidden data-t="查找其他灯带|Find another strip"></button>
@@ -256,10 +279,11 @@
     <p id="glowPattern"></p>
     <div id="glowMic" hidden>
       <svg viewBox="0 0 44 24" aria-hidden="true"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-8v6m5-10v14m5-16v18m5-14v10m5-7v4"/></svg>
-      <span data-t="使用灯带自带麦克风|Uses the strip’s built-in mic"></span>
+      <span data-t="使用灯体麦克风 · 无需 Mac 录音|Built-in mic · No Mac audio capture"></span>
     </div>
   </div>
   <label class="range"><span data-t="亮度|Brightness"></span><input type="range" min="1" max="100" id="glowGain"><output id="glowValue"></output></label>
+  <label id="glowMicControl" class="range" hidden><span data-t="拾音增益|Mic gain"></span><input type="range" min="1" max="100" id="glowMicGain"><output id="glowMicValue" for="glowMicGain"></output></label>
   <div id="glowFollow">
     <label class="line"><span data-t="光路|Pattern"></span><select id="glowDirection">
       <option value="theme" data-t="跟随主题|Match theme"></option>
@@ -269,6 +293,16 @@
       <option value="out" data-t="中心向两端|Center to edges"></option>
       <option value="burst" data-t="多点绽放|Multi bloom"></option>
     </select></label>
+    <label class="line"><span data-t="追光速度|Chase speed"></span><select id="glowRate">
+      <option value="0.5" data-t="每两拍 · ½×|2 beats · ½×"></option>
+      <option value="1" selected data-t="每拍 · 1×|Every beat · 1×"></option>
+      <option value="2" data-t="半拍 · 2×|Half beat · 2×"></option>
+      <option value="4" data-t="四分之一拍 · 4×|Quarter beat · 4×"></option>
+    </select></label>
+    <label class="line" id="glowPulseLine"><span data-t="灯带爆闪|Strip strobe"></span>
+      <small id="glowWarning" data-t="强频闪 · 光敏风险|Photosensitivity risk"></small>
+      <input id="glowFlash" type="checkbox" role="switch" aria-describedby="glowWarning">
+    </label>
     <label class="line"><span data-t="反转灯序|Reverse strip"></span><input type="checkbox" role="switch" id="glowReverse"></label>
   </div>
   <div id="glowSolid" class="row" hidden>

@@ -320,7 +320,7 @@ function scenePacket(d,lead,frame,ms){
     ...artDirection(d,artSet(artworkFor(d)))};
 }
 function frame(ms){
-  if(!started||ms-lastFrame<(lightingClock?0:10)||ms<=lastFrame)return;
+  if(!started||ms-lastFrame<(lightingClock||glowDesk.sync?0:10)||ms<=lastFrame)return;
   lastFrame=ms;
   const link=connected();
   if(live&&link){const now=performance.now();suspendDjay(now);recoverDjay(now);setDeck(chooseDeck(ms))}
@@ -551,6 +551,7 @@ function closeDrawer(){
   document.activeElement?.blur()
 }
 function showDrawer(panel){
+  $('#proActivation')?.removeAttribute('data-glow');
   if(panel!=='guide'&&!$('#drawer').hidden&&!$('#guide').hidden)endGuide();
   $('#drawer').classList.toggle('guiding',panel==='guide');
   if(panel==='search'&&!current().title){showDrawer('input');return}
@@ -689,7 +690,7 @@ window.receive=(kind,arg)=>{
   if(kind==='voice')receiveVoice(arg);
   if(kind==='player'&&!live&&!serato){local.time=arg.time;local.playing=arg.playing}
   if(kind==='error'){portError=arg;if(live)toast(t('OSC 监听中断，正在自动重试',arg))}
-  if(kind==='tick'&&performance.now()-lastFrame>=(lightingClock?0:21))frame(performance.now());
+  if(kind==='tick'&&performance.now()-lastFrame>=(lightingClock||glowDesk.sync?0:21))frame(performance.now());
   if(kind==='stageReady'){refreshArt();if(stage.open)reloadFonts()}
   if(kind==='stageState'){
     const opened=!stage.open&&arg.open;

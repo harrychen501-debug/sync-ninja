@@ -28,6 +28,10 @@ enum P06C {
     static let status = make(0x10,[0])
     static let music = make(0x12,[0xa0,0x05,0x02])
     static let solid = make(0x12,[0xc8])
+    // The hardware stores microphone sensitivity separately from brightness.
+    static func sensitivity(_ value: Int) -> Data {
+        make(0x17,[UInt8(min(99,max(0,value)))])
+    }
     // Each P06C color command addresses an explicit, nonempty set of zones.
     // Only generate addresses owned by this model, never arbitrary user input.
     static func color(_ rgb: LampColor, zones: [UInt8] = segments) -> Data? {
@@ -43,7 +47,8 @@ enum P06C {
         guard bytes.count == 107, bytes.prefix(3).elementsEqual([0xa1,0x10,0x69]),
               crc(data) == 0, bytes[3] <= 1, bytes[6] <= 100 else { return nil }
         return LightState(on:bytes[3] == 1, rgb:LampColor(bytes[11],bytes[12],bytes[13]),
-                          brightness:max(1,Int(bytes[6])), music:bytes[4] == 0xa0)
+                          brightness:max(1,Int(bytes[6])), music:bytes[4] == 0xa0 && bytes[5] == 5,
+                          sensitivity:bytes[8]<=100 ? Int(bytes[8]):nil)
     }
 }
 
@@ -52,7 +57,7 @@ struct LightState: Equatable, Codable {
     var rgb = LampColor.honey
     var brightness = 30
     var music = false
-
+    var sensitivity: Int? = nil
 }
 
 // The controller sends colors in physical address order. Bound the number of
@@ -62,12 +67,16 @@ struct GlowTarget: Equatable {
     let mode: Mode
     let brightness: Int
     let pixels: [LampColor]
+    let edge: Bool
+    let sensitivity: Int?
     static let off = GlowTarget(mode: .off, brightness: 1, pixels: [])
 
-    private init(mode: Mode, brightness: Int, pixels: [LampColor]) {
+    private init(mode: Mode, brightness: Int, pixels: [LampColor], edge: Bool = false, sensitivity: Int? = nil) {
         self.mode = mode
         self.brightness = brightness
         self.pixels = pixels
+        self.edge = edge
+        self.sensitivity = sensitivity
     }
     static func parse(_ message: [String: Any]) -> GlowTarget? {
         guard let raw = message["mode"] as? String, let mode = Mode(rawValue: raw) else { return nil }
@@ -75,7 +84,17 @@ struct GlowTarget: Equatable {
         guard let gain = message["gain"] as? NSNumber,
               CFGetTypeID(gain) != CFBooleanGetTypeID(),
               (1...100).contains(gain.intValue), gain.doubleValue == Double(gain.intValue) else { return nil }
-        if mode == .music { return GlowTarget(mode: .music, brightness: gain.intValue, pixels: []) }
+        if mode == .music {
+            var level: Int?
+            if let value = message["micGain"] {
+                guard let n = value as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(),
+                      (1...100).contains(n.intValue), n.doubleValue == Double(n.intValue) else { return nil }
+                // Two independently confirmed phone positions: 23% -> 22 and
+                // 76% -> 75. Convert the display scale only at this boundary.
+                level = n.intValue-1
+            }
+            return GlowTarget(mode: .music, brightness: gain.intValue, pixels: [], sensitivity: level)
+        }
         guard let values = message["pixels"] as? [String], values.count == P06C.segments.count,
               Set(values).count <= (message["kind"] as? String == "paint" ? P06C.segments.count : 4) else { return nil }
         var pixels = [LampColor]()
@@ -84,9 +103,15 @@ struct GlowTarget: Equatable {
                   let n = UInt32(hex.dropFirst(), radix: 16) else { return nil }
             pixels.append(LampColor(UInt8(n >> 16), UInt8((n >> 8) & 255), UInt8(n & 255)))
         }
-        return GlowTarget(mode: mode, brightness: gain.intValue, pixels: pixels)
+        let edge = message["kind"] as? String == "follow" && message["edge"] as? Bool == true
+            && pixels.allSatisfy { $0 == pixels[0] }
+        return GlowTarget(mode: mode, brightness: gain.intValue, pixels: pixels, edge: edge)
     }
 
+    func confirmed(by state: LightState) -> Bool {
+        mode == .music && state.on && state.music &&
+            (sensitivity == nil || sensitivity == state.sensitivity)
+    }
     func frames(after last: GlowTarget?, initiallyOn: Bool? = nil) -> [Data] {
         if mode == .off { return last?.mode == .off ? [] : [P06C.power(false)] }
         let powerUp = last?.mode == .off || (last == nil && initiallyOn != true)
@@ -95,10 +120,15 @@ struct GlowTarget: Equatable {
         if changed && mode == .zones { frames.append(P06C.solid) }
         if changed || last?.brightness != brightness {
             frames.append(P06C.brightness(brightness))
-            // DayBetter needs both sensitivity and effect parameters each time.
+            // The music preset needs its complete parameter block after brightness.
             if mode == .music { frames.append(P06C.music) }
         }
-        guard mode == .zones else { return frames }
+        if mode == .music {
+            if let sensitivity, changed || sensitivity != last?.sensitivity {
+                frames.append(P06C.sensitivity(sensitivity))
+            }
+            return frames
+        }
         var groups = [LampColor: [UInt8]]()
         for (i, rgb) in pixels.enumerated() where changed || last?.pixels[i] != rgb {
             groups[rgb, default: []].append(P06C.segments[i])
@@ -127,6 +157,19 @@ struct GlowOutbox {
 
     mutating func offer(_ state: GlowTarget) {
         if state.mode == .off && batch?.mode != .off { cancel() }
+        // A whole-strip hit or dark gap overwrites all 20 addresses in one
+        // command. It can replace an unsent tail, even during another write.
+        // Never interrupt power, mode, gain, a manual painting or an ACK.
+        if state.edge, let batch, batch.mode == .zones, batch.brightness == state.brightness,
+           packets.allSatisfy({ $0[1] == 4 }), let color = state.pixels.first,
+           let overwrite = P06C.color(color) {
+            target = nil
+            if batch != state {
+                self.batch = state
+                packets = [overwrite]
+            }
+            return
+        }
         target = state
     }
     mutating func freeze() {
@@ -134,9 +177,9 @@ struct GlowOutbox {
         // A mode switch or an explicit power-off may still preempt it.
         target = nil
     }
-    mutating func cancel() {
+    mutating func cancel(forget: Bool = false) {
         target = nil
-        if batch != nil { last = nil }
+        if batch != nil || forget { last = nil }
         batch = nil
         packets.removeAll()
     }

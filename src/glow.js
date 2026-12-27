@@ -2,7 +2,12 @@
 // Only the control window owns the radio. The monitor, second window and Mini
 // never create additional connections. Persistent settings cannot arm a strip.
 const glowDesk=(()=>{
-  const panel=$('#glow'), engine=new GlowEngine.Renderer();
+  const panel=$('#glow'), engine=new GlowEngine.Renderer(), grid=new GlowEngine.BeatGrid();
+  const timing={time:lightTime,beat:lightBeat,position:beatPosition};
+  const rate=$('#glowRate'), flash=$('#glowFlash'), mic=$('#glowMicGain');
+  let micGain=51,micEdit=false,burst=false,rateActive=false;
+  let soundBrightness=null;
+  const brightness=()=>kind==='music'&&soundBrightness!==null?soundBrightness:settings.gain;
   const status={session:0,phase:'idle',active:'',choices:[]};
   const pixels=Array.from({length:GlowEngine.count},(_,i)=>{
     const point=document.createElement('i');point.dataset.index=String(i);$('#glowStrip').appendChild(point);return point;
@@ -10,7 +15,7 @@ const glowDesk=(()=>{
   const chips=['#ff3226','#ff943c','#ffe7c5','#00e7ad','#3082ff','#cc42ff'];
   const directions=$('#glowDirection');
   const send=(op,options={})=>command('glow',{op,session:status.session,...options});
-  const defaults={direction:'theme',reverse:false,gain:45,color:'#ff3226'};
+  const defaults={direction:'theme',reverse:false,gain:45,rate:1,color:'#ff3226'};
   let settings={...defaults},kind='follow',last=-1e5,latest=null,signature='',sent='',hold=null;
   let idlePicture='',idleColors=null,holdRead=0;
   const undo=[],strip=$('#glowStrip');
@@ -20,7 +25,7 @@ const glowDesk=(()=>{
     '未取得蓝牙权限，请检查系统设置':'Allow Bluetooth in System Settings.',
     '蓝牙连接中断，请重试':'Connection interrupted. Try again.',
     '灯没有响应，请重试':'Strip did not respond. Try again.',
-    '请确认灯已通电，并退出手机上的 DayBetter':'Check power and disconnect other controllers.',
+    '请确认 GLOW 已通电，并断开其他控制端':'Check power and disconnect other controllers.',
     '请先打开 Mac 蓝牙':'Turn on Bluetooth on your Mac.',
     '请在系统设置的「隐私与安全性 → 蓝牙」允许访问':'Allow Bluetooth in System Settings → Privacy & Security.',
     '这台 Mac 不支持低功耗蓝牙':'This Mac does not support Bluetooth LE.',
@@ -30,7 +35,9 @@ const glowDesk=(()=>{
     '找不到灯光服务':'No compatible lighting service.',
     '控制接口不匹配':'Incompatible strip controls.',
     '无法接收灯的反馈':'Strip notifications unavailable.',
-    '读取失败，请重试':'Unable to read this P06C strip. Try again.',
+    '读取失败，请重试':'Unable to read SYNC NINJA GLOW. Try again.',
+    '灯体未确认拾音模式，请重新连接':'Sound mode was not confirmed. Reconnect the light.',
+    '灯体未确认拾音增益，请重试':'Mic gain was not confirmed. Try again.',
     '灯光指令发送失败':'The strip did not accept a command.'
   };
   function load(){
@@ -39,22 +46,51 @@ const glowDesk=(()=>{
       ink:Array.isArray(v.ink)&&v.ink.length===GlowEngine.count&&v.ink.every(s=>/^#[0-9a-f]{6}$/i.test(s))?
         v.ink.slice():pixels.map((_,i)=>chips[Math.min(5,Math.floor(i*.3))]),
       direction:Array.from(directions.options).some(x=>x.value===v.direction)?v.direction:'theme',
+      rate:[.5,1,2,4].includes(v.rate)?v.rate:1,
       gain:clamp(Math.round(Number(v.gain))||defaults.gain,1,100),reverse:v.reverse===true,
       color:/^#[0-9a-f]{6}$/i.test(v.color)?v.color:defaults.color
     };
     directions.value=settings.direction;$('#glowReverse').checked=settings.reverse;
     $('#glowColor').value=settings.color;$('#glowGain').value=settings.gain;
-    gainLabel();send('status');
+    rate.value=String(settings.rate);flash.checked=burst=false;
+    micLabel();gainLabel();send('status');
   }
   function gainLabel(){
-    assign($('#glowValue'),settings.gain+'%');
-    $('#glowGain').style.setProperty('--pct',((settings.gain-1)/99*100)+'%');
+    const value=brightness();
+    $('#glowGain').value=value;
+    assign($('#glowValue'),value+'%');
+    $('#glowGain').style.setProperty('--pct',((value-1)/99*100)+'%');
+  }
+  function micLabel(){
+    mic.value=micGain;
+    assign($('#glowMicValue'),status.phase==='ready'?micGain+'%':'—');
+    mic.style.setProperty('--pct',((micGain-1)/99*100)+'%');
+  }
+  function updateClock(){
+    // Mini can occlude the control window and suspend requestAnimationFrame.
+    const fast=status.phase==='ready'&&status.active==='follow';
+    if(fast!==rateActive){rateActive=fast;command('glowClock',{active:fast})}
   }
   function receive(message){
     if(!message||message.session<status.session)return;
-    if(status.session!==message.session||!message.active)sent='';
+    const newSession=status.session!==message.session;
+    if(newSession||!message.active)sent='';
+    if(newSession||message.phase!=='ready'){
+      micEdit=false;burst=flash.checked=false;engine.clear();grid.clear();
+      status.music=false;status.on=false;status.brightness=null;
+      soundBrightness=null;micGain=51;micLabel();
+    }
+    if(message.phase==='ready'&&!message.waiting&&Number.isInteger(message.brightness)&&
+       (!message.active||message.active!=='music'||soundBrightness===null)){
+      soundBrightness=clamp(message.brightness,1,100);
+      if(kind==='music')gainLabel();
+    }
+    if(Number.isInteger(message.micGain)&&!micEdit&&!message.waiting){
+      micGain=clamp(message.micGain,1,100);
+    }
     Object.assign(status,message);
-    localize();
+    if(!micEdit)micLabel();
+    updateClock();localize();
   }
   function localize(){
     const ready=status.phase==='ready',busy=['scanning','choose','connecting'].includes(status.phase);
@@ -63,12 +99,16 @@ const glowDesk=(()=>{
       choose:'选择灯带|Select a strip',connecting:'连接中…|Connecting…',
       ready:status.waiting?'正在应用…|Applying…':!status.on?'已连接 · 灯灭|Connected · Off':
         active==='follow'?'联动中|Following':status.music?'拾音中|Sound active':active==='solid'?'单色已开启|Solid active':active==='paint'?'逐点已开启|Paint active':'已连接|Connected'})[status.phase]||'未连接|Disconnected');
-    assign($('#glowStatus'),phase);
+    assign($('#glowStatus'),status.retrying&&!ready?t('自动重连中…','Reconnecting…'):phase);
     panel.dataset.phase=status.phase;
     $('#glowTab').classList.toggle('lit',!!active);
-    assign($('#glowLink'),ready?t('断开','Disconnect'):busy?t('取消','Cancel'):status.recent?t('重连','Reconnect'):t('连接','Connect'));
-    assign($('#glowDeviceName'),status.name||t('DayBetter 灯带','DayBetter P06C'));
-    $('#glowAnother').hidden=!status.recent||ready||busy;
+    assign($('#glowLink'),ready?t('断开','Disconnect'):busy||status.retrying?t('取消','Cancel'):status.recent?t('重连','Reconnect'):t('连接','Connect'));
+    assign($('#glowDeviceName'),ready||busy||status.recent?'SYNC NINJA GLOW':t('蓝牙连接','Bluetooth'));
+    $('#glowAnother').hidden=!status.recent||ready||busy||status.retrying;
+    $('#glowAuto').checked=status.automatic!==false;
+    $('#glowReconnect').hidden=busy&&!status.recent;
+    membership();
+    $('#glowHero').classList.toggle('paired',ready);
     const err=status.error;
     $('#glowError').hidden=!err;
     if(err)assign($('#glowError'),t(err,errors[err]||'Check the strip and try again.'));
@@ -78,15 +118,16 @@ const glowDesk=(()=>{
     for(const choice of status.choices||[]){
       const b=document.createElement('button'),a=document.createElement('span');
       a.textContent=t('连接','Connect')+' ›';
-      b.textContent=choice.name;b.appendChild(a);
+      b.textContent='SYNC NINJA GLOW'+(status.choices.length>1?' · '+choice.name.slice(-4):'');
+      b.appendChild(a);
       b.onclick=()=>send('connect',{choice:choice.token});list.append(b);
     }
     $('#glowRun').hidden=!ready;
-    $('#glowGo').disabled=!!(status.waiting||same&&kind!=='follow'&&status.on);
+    $('#glowGo').disabled=!!(status.waiting||same&&['paint','solid'].includes(kind)&&status.on);
     assign($('#glowGo'),kind==='follow'?(same?t('暂停联动','Pause sync'):t('开始联动','Start sync')):
       kind==='paint'?(same?t('逐点已开启','Paint active'):t('应用分段','Apply zones')):
       kind==='solid'?(same?t('单色已开启','Solid active'):t('应用单色','Apply color')):
-      (same?t('拾音中','Sound active'):t('开启拾音','Start sound mode')));
+      (status.waiting?t('正在确认…','Checking…'):same?t('重新开启拾音','Restart sound'):t('开启拾音','Start sound mode')));
     $('#glowOff').disabled=!!(ready&&!status.on&&!active&&!status.waiting);
     for(const button of $$('#glowModes button')){
       const on=kind===button.dataset.mode;
@@ -103,20 +144,24 @@ const glowDesk=(()=>{
         for(const name of ['role','tabindex','title','aria-label'])el.removeAttribute(name);
       }
     }
-    $('#glowMic').hidden=kind!=='music';
+    $('#glowMic').hidden=$('#glowMicControl').hidden=kind!=='music';
+    mic.disabled=!ready;
+    flash.disabled=prefs.fx===false||prefs.intensity===0;
+    if(flash.disabled)burst=flash.checked=false;
     for(const id of ['glowStrip','glowIndices','glowPattern'])$('#'+id).hidden=kind==='music';
-    assign($('#glowMonitorTag'),kind==='music'?'P06C':t('20 段预览','20 ZONES'));
+    assign($('#glowMonitorTag'),kind==='music'?'MIC':t('20 段预览','20 ZONES'));
     for(const [i,b] of $$('#glowChips button').entries()){
       b.classList.toggle('active',settings.color===chips[i]);
       label(b,t('颜色 ','Color ')+chips[i]);
     }
-    const hint=ready?(active?kind==='music'?t('拾音由灯带独立运行，断开后仍会继续。','Sound mode runs on the strip even after disconnection.'):
+    $('#glowSetup').hidden=ready||busy||!!status.recent;
+    $('#glowTip').hidden=!ready;
+    const hint=active?kind==='music'?t('拾音由灯带独立运行，断开后仍会继续。','Sound mode runs on the strip even after disconnection.'):
       t('断开连接会保留当前灯光。','The strip keeps its last state when disconnected.'):
-      t('连接不会改变灯光，选择模式后再启用。','The strip keeps its current state until you start.')):
-      t('使用蓝牙连接 P06C 灯带。请先断开独立版 GLOW 和手机上的连接。','Connect a P06C strip via Bluetooth. Disconnect the standalone app and phone first.');
+      t('连接不会改变灯光。点「开始联动」跟随舞台，点「拾音」启用灯体麦克风。','Connecting keeps the current light. Start sync to follow the stage, or select Sound for the built-in mic.');
     assign($('#glowTip'),hint);
     last=-1e5;signature='';
-    if(!panel.hidden)renderLast();
+    if(!panel.hidden)renderLast(false,true);
   }
   function standby(view){
     if(!view)return null;
@@ -146,6 +191,9 @@ const glowDesk=(()=>{
       note=t('选好颜色，点按或拖过上方的灯点。','Pick a color, then click or drag above.');
     }
     if(kind==='music')title=t('灯体拾音','Sound reactive');
+    const bpm=kind==='follow'&&!p.standby&&p.bpm>0?Math.round(p.bpm):0;
+    const badge=kind==='music'?'MIC':bpm?bpm+' BPM':t('20 段预览','20 ZONES');
+    assign($('#glowMonitorTag'),badge);
     assign($('#glowLabel'),title);$('#glowLabel').title=title;
     assign($('#glowPattern'),note);
     if(kind==='music')return;
@@ -162,20 +210,21 @@ const glowDesk=(()=>{
       el.dataset.hex=rgb;
     }
   }
-  function renderLast(start=false){
+  function renderLast(start=false,previewOnly=false){
     if(!latest)return;
     const {p,d,source}=latest;
     let result;
     if(kind==='follow'){
       const custom=customPalette&&artSet(customPalette)?.colors;
-      result=engine.render(p,d,{...settings,custom,source}, p.standby?standby(standbyDesk.glow):null);
+      result=engine.render(p,d,{...settings,custom,source,burst}, p.standby?standby(standbyDesk.glow):null);
     }else if(kind==='solid')result={mode:'zones',modes:[],pixels:Array(GlowEngine.count).fill(settings.color)};
     else if(kind==='paint')result={mode:'zones',modes:[],pixels:settings.ink};
     else result={mode:'music',modes:[]};
     if(!panel.hidden)paint(result,p);
-    if(stroke||status.phase!=='ready'||!start&&status.active!==kind)return;
-    const payload={kind,mode:result.mode,gain:settings.gain};
-    if(result.mode==='zones')payload.pixels=result.pixels;
+    if(previewOnly||stroke||micEdit||status.phase!=='ready'||!start&&status.active!==kind)return;
+    const payload={kind,mode:result.mode,gain:brightness()};
+    if(result.mode==='zones'){payload.pixels=result.pixels;if(result.edge)payload.edge=true}
+    if(kind==='music')payload.micGain=micGain;
     const key=JSON.stringify(payload);
     if(start||sent!==key){sent=key;send(start?'start':'frame',payload)}
   }
@@ -183,24 +232,77 @@ const glowDesk=(()=>{
     const source={slot:deck.i,artId:!d.privacy&&deck.cover?deck.artId:0,custom:!!custom};
     latest={p,d,source};
     if(panel.hidden&&!status.active)return;
-    if(kind==='follow')engine.pulse(p);
+    if(kind!=='follow'){
+      if(!signature&&kind!=='music')renderLast();
+      return;
+    }
+    if(!d.fx||!d.intensity){
+      if(burst)burst=flash.checked=false;
+      flash.disabled=true;
+    }else if(flash.disabled)flash.disabled=false;
+    engine.pulse(p);
     const transition=hold!==p.standby||p.blackout!==latestBlack||p.design||p.info||!!p.blend!==paired;
-    if(!transition&&p.stamp-last<50)return;
+    // Active motion uses the display tick. The BLE transport coalesces to its
+    // own measured response rate. Only a parked preview can idle at 20 Hz.
+    if(!transition&&!p.playing&&!p.scratch&&!p.blend&&p.stamp-last<50)return;
     last=p.stamp;hold=p.standby;latestBlack=p.blackout;paired=!!p.blend;
-    if(kind==='follow'||!signature)renderLast();
+    if(!p.standby&&!p.blackout){
+      const lead=grid.read(deck,p,p.stamp,timing);
+      const info={...p,stripBeat:lead,base:deck.base};
+      if(p.blend?.scenes){
+        const channels=allTracks();
+        info.blend={...p.blend,scenes:p.blend.scenes.map(s=>{
+          const q=channels[s.slot];
+          return {...s,base:q?.base,stripBeat:s.slot===deck.i?lead:
+              q?grid.read(q,s,p.stamp,timing):null};
+        })};
+      }
+      latest.p=info;
+    }else grid.clear();
+    renderLast();
   }
   let latestBlack=false,paired=false;
-  $('#glowLink').onclick=()=>send(['idle','error'].includes(status.phase)?status.recent?'connect':'scan':'disconnect');
+  $('#glowLink').onclick=()=>send(!status.retrying&&['idle','error'].includes(status.phase)?status.recent?'connect':'scan':'disconnect');
   $('#glowAnother').onclick=()=>send('scan');
+  $('#glowAuto').onchange=e=>send('automatic',{enabled:e.target.checked});
+  // GLOW bundles reuse the signed edition’s existing activation flow.
+  // A Bluetooth name is never proof of purchase.
+  const activation=$('#proActivation');
+  function membership(){
+    $('#glowRedeem').hidden=!window.branding||!activation;
+    const paired=status.phase==='ready';
+    assign($('#glow .glowOffer'),paired?(activation?.hidden?t('Pro 已激活','Pro is active'):t('购灯赠送 SYNC NINJA Pro','Pro included with GLOW')):
+      t('硬件另购 · 随灯赠送 Pro 激活码','Sold separately · Pro code included'));
+    assign($('#glowRedeem'),activation?.hidden?t('管理 Pro','Manage Pro'):t('兑换 Pro','Redeem Pro'));
+  }
+  if(activation){
+    activation.prepend($('#glowGiftTemplate').content.cloneNode(true));
+    new MutationObserver(membership).observe(activation,{attributeFilter:['hidden']});
+  }
+  $('#glowRedeem').onclick=()=>{
+    if(!window.branding||!activation)return;
+    window.branding.open();
+    if(!activation.hidden){
+      activation.dataset.glow='gift';
+      $('#proCode')?.focus({preventScroll:true});
+    }
+  };
   $('#glowGo').onclick=()=>{
-    if(status.active==='follow'&&kind==='follow')send('freeze');
+    if(status.active==='follow'&&kind==='follow'){
+      burst=flash.checked=false;
+      send('freeze');
+    }
     else renderLast(true);
   };
-  $('#glowOff').onclick=()=>send('powerOff');
+  $('#glowOff').onclick=()=>{burst=flash.checked=false;send('powerOff')};
   for(const el of $$('#glowModes button'))el.onclick=()=>{
     if(el.dataset.mode===kind)return;
-    kind=el.dataset.mode;engine.clear();localize();
-    if(status.active)renderLast(true);
+    kind=el.dataset.mode;engine.clear();grid.clear();
+    burst=flash.checked=false;micEdit=false;
+    if(kind==='music'&&status.active&&status.active!=='music')soundBrightness=settings.gain;
+    gainLabel();localize();
+    // Selecting Sound is an explicit action. Connecting alone is passive.
+    if(status.active||kind==='music'&&status.phase==='ready')renderLast(true);
   };
   function commit(before){
     if(before.some((v,i)=>v!==settings.ink[i])){
@@ -241,8 +343,19 @@ const glowDesk=(()=>{
     if(!undo.length)return;
     settings.ink=undo.pop();save();localize();renderLast();
   };
-  $('#glowGain').oninput=e=>{settings.gain=+e.target.value;gainLabel();renderLast()};
-  $('#glowGain').onchange=save;
+  mic.oninput=e=>{micEdit=true;micGain=+e.target.value;micLabel()};
+  mic.onchange=()=>{
+    micEdit=false;
+    if(kind==='music'&&status.phase==='ready')renderLast(status.active!=='music');
+  };
+  rate.onchange=()=>{settings.rate=Number(rate.value);renderLast();save()};
+  flash.onchange=()=>{burst=flash.checked;engine.flash=null;engine.onset=null;renderLast()};
+  $('#glowGain').oninput=e=>{
+    if(kind==='music')soundBrightness=+e.target.value;
+    else settings.gain=+e.target.value;
+    gainLabel();if(kind!=='music')renderLast();
+  };
+  $('#glowGain').onchange=()=>{if(kind==='music')renderLast();save()};
   directions.onchange=()=>{settings.direction=directions.value;renderLast();save()};
   $('#glowReverse').onchange=e=>{settings.reverse=e.target.checked;renderLast();save()};
   $('#glowColor').oninput=e=>{settings.color=e.target.value;localize();renderLast()};
@@ -252,5 +365,5 @@ const glowDesk=(()=>{
     b.onclick=()=>{settings.color=$('#glowColor').value=color;localize();renderLast();save()};
     $('#glowChips').appendChild(b);
   }
-  return {frame,localize,load,receive};
+  return {frame,localize,load,receive,get sync(){return rateActive}};
 })();

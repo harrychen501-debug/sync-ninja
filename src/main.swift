@@ -16,8 +16,10 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     private var miniAfterExit=false
     private var tick: DispatchSourceTimer?
     private var lightingClock=false
+    private var glowClock=false
     private lazy var glow = GlowCoordinator { [weak self] state in self?.send("glowState", state) }
     @objc private func sleepGlow(_ notice: Notification) { glow.disconnect() }
+    @objc private func wakeGlow(_ notice: Notification) { if controlReady { glow.resume() } }
     private var controlReady = false
     private var controlPage = 0
     private var tickInFlight = false
@@ -72,6 +74,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         NSApp.appearance = NSAppearance(named: .darkAqua)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(sleepGlow(_:)),
             name: NSWorkspace.willSleepNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(wakeGlow(_:)),
+            name: NSWorkspace.didWakeNotification, object: nil)
         setupMenus()
         let frames = initialFrames()
         (window, view) = makeWindow(title: "SYNC NINJA · Control", frame: frames.0,
@@ -224,8 +228,9 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     // Match the output display while there is a live lighting transport.
     private func setLightingClock(_ active: Bool) {
         lightingClock=active
-        let hz=active ? max(60,(stage.screen ?? window.screen)?.maximumFramesPerSecond ?? 60) : 30
-        tick?.schedule(deadline:.now(),repeating:.nanoseconds(1_000_000_000/hz),leeway:.milliseconds(active ? 1:2))
+        let fast = active || glowClock
+        let hz=fast ? max(60,(stage.screen ?? window.screen)?.maximumFramesPerSecond ?? 60) : 30
+        tick?.schedule(deadline:.now(),repeating:.nanoseconds(1_000_000_000/hz),leeway:.milliseconds(fast ? 1:2))
     }
     @objc private func toggleMini() {
         guard controlReady,window.attachedSheet==nil,!miniAfterExit else{return}
@@ -340,7 +345,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         if window === stage { afterExit = nil; fullTransition = false; reportStage() }
     }
     func windowDidChangeScreen(_ notification: Notification) {
-        if lightingClock {setLightingClock(true)}
+        if lightingClock || glowClock {setLightingClock(lightingClock)}
         reportStage()
     }
     func applicationDidChangeScreenParameters(_ notification: Notification) {
@@ -367,7 +372,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     }
     private func detachController() {
         glow.disconnect(notify: false)
-        if lightingClock {setLightingClock(false)}
+        if lightingClock || glowClock { glowClock = false; setLightingClock(false) }
         controlReady = false
         controlPage &+= 1
         tickInFlight = false
@@ -446,6 +451,11 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         case "updateAction": updates.perform(d["action"] as? String ?? "")
         case "updateState": updates.refresh()
         case "playState": decksPlaying = d["playing"] as? Bool ?? false
+        case "glowClock":
+            if source === view {
+                glowClock = d["active"] as? Bool == true
+                setLightingClock(lightingClock)
+            }
         case "lightingClock":
             if source === view {setLightingClock(d["active"] as? Bool == true)}
         case "mini":toggleMini()
@@ -470,6 +480,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             controlReady = true
             if cmd == "restart" { djay.restart() } else {
                 djay.ready()
+                glow.resume()
                 send("startup", ["developer":developerName,"version":releaseVersion,"guide":!UserDefaults.standard.bool(forKey:"ConnectionGuideSeen"),
                                  "serato":UserDefaults.standard.bool(forKey:"UseSeratoRemote")])
             }

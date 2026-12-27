@@ -34,8 +34,9 @@
 #glowIndices span:last-child{grid-column:20}
 #glowPattern{font-size:12px;color:#c7c7cf;margin-top:12px}
 #glowFollow{display:grid;gap:var(--g-gap)}
-#glowTip,#glowError{font-size:12px;line-height:1.5;color:var(--dim)}
+#glowSetup,#glowTip,#glowError{font-size:12px;line-height:1.5;color:var(--dim)}
 #glowError{color:#ff9186}
+#glowSetup{margin:0}
 #glowChips{display:flex;gap:5px;justify-content:flex-end}
 #glowChips button,#glowColor{box-shadow:inset 0 0 0 1px #ffffff2a;border:2px solid #202023;outline:1px solid #ffffff20;border-radius:50%;width:clamp(22px,2.25vw,30px);height:auto;aspect-ratio:1;padding:0}
 #glowChips button.active{outline:1px solid white}
@@ -63,3 +64,124 @@
 #glowTools button{height:calc(var(--unit) - 4px);font-size:13px}
 #glowStrip.brushing i:before{pointer-events:none}
 #glow .glowMonitor:has(.brushing) #glowPattern{white-space:normal}
+
+/* The product illustration stays in the console. No synthetic audio meter. */
+#glowHero{
+  --sky:#ff6134;--mid:#ff174d;--foot:#8263ff;
+  display:flex;align-items:stretch;gap:0;min-height:132px;isolation:isolate;position:relative;
+  background:linear-gradient(122deg,#24181d 0,#151318 57%,#111115 100%);
+  box-shadow:inset 0 0 0 1px #ffffff16;border-radius:14px;overflow:hidden
+}
+.glowProduct{
+  position:relative;flex:0 0 31%;isolation:isolate;
+  background:linear-gradient(90deg,#09080b42,transparent 38%,#09080b29 60%,transparent 88%);
+}
+.glowProduct:before,.glowProduct:after{
+  content:'';position:absolute;pointer-events:none;z-index:-1
+}
+.glowProduct:before{
+  inset:0 -20% 0 0;
+  background:radial-gradient(ellipse 57% 51% at 40% 82%,#6c47fa94,transparent),
+             radial-gradient(ellipse 60% 63% at 40% 47%,#ff084497,transparent),
+             radial-gradient(ellipse 53% 39% at 40% 22%,#fc602b8a,transparent)
+}
+.glowProduct:after{
+  height:24%;bottom:0;left:0;right:-25%;
+  background:radial-gradient(ellipse 46% 70% at 39% 42%,#9662ff9c,transparent),
+             linear-gradient(90deg,#130e1c,transparent 91%);border-top:1px solid #140f2136
+}
+.glowStem,.glowBase{display:block;position:absolute;left:49%;transform:translateX(-50%)}
+.glowStem{
+  top:10%;bottom:15.5%;width:5.5px;border-radius:6px;z-index:2;
+  background:linear-gradient(180deg,#ffe7c1,var(--sky) 15%,var(--mid) 48%,#f44cff 68%,var(--foot));
+  box-shadow:0 0 2px white
+}
+.glowStem:before,.glowStem:after{content:'';position:absolute;border-radius:8px}
+.glowStem:before{inset:0 -6px;background:inherit;filter:blur(7px)}
+.glowStem:after{
+  inset:0 1px;box-shadow:0 0 4px 1px #fff7;
+  background:linear-gradient(#fff,#ffdbc6 24%,#ffbbd6 52%,#f7d8ff 73%,#bdd5ff);
+}
+.glowBase{
+  bottom:12.8%;height:7%;width:42%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 45%,#17151d 7%,#383342 24%,#211f28 60%,#121117 73%);
+  box-shadow:0 2.5px 0 #0c0c11,0 4px 4px #070410b3,inset 0 1px 1px #e1cfff8f;
+}
+.glowPitch{
+  display:flex;align-items:flex-start;justify-content:center;gap:5px;min-width:0;
+  padding:14px 11px 14px 2px;flex:1;z-index:2;
+  flex-direction:column;font-size:12px;line-height:1.42
+}
+.glowBrand{display:flex;align-items:center;gap:6px;min-height:21px}
+.glowBrand img{width:91px;height:auto;display:block}
+.glowBrand strong{color:#fff;font-weight:860;font-size:18px;font-style:italic;letter-spacing:-.04em;line-height:1}
+#glow .glowPitch p{font-size:12px;color:#eeeaf0;margin:1px 0;line-height:1.42}
+#glow .glowOffer{font-size:11.5px;color:#fbb3ae;line-height:1.34}
+#glow #glowRedeem{padding:0;height:auto;min-height:16px;color:#fff;font-size:12px;line-height:1.4;font-weight:600;gap:4px}
+#glowRedeem:after{content:"›";font-size:16px;line-height:12px;color:#ff625b}
+#glow #glowReconnect{min-height:24px;font-size:13px}
+#glowWarning{font-size:11px;color:#ffa79f;line-height:1.1}
+#glow .line{gap:6px}
+#glowPulseLine small{margin-right:auto}
+#glowPulseLine input{flex:none}
+#glowDeviceName{font-weight:700;font-size:14px;letter-spacing:-.22px}
+#glow #glowMic{min-height:69px;height:auto;margin:8px 0;text-align:center}
+#glow #glowStrip i{transition:none}
+#glow #glowRun{position:sticky;bottom:-10px;z-index:3;min-height:44px;background:linear-gradient(0deg,#19191b 80%,#19191bf2);padding:6px 0 9px;margin:-2px 0}
+#glowRun .primary{font-weight:620}
+#glow .glowDeviceIcon{width:32px;height:32px;border-radius:9px}
+#glow .glowDeviceIcon svg{width:22px;height:22px}
+#glow:has(.paired) .glowDeviceIcon{color:#a4eec8;background:#214134}
+#inspector #glow{--g-gap:clamp(7px,1.1vh,13px)}
+#glowHero.paired{min-height:100px}
+#glowHero.paired .glowPitch{padding-block:10px}
+#glowHero.paired .glowBrand{display:none}
+#glowHero.paired .glowPitch p{font-size:12px}
+@media(max-height:820px){
+  #glowHero.paired{min-height:76px}
+  #glowHero.paired .glowPitch p{display:none}
+  #glowHero.paired .glowProduct{flex-basis:24%}
+  #glowHero.paired .glowStem{width:4px}
+  #glowHero.paired .glowBase{width:34%}
+  #glowHero.paired .glowBrand{display:flex}
+  #glowHero.paired .glowBrand img{display:none}
+  #glowHero.paired .glowPitch{padding-block:8px;gap:3px}
+  #glowHero.paired .glowPitch .glowBrand strong{font-size:16px}
+  #glow .glowMonitor{padding:10px 12px}
+  #glow .glowMonitor #glowStrip{margin:10px 0 6px}
+  #glow .glowMonitor #glowPattern{margin-top:7px}
+  #glow #glowRun{bottom:-8px}
+  #inspector #glow{--g-gap:7px}
+}
+@media(max-width:1000px){
+  .glowBrand img{width:80px}
+  .glowBrand strong{font-size:16px}
+  #glowWarning{font-size:10.5px}
+  #glow #glowDeviceName{font-size:13px}
+  #glow .line select{font-size:13px}
+}
+
+/* The bundle uses the regular Pro form, with no second payment prompt. */
+#glowGift{display:none}
+#drawer #proActivation[data-glow] .offerGrid,
+#drawer #proActivation[data-glow] .dispatch{display:none}
+#drawer #proActivation[data-glow] #glowGift{
+  --sky:#ff703d;--mid:#ff1550;--foot:#735aff;
+  display:flex;isolation:isolate;position:relative;overflow:hidden;min-height:186px;
+  background:linear-gradient(120deg,#24181d,#141318 67%,#101014)
+}
+#glowGift .glowProduct{flex-basis:25%}
+#glowGift .glowBase{width:34%}
+#glowGift .glowPitch{padding:26px 48px 26px 0;gap:10px}
+#glowGift .glowBrand img{width:119px}
+#glowGift .glowBrand strong{font-size:22px}
+#drawer #glowGift h1{font-size:25px;margin:4px 0 0;line-height:1.2;letter-spacing:-.025em}
+#drawer #glowGift p{max-width:410px;font-size:14px;color:#d3d2dc;line-height:1.55;margin:0}
+#drawer #proActivation[data-glow] #proForm{margin:0}
+#drawer #proActivation[data-glow] #proForm label{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+}
+#drawer #proActivation[data-glow] .redeem{padding:23px 30px}
+#drawer #proDialog:has(>#proActivation[data-glow]:not([hidden])) #proNotice{
+  position:static;padding:0 30px 18px;background:#1e1e20
+}

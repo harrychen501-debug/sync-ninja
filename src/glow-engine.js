@@ -5,7 +5,6 @@
 const GlowEngine=(()=>{
   const count=20, tau=Math.PI*2, black=[0,0,0], white=[255,255,255];
   const sat=x=>Math.max(0,Math.min(1,+x||0)), wrap=x=>x-Math.floor(x);
-  const smooth=x=>{x=sat(x);return x*x*(3-2*x)};
   const wave=t=>.5+.5*Math.cos(t*tau);
   const rand=x=>wrap(Math.sin(x*12.9898+78.233)*43758.5453);
   const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -41,115 +40,157 @@ const GlowEngine=(()=>{
     const accent=color(set?.accent)||color(s.palette?.[2])||color(def[3]);
     return [radiant(main,145),radiant(other,105),radiant(accent,185)];
   }
-  // One motion vocabulary per background. A scene maps all addresses to
-  // four independently colored roles: air, tail, body and leading edge.
-  function scene(s,design,direction='theme'){
+  // Use the same deck time as the strobe analyzer. A source beat is the unit
+  // of distance, so a tempo edit changes the rate without multiplying pitch
+  // twice. A cue or a scratch can deliberately move the head backwards.
+  class BeatGrid {
+    constructor(){ this.history=new Map() }
+    clear(){ this.history.clear() }
+    read(deck, value, ms, helpers) {
+      const key=value.track, prev=this.history.get(deck.i);
+      const tempo=Number(deck.base||deck.bpm)||0;
+      const playing=!!value.playing, scratch=value.scratch>.015;
+      const time=playing&&!scratch?helpers.time(deck,ms):Number(deck.time)||0;
+      const point=scratch&&tempo?{kind:'tempo',beat:time*tempo/60}:helpers.beat(deck,ms,time);
+      const age=prev?ms-prev.stamp:0,step=prev?time-prev.time:0;
+      const wrapped=!!(prev&&deck.loop&&deck.lastWrap&&deck.lastWrap!==prev.wrap);
+      const jump=!prev||prev.key!==key||age<0||age>300||scratch||!playing||
+        (!wrapped&&(step<-.025||step>Math.max(.15,age*.003+.045)||prev.cue!==deck.cueAt));
+      let beat=helpers.position(deck,point,prev,step,age,jump,wrapped);
+      if(!playing&&!scratch&&prev&&prev.key===key&&Math.abs(step)<.0001)beat=prev.beat;
+      if(!Number.isFinite(beat))beat=null;
+      this.history.set(deck.i,{key,stamp:ms,time,kind:point?.kind,beat,wrap:deck.lastWrap,cue:deck.cueAt});
+      return beat;
+    }
+  }
+  function position(s){
+    if(Number.isFinite(s.stripBeat))return s.stripBeat;
+    if(s.bpm>0&&Number.isFinite(s.time))return s.time*(s.base||s.bpm)/60;
+    return (s.travel??s.time??0)*1.85;
+  }
+  // In motion a moving band and the dark space behind it require at most
+  // two acknowledged color writes. Every zone remains independently addressed.
+  // No matter how short the gap, darkness is an RGB value, never a power cycle.
+  function liveScene(s,design,direction,rate) {
+    const [main,second,accent]=palette(s);
+    const b=position(s), cycle=b*rate, head=wrap(cycle), tick=Math.floor(cycle);
+    const phase=wrap(b), quarter=Math.floor(4*b+1e-6);
+    const strength=sat((design.intensity??100)*.01);
+    const low=Math.max(sat(s.kick),sat(s.wrap),sat(s.cue))*strength;
+    const high=sat(s.attack)*strength, energy=sat(s.energy);
+    const impact=Math.max(low,high*.7), seed=(s.seed||0)%9829;
+    const dir=s.scratchDir<0&&s.scratch>.01?-1:1;
+    const inks=[main,accent,main,second];
+    const tone=inks[((tick%4)+4)%4];
+    let lit=high>.74?accent:low>.7?main:tone;
+    const width=.17+.075*energy+.15*impact;
+    const band=(x,h=head,w=width)=>wrap((h-x)*dir)<w;
+    const mirror=x=>Math.abs(2*x-1);
+    const spray=(x,h,n=3)=>Math.abs(Math.abs(wrap(x*n)-.5)-h*.5)<.104+impact*.07;
+    let mask;
+    switch(s.mode){
+      case 'static':
+        mask=(i,x)=>band(x)||low>.64&&band(x,wrap(head+.5),.14);break;
+      case 'ascii':{
+        const n=Math.floor(cycle*6);
+        mask=i=>rand((i+1)*31+seed+17*n)>.69-.24*high-.16*low||
+          (i+Math.abs(n))%10===0;break;
+      }
+      case 'mesh':{
+        const points=[0,1,2].map(j=>(j+.17+.66*rand(seed+17*tick+9*j))/3);
+        mask=(i,x)=>points.some(c=>Math.abs(ring(x,c)-head*.207)<.046+.027*high);break;
+      }
+      case 'warp':
+        mask=(i,x)=>band(1-mirror(x)**.72,head,width+.046);break;
+      case 'tunnel':
+        mask=(i,x)=>band(mirror(x),head,width+.07);break;
+      case 'psy':
+        mask=(i,x)=>band(wrap(2.35*mirror(x)+.05*Math.sin(i*.55)),head,.37+.20*impact);break;
+      case 'trance':
+        mask=(i,x)=>band(x,head,.18+.07*impact)||band(1-x,wrap(head+.18),.19+.08*high);break;
+      case 'bubble':
+        mask=(i,x)=>ring(x,head)<.095||ring(x,wrap(cycle*.5+.24))<.075+high*.048||
+          ring(x,wrap(cycle*1.5+.56))<.05;break;
+      case 'crush':{
+        const p=wrap(cycle);
+        const beat=Math.max((1-p)**5,.83*(1-wrap(p-.32))**6,low);
+        lit=beat>.5?accent:main;
+        mask=(i,x)=>mirror(x)<.11+beat*.89;break;
+      }
+      case 'peach':
+        lit=wrap(cycle*.5)<.5?accent:main;
+        mask=(i,x)=>Math.abs(mirror(x)-(.1+.72*wave(head+.5)))<.28+.10*impact;break;
+      case 'jelly':
+        mask=i=>((Math.floor(i/2)+Math.floor(cycle*4))%3+3)%3===0||
+          high>.65&&i%2===Math.abs(tick%2);break;
+      case 'vinyl':
+        mask=(i,x)=>band(x,head,width+.025)||band(x,wrap(head+.5),.065+.06*high);break;
+      case 'album':
+        lit=tick%2?second:main;
+        mask=(i,x)=>(tick%2?1-x:x)<.32+.57*(1-head)+.10*low;break;
+      case 'custom':
+        mask=(i,x)=>band(wrap(x*2),head,.3+.27*impact);break;
+      default:mask=()=>true;
+    }
+    switch(direction){
+      case 'up':mask=(i,x)=>band(x);break;
+      case 'down':mask=(i,x)=>band(1-x);break;
+      case 'in':mask=(i,x)=>band(1-mirror(x),head,width+.055);break;
+      case 'out':mask=(i,x)=>band(mirror(x),head,width+.055);break;
+      case 'burst':mask=(i,x)=>spray(x,head);break;
+    }
+    // A 150 BPM quarter-beat chase can line up exactly with a 50 ms
+    // command cadence. Keep the fast head and add a quieter moving marker
+    // that traverses the strip three times per bar. It shares the lit
+    // color, so the extra motion costs no additional Bluetooth writes.
+    if(rate>=2&&s.bpm*rate>=280){
+      const guide=wrap(b*.75-.14), fast=mask;
+      const lane=direction!=='theme'?direction:
+        ({warp:'in',tunnel:'out',psy:'out',trance:'in',crush:'out',peach:'out',mesh:'burst'}[s.mode]||'up');
+      const anchor=lane==='burst'?(i,x)=>spray(x,guide):
+        (i,x)=>band(lane==='in'?1-mirror(x):lane==='out'?mirror(x):lane==='down'?1-x:x,guide,.104);
+      mask=(i,x)=>fast(i,x)||anchor(i,x);
+    }
+    // Change accent at the beat, add live kicks and hats above the moving
+    // shape, and leave a clean, genuinely black rest before the next downbeat.
+    const meter=sat(s.level), down=phase<.13;
+    const emphasis=down||impact>.66||s.wrap>.35||s.cue>.55;
+    const rest=s.bpm>0&&phase>=.855&&strength>.36&&!s.scratch&&impact<.81;
+    const tint=emphasis?mix(lit,white,.12+.21*high):lit;
+    const peak=radiant(tint,255);
+    const rgb=gain(peak,emphasis?1:.68+.32*Math.round(Math.max(energy,meter,impact)*3)/3);
+    if(rest)return sample(()=>black);
+    const gated=direction==='theme'&&s.mode!=='vinyl'&&s.bpm>0&&!s.scratch;
+    const punch=gated&&(s.wrap>.72||s.cue>.86||low>.87&&phase<.155);
+    const hot=gated&&high>.78&&quarter%2!==0;
+    return sample((i,x)=>punch||mask(i,x)||hot&&(i+quarter)%3===0?rgb:black);
+  }
+  function scene(s,design,direction='theme',rate=1){
     const mode=s.mode||'static';
     if(mode==='black')return sample(()=>black);
-    const strength=design.fx===false?0:sat((design.intensity??100)*.01);
-    const run=strength>0;
-    const t=run?(s.travel??s.time??0):.64, f=run?(s.flight??t*4):2.1;
-    const flow=run?s.flow??t:.83, clock=run?s.clock??t:1;
-    const k=sat(s.kick)*strength,h=sat(s.attack)*strength,e=sat(s.energy)*strength;
-    const loop=sat(s.wrap)*strength, cue=sat(s.cue)*strength;
-    const hit=Math.max(k,loop,cue*.78);
-    const seed=(s.seed||0)%9829;
-    const bar=t*Math.max(.8,Math.min(3,(s.bpm||112)/60));
-    const beat=run&&s.bpm&&s.phase!=null?s.phase:wrap(bar);
+    const run=design.fx!==false&&(design.intensity??100)>0;
+    if(run&&(s.playing||s.scratch>.015)){
+      const active=liveScene(s,design,direction,rate);
+      if(design.intensity>=60||design.intensity==null)return active;
+      const dim=scene(s,{fx:false,intensity:0},direction);
+      return overlay(dim,active,sat(design.intensity/60));
+    }
     const [main,second,accent]=palette(s);
-    const spin=(a,b,r)=>mix(a,b,smooth(r));
-    const head=spin(accent,white,.08+.35*Math.max(hit,h));
-    const base=.55+.17*strength+.15*e+.36*hit;
-    let ink=[gain(second,.09+.08*e),gain(second,.56+.14*e),gain(main,base),head];
-    let role;
-    // A narrow head is never less than one lamp. Tail width follows bass.
-    const chase=(u,size=.055)=>u<size?3:u<size+.10+hit*.05?2:u<size+.27?1:0;
-    const halo=(d,w)=>d<w?3:d<w*1.85?2:d<w*3.2?1:0;
-    switch(mode){
-      case 'static': {
-        const head=wrap(t*.49+flow*.09);
-        role=(i,x)=>chase(wrap(head-x),.07+.09*hit); break;
-      }
-      case 'ascii': {
-        const tick=Math.floor(t*5+flow), phase=wrap(t*5+flow);
-        ink[3]=mix(accent,white,.18+h*.7);
-        role=i=>{
-          const v=rand(Math.floor((i+tick)/2)*71+seed+Math.floor(tick/9)*31);
-          return v>.87-.26*h&&i%2===tick%2?3:v>.64-hit*.32?2:v>.42&&phase<.73?1:0;
-        }; break;
-      }
-      case 'mesh': {
-        // Several expanding fronts with independent origins and lifetimes.
-        const p=flow*.79+t*.32;
-        const waves=[0,1,2].map(j=>{
-          const age=wrap(p+j/3);
-          return [rand(Math.floor(p+j/3)*17+j*13+seed),age*(.18+.17*e)];
-        });
-        role=(i,x)=>halo(Math.min(...waves.map(([o,r])=>Math.abs(Math.abs(x-o)-r))),.024+.017*h);break;
-      }
-      case 'warp': {
-        const pos=wrap(f*.114);
-        role=(i,x)=>chase(wrap(pos-(1-Math.pow(Math.abs(x*2-1),.72))),.11+.045*hit);break;
-      }
-      case 'tunnel': {
-        const pos=wrap(f*.137);
-        role=(i,x)=>chase(wrap(pos-Math.abs(x*2-1)),.118+.055*hit); break;
-      }
-      case 'psy': {
-        const m=wave(flow*.26);
-        ink=[gain(second,.17),spin(main,second,m),spin(second,accent,m),spin(accent,main,m)];
-        role=(i,x)=>Math.floor(4*wrap(2.44*Math.abs(2*x-1)+t*.52+.18*Math.sin(tau*(x-.5)*4)*Math.sin(flow)));
-        break;
-      }
-      case 'trance': {
-        const a=wave(t*.27),b=wave(flow*.21);
-        ink=[gain(second,.24),gain(spin(main,second,a),.56),spin(accent,main,b),spin(head,main,a)];
-        role=(i,x)=>Math.min(3,Math.floor(4*(.56*wave(x-t*.29)+.44*wave(1.5*x+flow*.34)))); break;
-      }
-      case 'bubble': {
-        const bubbles=[wrap(t*.28),wrap(.41+t*.43),wrap(.8+t*.64)];
-        ink[1]=spin(second,accent,.27);
-        role=(i,x)=>halo(Math.min(...bubbles.map(u=>ring(x,u))),.035+.025*hit); break;
-      }
-      case 'crush': {
-        const pulse=Math.max(Math.pow(1-beat,4),.74*Math.pow(1-wrap(beat-.28),6),hit);
-        ink=[gain(second,.17+pulse*.12),gain(second,.48+pulse*.21),gain(main,.62+pulse*.36),mix(main,white,.22+.6*pulse)];
-        role=(i,x)=>halo(Math.abs(x-.5),.035+.15*pulse); break;
-      }
-      case 'peach': {
-        const breath=.64+.25*wave(clock*.16)+.11*k;
-        ink=[second,spin(second,main,.62),main,spin(main,accent,.76)].map(c=>gain(mix(c,white,.20),breath));
-        role=(i,x)=>Math.min(3,Math.floor(wave(x*.56+flow*.13)*4)); break;
-      }
-      case 'jelly': {
-        const pos=Math.floor(wrap(bar*.5)*4);
-        ink[2]=spin(main,accent,beat*.72);
-        role=(i,x)=>(Math.floor(i/2)+pos+(i%2===0&&h>.5?1:0))%4;break;
-      }
-      case 'vinyl': {
-        // Same physical 200 degrees per track second as layer.js. Seeking,
-        // scratching backwards and loop returns reposition the needle.
-        const pos=wrap((run?(s.time||0):0)*200/360);
-        role=(i,x)=>chase(wrap((s.scratchDir<0?-1:1)*(pos-x)),.062+.035*hit);break;
-      }
-      case 'album':
-        ink=[gain(second,.47),gain(main,base*.84),gain(main,base),gain(accent,.79+h*.21)];
-        role=(i,x)=>x<.15?0:x<.33?1:x<.8?2:3;break;
-      case 'custom':
-        ink=[second,spin(second,main,.6),main,accent].map(c=>gain(c,.72+.12*wave(t*.15)+.14*hit));
-        role=(i,x)=>Math.min(3,Math.floor(x*4));break;
-      default:role=()=>2;
+    const t=run?(s.travel??s.time??0):0;
+    // Standby breathes without the beat grid or any high-contrast gates.
+    // At a paused deck the image stays still at its transport position.
+    const slow=s.track==='standby';
+    if(slow&&run){
+      const move={...s,playing:true,stripBeat:t*.35,bpm:0,seed:17};
+      const shapes=liveScene(move,{fx:true,intensity:100},direction,1);
+      return shapes.map((c,i)=>mix(gain(second,.18),light(c)?c:main,
+        (.25+.18*wave(i*.056-t*.18))+(light(c)?.42:0)));
     }
-    if(direction!=='theme'){
-      const lead=wrap(t*.48+flow*.1);
-      if(direction==='up'||direction==='down')
-        role=(i,x)=>chase(wrap(lead-(direction==='up'?x:1-x)),.063+hit*.05);
-      if(direction==='in'||direction==='out')
-        role=(i,x)=>chase(wrap(lead-(direction==='out'?Math.abs(2*x-1):1-Math.abs(2*x-1))),.115+.04*hit);
-      if(direction==='burst')
-        role=(i,x)=>halo(Math.abs(Math.abs(wrap(x*3)-.5)-lead*.5),.088+.04*h);
-    }
-    return sample((i,x)=>ink[role(i,x)]||ink[2]);
+    const anchor=run?wrap(position(s)):0;
+    return sample((i,x)=>{
+      const pos=wrap((direction==='down'?1-x:x)-anchor);
+      return pos<.18?gain(accent,.72):pos<.53?gain(main,.57):pos<.8?gain(second,.46):gain(second,.1);
+    });
   }
 
   // Two overlapping backgrounds can temporarily create up to 16 colors.
@@ -210,7 +251,7 @@ const GlowEngine=(()=>{
     }
     get cover(){return this.clock.cover}
     clear(){
-      this.clock.reset();this.last=0;this.flash=null;this.privacy=null;
+      this.clock.reset();this.last=0;this.flash=null;this.onset=null;this.privacy=null;
     }
     // Remember even a one-tick loop return between two BLE frames.
     pulse(p){
@@ -219,7 +260,21 @@ const GlowEngine=(()=>{
       const amount=Math.max(sat(hit?.flash),sat(hit?.treble),sat(hit?.snap),p.loopFlash?1:0);
       if(!amount)return;
       this.flash={stamp:p.stamp,tint:hit?.tint||p.loopFlash?.color,amount,
-        width:Math.max(62,Math.min(124,hit?.width||p.loopFlash?.ms||80)),track:p.track};
+        width:Math.max(42,Math.min(78,hit?.width||p.loopFlash?.ms||55)),track:p.track};
+    }
+    // Independent GLOW accents use the actual transient envelope. A sustained
+    // high level is not a stream of new hits. This also works without a BPM.
+    detectHit(s,p,ms){
+      const prev=this.onset?.track===s.track?this.onset:null;
+      const hat=sat(s.attack),kick=sat(s.kick),wrap=sat(s.wrap);
+      this.onset={track:s.track,hat,kick,wrap};
+      const low=kick>.71&&kick-(prev?.kick||0)>.24;
+      const high=hat>.68&&hat-(prev?.hat||0)>.24;
+      const loop=wrap>.6&&wrap-(prev?.wrap||0)>.24;
+      if(!(low||high||loop))return;
+      const ink=palette(s)[high&&!low?2:0];
+      this.flash={stamp:ms,tint:low&&high?'white':hex(radiant(ink,255)),amount:1,
+        width:high?44:54,track:p.track,local:true};
     }
     render(p,d,options={},still=null){
       const ms=p.stamp||0;
@@ -230,11 +285,12 @@ const GlowEngine=(()=>{
       }
       this.last=ms;
       const direct=options.direction||'theme';
+      const rate=[.5,1,2,4].includes(options.rate)?options.rate:1;
       const moving=d.fx!==false&&d.intensity>0;
       const source=options.source||{};
       const {track,playing,time,loop,clock,travel,flow,flight,bpm,phase,energy,level,kick,attack,
         scratch,scratchDir,wrap:turn,cue,fade}=p;
-      const lead=still?stillScene(still):view({track,slot:source.slot,artId:source.artId,playing,time,loop,
+      const lead=still?stillScene(still):view({track,slot:source.slot,artId:source.artId,playing,time,loop,stripBeat:p.stripBeat,base:p.base,
         clock,travel,flow,flight,bpm,phase,energy,level,kick,attack,scratch,scratchDir,wrap:turn,cue,fade,
         mode:d.back,seed:d.seed,artColors:d.artColors,palette:d.palette},d,options);
       const pair=(!still&&moving&&d.mixFX!=='off'&&p.blend?.scenes?.length===2)?p.blend.scenes:null;
@@ -248,7 +304,7 @@ const GlowEngine=(()=>{
       if(still||p.blackout)this.clock.reset();
       else this.clock.update(duo?.find(v=>v.slot===lead.slot)||lead,duo,p,d);
       if(p.blackout||modes.every(m=>m==='black')&&this.cover===0&&!duo){
-        this.flash=null;
+        this.flash=null;this.onset=null;
         return {mode:'off',pixels:sample(()=>'#000000'),modes};
       }
       let pixels;
@@ -257,28 +313,52 @@ const GlowEngine=(()=>{
       }else{
         const draw=layer=>{
           const s=layer.view;
-          const base=scene(s.custom?{...s,artColors:s.custom}:s,d,direct);
+          const base=scene(s.custom?{...s,artColors:s.custom}:s,d,direct,rate);
           // During a manual Album transition the layer weights already
           // express the amount. Never count that bridge a second time.
           if(this.cover<=0||!s.art)return base;
-          return overlay(base,scene({...s,mode:'album'},d,direct),layer.amount);
+          return overlay(base,scene({...s,mode:'album'},d,direct,rate),layer.amount);
         };
         const [a,b]=this.clock.layers;
         pixels=a.weight<=0?draw(b):b.weight<=0?draw(a):
           compose(draw(a),draw(b),this.clock.exclusion,b.weight,this.clock.strength);
       }
-      const effect=this.flash;
-      if(effect&&effect.track===p.track&&d.strobeEnabled&&moving&&!still&&ms-effect.stamp<=effect.width){
+      let edge=false;
+      const pulsing=!still&&moving&&(playing||duo?.some(v=>v.playing))&&p.mix!==0;
+      const src=duo?this.clock.dominant().view:lead;
+      const local=pulsing&&options.burst&&src?.playing&&src.mode!=='black'&&!src.scratch;
+      if(local&&!d.strobeEnabled)this.detectHit(src,p,ms);
+      else this.onset=null;
+      const effect=this.flash, elapsed=effect?ms-effect.stamp:Infinity;
+      const hasFlash=pulsing&&effect&&effect.track===p.track&&options.burst!==false&&elapsed>=0&&
+        (effect.local?local&&!d.strobeEnabled:d.strobeEnabled);
+      if(hasFlash&&elapsed<=effect.width){
         const dim=effect.tint==='black'||effect.tint==='contrast'&&['trance','peach'].includes(lead.mode);
         const high=dim?black:color(effect.tint)||white;
-        pixels=pixels.map(c=>mix(c,high,effect.amount));
-      }else this.flash=null;
+        const tint=effect.amount>=.5?high:gain(high,.42+effect.amount);
+        pixels=sample(()=>tint);edge=true;
+      }else if(hasFlash&&elapsed<=effect.width+42&&effect.amount>=.38){
+        pixels=sample(()=>black);edge=true;
+      }else{
+        this.flash=null;
+        if(local&&src.bpm>0){
+          const b=position(src), sub=src.attack>.68||src.wrap>.3||src.loop||Math.floor(b)%4===3?4:2;
+          const phase=wrap(b*sub), n=Math.floor(b*sub);
+          const [primary,,accent]=palette(src);
+          // Hold a hard dark interval between hits, including consecutive hats.
+          if(phase>=.55){ pixels=sample(()=>black);edge=true }
+          else if(n%sub===0||src.kick>.62||src.wrap>.3||src.attack>.68){
+            pixels=sample(()=>n%sub===0?white:radiant(n%2?accent:primary,255));edge=true;
+          }
+        }
+      }
       if(!still&&p.mix!=null&&p.mix<1)pixels=pixels.map(c=>gain(c,sat(p.mix)));
       const packed=pack(pixels);
       if(options.reverse)packed.reverse();
-      return {mode:'zones',pixels:packed,modes};
+      const uniform=packed.every(c=>c===packed[0]);
+      return {mode:'zones',pixels:packed,modes,edge:edge||uniform&&(pulsing||packed[0]==='#000000')};
     }
   }
-  return {Renderer,count,specs,scene,pack,compose};
+  return {Renderer,BeatGrid,count,specs,scene,pack,compose};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=GlowEngine;

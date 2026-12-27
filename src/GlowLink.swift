@@ -25,6 +25,9 @@ final class LampLink: NSObject, GlowTransport, CBCentralManagerDelegate, CBPerip
     private var reading = false
     private var readAccepted = false
     private var report: LightState?
+    private var fresh: LightState?
+    private var verification: GlowTarget?
+    private var attempts = 0
 
     let name: String
     let identifier: UUID
@@ -60,6 +63,7 @@ final class LampLink: NSObject, GlowTransport, CBCentralManagerDelegate, CBPerip
         central?.delegate = nil
         device = nil; write = nil; central = nil
         reading = false; readAccepted = false; report = nil
+        fresh = nil; verification = nil; attempts = 0
         outbox = GlowOutbox()
         phase = result
     }
@@ -70,23 +74,28 @@ final class LampLink: NSObject, GlowTransport, CBCentralManagerDelegate, CBPerip
         central = CBCentralManager(delegate: self, queue: .main)
         timeout = delay(50) { $0.reset(.failure("未取得蓝牙权限，请检查系统设置")) }
     }
-    // Only explicit device selection connects. A delayed render callback
-    // must never connect a lamp or take control after a disconnect.
+    // A delayed frame cannot connect a device or re-arm a disconnected link.
     func set(_ state: GlowTarget) {
-        guard phase == .ready, !reading else { return }
-        if state == outbox.last && outbox.batch == nil && !outbox.writing {
+        guard phase == .ready else { return }
+        if state.mode != .music { verification = nil; attempts = 0 }
+        if state == outbox.last && outbox.batch == nil && !outbox.writing && verification == nil && !reading {
             outbox.cancel()
             delivered?(state)
             return
         }
         outbox.offer(state)
-        if step == nil && !outbox.writing { pump() }
+        if step == nil && !outbox.writing && !reading { pump() }
     }
     func freeze() { outbox.freeze() }
-    func replace() { outbox.cancel() }
+    func replace() {
+        verification = nil
+        attempts = 0
+        outbox.cancel(forget: outbox.last?.mode == .music)
+    }
     private func pump() {
         step = nil
-        guard phase == .ready else { return }
+        guard phase == .ready, !reading else { return }
+        if verification != nil { readStatus(); return }
         let goal = outbox.target
         guard let packet = outbox.next(initiallyOn: report?.on) else {
             if let goal, !outbox.writing && goal == outbox.last { delivered?(goal) }
@@ -107,7 +116,7 @@ final class LampLink: NSObject, GlowTransport, CBCentralManagerDelegate, CBPerip
         case .poweredOn:
             guard phase == .connecting, device == nil else { return }
             timeout?.cancel()
-            timeout = delay(25) { $0.reset(.failure("请确认灯已通电，并退出手机上的 DayBetter")) }
+            timeout = delay(25) { $0.reset(.failure("请确认 GLOW 已通电，并断开其他控制端")) }
             if let lamp = manager.retrievePeripherals(withIdentifiers:[identifier]).first {
                 device = lamp
                 lamp.delegate = self
@@ -159,25 +168,57 @@ final class LampLink: NSObject, GlowTransport, CBCentralManagerDelegate, CBPerip
         guard lamp === device, c.uuid.uuidString == "F06C" else { return }
         guard error == nil, c.isNotifying else { reset(.failure("无法接收灯的反馈")); return }
         timeout?.cancel()
-        step = delay(0.3) { link in
-            guard let device = link.device, let tx = link.write else { return }
-            link.reading = true
-            link.timeout = link.delay(4) { $0.reset(.failure("读取失败，请重试")) }
-            device.writeValue(P06C.status, for: tx, type: .withResponse)
+        step = delay(0.3) { $0.readStatus() }
+    }
+    private func readStatus() {
+        guard let device, let write, device.state == .connected else {
+            reset(.failure("蓝牙连接中断，请重试")); return
         }
+        step = nil
+        reading = true
+        readAccepted = false
+        fresh = nil
+        timeout?.cancel()
+        timeout = delay(4) { $0.reset(.failure("读取失败，请重试")) }
+        device.writeValue(P06C.status, for: write, type: .withResponse)
     }
     private func finishReading() {
-        guard reading, readAccepted, let report else { return }
+        // Reading requires BOTH the ATT acknowledgement and a new 107-byte
+        // status, in either order. A cached response cannot verify sound.
+        guard reading, readAccepted, let value = fresh else { return }
         reading = false
+        fresh = nil
+        report = value
         timeout?.cancel()
-        snapshot?(report)
-        phase = .ready
-        step = delay(0.1) { $0.pump() }
+        if phase == .connecting {
+            step = delay(0.1) { $0.pump() }
+            snapshot?(value)
+            phase = .ready
+            return
+        }
+        if let goal = verification {
+            verification = nil
+            if goal.confirmed(by: value) {
+                attempts = 0
+                snapshot?(value)
+                if outbox.target == nil || outbox.target == goal { delivered?(goal) }
+            } else if attempts == 0 {
+                attempts = 1
+                let retry = outbox.target ?? goal
+                outbox.cancel(forget: true)
+                outbox.offer(retry)
+                step = delay(0.14) { $0.pump() }
+                return
+            } else {
+                reset(.failure(value.music ? "灯体未确认拾音增益，请重试":"灯体未确认拾音模式，请重新连接")); return
+            }
+        }
+        pump()
     }
     func peripheral(_ lamp: CBPeripheral, didUpdateValueFor c: CBCharacteristic, error: Error?) {
         guard lamp === device, c.uuid.uuidString == "F06C", reading, error == nil,
               let bytes = c.value, let state = P06C.decode(bytes) else { return }
-        report = state
+        fresh = state
         finishReading()
     }
     func peripheral(_ lamp: CBPeripheral, didWriteValueFor c: CBCharacteristic, error: Error?) {
@@ -187,11 +228,21 @@ final class LampLink: NSObject, GlowTransport, CBCentralManagerDelegate, CBPerip
         guard outbox.writing else { return }
         timeout?.cancel()
         let finished = outbox.acknowledged()
-        // Wait for ATT response rather than running ahead of the radio.
-        // Mode and power changes need settling time. Successive zone writes
-        // share the same response-driven clock, without a full-scene delay.
-        let pause: Double = (sentCode == 0x11 || sentCode == 0x12) ? 0.095 : 0.012
-        step = delay(pause) { $0.pump() }
+        // The strip only supports writes with response. Its acknowledgement
+        // clocks continuous zone writes directly. Configuration needs the
+        // longer command spacing of the verified standalone controller.
+        if let finished, finished.mode == .music {
+            verification = finished
+            step = delay(0.34) { $0.pump() }
+            return
+        }
+        let pause = sentCode == 0x04 ? 0.0 : 0.135
+        if pause == 0 {
+            step = nil
+            pump()
+        } else {
+            step = delay(pause) { $0.pump() }
+        }
         if let finished { delivered?(finished) }
     }
 }
