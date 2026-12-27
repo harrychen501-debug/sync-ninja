@@ -815,6 +815,26 @@
     drive(p,d,power,t,'ktv',leadLayer);
   }
 
+  let kinetic=null;
+  function composeKinetic(p,rows,cue,d,t,power){
+    const i=cue.index;
+    const sig=['kinetic',p.track,d.seed,d.style,d.back,d.sideArt,d.size,d.zhFont,d.enFont,
+      d.fontRev,d.clean,d.trackInfo,d.privacy,cue.waiting].join('|');
+    if(!kinetic||dirty||previousRows!==rows||previousIndex!==i||layoutKey!==sig){
+      cancelScroll();clearMotion();chooseFonts(d);
+      ktvRows=[];tokens=[];focus=moving=null;
+      const data=lineData(rows[i],true);
+      kinetic=NinjaKinetic.build({host,design:d,cue,data,points:cuts(data.text),
+        fonts:lyricFamilies(d,d.style),paint:paintText});
+      score=kinetic.stage;
+      entire=[...score.querySelectorAll('.vn-entire')];
+      previousRows=rows;previousIndex=i;layoutKey=sig;dirty=false;
+    }
+    timing(t,cue);
+    kinetic.sample(t,p,power);
+    previousTime=t;
+  }
+
   window.drawVerse = (p,rows,design) => {
     latest = [p,rows,design];
     const t = Number.isFinite(p.lyricTime) ? p.lyricTime : p.time;
@@ -824,13 +844,19 @@
       adaptive=null;
       if (previousRows) {
         cancelScroll(); clearMotion(); host.replaceChildren();
-        previousRows=score=focus=moving=null;
+        previousRows=score=focus=moving=kinetic=null;
         ktvRows=[]; tokens=[]; entire=[];
         previousIndex=-1; previousTime=-Infinity;
       }
       return;
     }
     const power = !design.fx ? 0 : clamp((design.intensity??100)*.01,0,1.6);
+    if(design.lyricFX==='kinetic'&&power>0){
+      updateColors(automaticInk(design,cue,null,p));
+      composeKinetic(p,rows,cue,design,t,power);
+      return;
+    }
+    kinetic=null;
     const motion = cue.singing ? power : 0;
     if(design.style==='ktv'){updateColors(automaticInk(design,cue,null,p));retro(rows,cue,t,design,p,motion);return}
     ktvRows=[];

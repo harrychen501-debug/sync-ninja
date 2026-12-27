@@ -5,8 +5,8 @@
 <key>CFBundleDisplayName</key><string>SYNC NINJA</string>
 <key>CFBundleName</key><string>SYNC NINJA</string>
 <key>CFBundleExecutable</key><string>SYNC NINJA</string>
-<key>CFBundleShortVersionString</key><string>1.6.0</string>
-<key>CFBundleVersion</key><string>161</string>
+<key>CFBundleShortVersionString</key><string>1.7.0</string>
+<key>CFBundleVersion</key><string>170</string>
 <key>SyncNinjaDeveloper</key><string>DJ LOOP CHOKE</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>SyncNinja.icns</string>
@@ -24,6 +24,7 @@
 <key>SUAutomaticallyUpdate</key><false/>
 <key>SUAllowsAutomaticUpdates</key><false/>
 <key>SUEnableSystemProfiling</key><false/>
+<key>NSBluetoothAlwaysUsageDescription</key><string>SYNC NINJA uses Bluetooth to connect to your GLOW light strip and sync its colors with the stage. 用于连接 GLOW 灯带，让灯光跟随舞台主题。</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
 </dict></plist>

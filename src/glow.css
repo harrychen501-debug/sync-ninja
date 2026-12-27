@@ -1,0 +1,65 @@
+:root:lang(en) nav.segment button{font-size:13px;padding:0 3px}
+#glowTab{letter-spacing:.035em;font-weight:650;position:relative}
+#glowTab.lit:after{content:"";position:absolute;top:4px;right:5px;width:5px;height:5px;background:#65f8b0;box-shadow:0 0 6px #54edab80;border-radius:50%}
+#glowTab.active.lit:after{background:#fff;box-shadow:none}
+#inspector #glow{--g-gap:clamp(8px,1.6vh,16px);gap:var(--g-gap);padding-bottom:12px}
+#glowDevice{gap:10px;min-height:40px}
+#glowDevice>.grow{min-width:0}
+#glowDeviceName,#glowStatus,#glowLabel,#glowPattern{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.glowDeviceIcon{width:39px;height:39px;flex:none;display:grid;place-items:center;background:linear-gradient(140deg,#494950,#2e2e33);border:1px solid #ffffff19;color:#ebebf0;border-radius:11px}
+.glowDeviceIcon svg{width:25px;height:25px}
+#glowStatus{font-size:12px;color:#b7b7bf;margin-top:4px}
+#glowStatus:before{content:"";display:inline-block;width:6px;height:6px;background:#7a7a83;border-radius:50%;margin:0 6px 2px 1px}
+#glow[data-phase=ready] #glowStatus:before{background:#58e990}
+#glow:is([data-phase=connecting],[data-phase=scanning],[data-phase=choose]) #glowStatus:before{background:#ffc464}
+#glow[data-phase=error] #glowStatus:before{background:#ff564c}
+#glowModes button{height:calc(var(--unit) - 3px);font-size:13px}
+#glowModes .active{background:#505054;border:1px solid #ffffff10}
+#glowScan{display:grid;gap:5px;max-height:153px;overflow:auto}
+#glowScan button{justify-content:space-between;width:100%;font-size:13px}
+#glowAnother{height:21px;align-self:flex-start}
+.glowMonitor{padding:13px 14px;position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#121214,#09090c 82%);border-radius:14px;border:1px solid #ffffff1f;box-shadow:inset 0 0 16px #0003}
+.glowCaption{justify-content:space-between;position:relative;z-index:1}
+#glowMonitorTag{padding:3px 6px;border-radius:5px;background:#ffffff12;color:#c0c0c8;font-size:10.5px;letter-spacing:.04em;font-weight:500;white-space:nowrap}
+#glowLabel{font-weight:620;font-size:15px;letter-spacing:-.01em}
+#glowStrip{height:clamp(19px,3.3vh,37px);margin:clamp(14px,3vh,30px) 0 10px;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;position:relative}
+#glowStrip i{position:relative;background:var(--gl,#18181a);border-radius:3px;box-shadow:inset 0 0 0 .75px #ffffff12}
+#glowStrip i:before{content:"";position:absolute;inset:-11px -4px;filter:blur(10px);opacity:.52;background:var(--gl);z-index:-1}
+#glowStrip i:after{content:"";position:absolute;inset:1.5px;border-radius:2px;background:linear-gradient(#ffffff28,#ffffff00);opacity:var(--shine,1)}
+#glowIndices{display:grid;grid-template-columns:repeat(20,1fr);font:10px ui-monospace,monospace;color:#aaaab4;font-variant-numeric:tabular-nums}
+#glowIndices span{justify-self:center}
+#glowIndices span:nth-child(2){grid-column:5}
+#glowIndices span:nth-child(3){grid-column:10}
+#glowIndices span:nth-child(4){grid-column:15}
+#glowIndices span:last-child{grid-column:20}
+#glowPattern{font-size:12px;color:#c7c7cf;margin-top:12px}
+#glowFollow{display:grid;gap:var(--g-gap)}
+#glowTip,#glowError{font-size:12px;line-height:1.5;color:var(--dim)}
+#glowError{color:#ff9186}
+#glowChips{display:flex;gap:5px;justify-content:flex-end}
+#glowChips button,#glowColor{box-shadow:inset 0 0 0 1px #ffffff2a;border:2px solid #202023;outline:1px solid #ffffff20;border-radius:50%;width:clamp(22px,2.25vw,30px);height:auto;aspect-ratio:1;padding:0}
+#glowChips button.active{outline:1px solid white}
+#glowColor{overflow:hidden;background:conic-gradient(red,orange,yellow,green,cyan,blue,violet,red)}
+#glowColor::-webkit-color-swatch-wrapper{padding:4px}
+#glowColor::-webkit-color-swatch{border:1px solid #fff;border-radius:50%}
+#glowMic{height:90px;display:grid;justify-items:center;align-content:center;gap:10px;color:#dfdfe2;font-size:12px}
+#glowMic svg{width:64px;height:36px;color:#ff524b;filter:drop-shadow(0 0 10px #ff302873)}
+#glowRun button{min-height:32px}
+#glowRun #glowOff{min-width:30%}
+@media(max-height:700px){
+  #inspector #glow{--g-gap:8px}
+  #glowStrip{margin:10px 0 7px;height:20px}
+  .glowMonitor{padding:10px 12px}
+  #glowPattern{margin-top:8px}
+}
+@media(max-width:1040px){nav button{font-size:13px}#glowDeviceName{font-size:14px}}
+
+#glowModes [data-mode=follow]{flex:1.45}
+#glowModes>button{padding-inline:2px}
+#glowStrip.brushing{touch-action:none;cursor:crosshair}
+#glowStrip.brushing i:hover,#glowStrip.brushing i:focus-visible{
+  outline:1.5px solid white;outline-offset:2px;
+}
+#glowTools button{height:calc(var(--unit) - 4px);font-size:13px}
+#glowStrip.brushing i:before{pointer-events:none}
+#glow .glowMonitor:has(.brushing) #glowPattern{white-space:normal}

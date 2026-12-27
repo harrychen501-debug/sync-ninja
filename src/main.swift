@@ -16,6 +16,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
     private var miniAfterExit=false
     private var tick: DispatchSourceTimer?
     private var lightingClock=false
+    private lazy var glow = GlowCoordinator { [weak self] state in self?.send("glowState", state) }
+    @objc private func sleepGlow(_ notice: Notification) { glow.disconnect() }
     private var controlReady = false
     private var controlPage = 0
     private var tickInFlight = false
@@ -68,6 +70,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         // Capture the initial one-shot track information during WebKit startup.
         djay.start()
         NSApp.appearance = NSAppearance(named: .darkAqua)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(sleepGlow(_:)),
+            name: NSWorkspace.willSleepNotification, object: nil)
         setupMenus()
         let frames = initialFrames()
         (window, view) = makeWindow(title: "SYNC NINJA · Control", frame: frames.0,
@@ -353,7 +357,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         return false
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !miniMode }
-    func applicationWillTerminate(_ note: Notification) { if miniMode {mini?.remember()}; tick?.cancel(); djay.stop(); seratoSource.stop() }
+    func applicationWillTerminate(_ note: Notification) { if miniMode {mini?.remember()}; glow.disconnect(notify: false); tick?.cancel(); djay.stop(); seratoSource.stop() }
 
     func webView(_ w: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -362,6 +366,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
         decisionHandler(action.request.url?.standardizedFileURL == target ? .allow : .cancel)
     }
     private func detachController() {
+        glow.disconnect(notify: false)
         if lightingClock {setLightingClock(false)}
         controlReady = false
         controlPage &+= 1
@@ -435,6 +440,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMess
             guard source === view else { return }
             branding.handle(d,window:window,zh:zh,answer:answer)
 #endif
+        case "glow":
+            if source === view { glow.handle(d) }
         case "about":showAbout()
         case "updateAction": updates.perform(d["action"] as? String ?? "")
         case "updateState": updates.refresh()

@@ -1,0 +1,43 @@
+/* Speaker-safe, full-opacity foreground. Trails are ornamental only. */
+#verse .vn-kinetic{
+  position:absolute;inset:0;overflow:hidden;isolation:isolate;
+  color:var(--vn-future);font-style:normal;text-align:left;
+}
+#verse .kn-camera{position:absolute;transform-origin:center center}
+#verse .kn-camera:before{
+  content:"";position:absolute;inset:-16%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--vn-inverse) 42%,transparent),transparent);
+}
+#verse .kn-piece{
+  position:absolute;left:0;top:0;width:max-content;height:max-content;transform-origin:center;
+  font-size:144px;line-height:1.105;letter-spacing:-.036em;
+  white-space:pre;font-kerning:normal;text-rendering:geometricPrecision;
+  isolation:isolate;
+}
+#verse .kn-piece.kn-upright{writing-mode:vertical-rl;text-orientation:upright}
+#verse .kn-piece .vn-glyphs{z-index:2}
+#verse .kn-piece .vn-word,#verse .kn-char{display:inline-block;transform-origin:50% 75%}
+#verse .kn-trail:before,#verse .kn-trail:after{
+  position:absolute;content:attr(data-copy);inset:0;white-space:pre;z-index:-1;color:transparent;
+  -webkit-text-stroke:.012em var(--vn-now);opacity:calc(var(--kn-trace)*.5);
+  transform:translate(var(--kn-slide),.058em);
+}
+#verse .kn-trail:after{transform:translate(calc(-1 * var(--kn-slide)), -.058em);opacity:calc(var(--kn-trace)*.38)}
+#verse .kn-bar{
+  position:absolute;z-index:-1;bottom:-.056em;width:100%;height:.038em;
+  background:var(--vn-alt);box-shadow:0 0 .03em var(--vn-inverse);
+  transform-origin:var(--kn-offset) center;transform:scaleX(var(--kn-mark));
+}
+#verse .vn-kinetic[data-layout=stamp] .kn-bar {height:.048em;bottom:-.065em}
+#verse .vn-kinetic[data-layout=poster] .kn-bar {height:.046em}
+#verse .kn-classic :is(.vn-word,.vn-glyphs) {
+  -webkit-text-stroke:.045em #11131a;
+  text-shadow:0 .025em .018em #080b14,0 0 .06em #000c;
+}
+
+#verse .vn-kinetic[data-layout=ticker] .kn-trail::before {transform:translate(var(--kn-scroll),-.76em);opacity:.44}
+#verse .vn-kinetic[data-layout=ticker] .kn-trail::after  {transform:translate(calc(-1 * var(--kn-scroll)),.76em);opacity:.44}
+#verse .vn-kinetic[data-layout=bloom] .kn-piece::before{
+  content:attr(data-copy);position:absolute;inset:0;z-index:-1;color:transparent;
+  transform:scale(var(--kn-zoom));-webkit-text-stroke:.009em var(--vn-now);opacity:.40
+}

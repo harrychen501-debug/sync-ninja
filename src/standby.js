@@ -138,6 +138,7 @@ const standbyDesk=(()=>{
     return true;
   }
   return {load,localize,inspector,toggle,begin,send,changed,note,get holding(){return holding},get manual(){return manual},
+    get glow(){return holding&&frozen?{scene:frozen,age:Date.now()-startedAt,light:prefs.stillLight}:null},
     get prompt(){return showPrompt},resend(){dirty=true;sentStill=null;logoDesk.invalidate()},
     updatePreview(){if(!holding&&prefs.stillMode==='album')localize()}};
 })();

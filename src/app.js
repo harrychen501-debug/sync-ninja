@@ -299,7 +299,7 @@ function stageCues(d){
 }
 function styleState(d,set=visibleSet(d),mixFX=prefs.mixFX,lyricFX=lyricEffectFor(d)){
   const style=lyricStyleFor(d),art=artDirection(d,set);
-  const {branding,...appearance}=prefs;
+  const {branding,glow,...appearance}=prefs;
   return {...appearance,...displayInk(d,set,style),style,mixFX,lyricFX,back:stageMode(liveTheme),
     coverTones:true,trackInfo:showTrack(),mixCovers:prefs.mixCovers&&!prefs.privacy,
     lyricPalette:prefs.colorMode==='auto'?artSet(artworkFor(d))?.spectrum:null,
@@ -312,10 +312,10 @@ function sceneTrack(d){
   return d.i+'/'+hash(JSON.stringify([d.title,d.artist,d.entryID??null]));
 }
 function scenePacket(d,lead,frame,ms){
-  const {clock,travel,flow,flight,bpm,energy,level,kick,attack,scratch,scratchDir,wrap,cue,fade}=
+  const {clock,travel,flow,flight,bpm,phase,energy,level,kick,attack,scratch,scratchDir,wrap,cue,fade}=
     d===lead?frame:signalFor(d,ms);
   return {slot:d.i,track:sceneTrack(d),artId:d.cover&&!prefs.privacy?d.artId:0,mode:stageMode(themeFor(d)),
-    time:d.time,playing:d.playing,loop:d.loop,clock,travel,flow,flight,bpm,energy,level,kick,
+    time:d.time,playing:d.playing,loop:d.loop,clock,travel,flow,flight,bpm,phase,energy,level,kick,
     attack,scratch,scratchDir,wrap,cue,fade,filter:live?d.filter||0:0,
     ...artDirection(d,artSet(artworkFor(d)))};
 }
@@ -397,6 +397,7 @@ function frame(ms){
   const mixFX=mixEffectFor(p.blend,channels,ms);
   const design=styleState(d,set,mixFX,lyricFX),sig=JSON.stringify(design);
   if(sig!==lastDesign){lastDesign=sig;p.design=design}
+  glowDesk.frame(p,design,d);
   if(ms-lastStats>65||link!==lastOnline||p.info||p.design||p.rows){status(d,p,ms,link,mixFX,lyricFX);lastStats=ms}
   if(standbyDesk.send(p)){lastOnline=link;lastVisible=p.blackout;return}
   logoDesk.frame(p);
@@ -661,6 +662,7 @@ $('#updateButton').onclick=e=>{
 $('#appInfo').onclick=()=>command('about');
 $('#mini').onclick=()=>command('mini');
 window.receive=(kind,arg)=>{
+  if(kind==='glowState'){glowDesk.receive(arg);return}
   if(kind==='updateStatus'){updateInfo=arg;renderUpdate();return}
   if(kind==='updatePanel'){
     showDrawer('settings');
@@ -746,7 +748,7 @@ async function start(){
     // The previous default always inserted two album covers. Start the new
     // mixer in Crossfade for that default. Other chosen effects stay selected.
     if(prefs.mixFX==='subtract')prefs.mixFX='exclusion';
-    if(!['auto','random','off',...textEffects].includes(prefs.lyricFX))prefs.lyricFX='auto';
+    if(!['auto','random','off','kinetic',...textEffects].includes(prefs.lyricFX))prefs.lyricFX='auto';
     prefs.mixCovers=obj.mixCovers===true;
     if((obj.mixVersion!==2&&prefs.mixFX==='intrusion')||
        !Array.from($('#mixFX').options).some(o=>o.value===prefs.mixFX))prefs.mixFX='fade';
@@ -766,6 +768,7 @@ async function start(){
   setCustomImage(await request('cache',{key:'studio-image'})||'');
   if(!custom&&prefs.back==='custom')prefs.back='static';
   await standbyDesk.load();
+  glowDesk.load();
   localized();reloadFonts();started=true;command('ready');requestAnimationFrame(raf)
 }
 start();

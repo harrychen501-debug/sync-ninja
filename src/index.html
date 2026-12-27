@@ -2,7 +2,7 @@
 <html lang="zh-Hans"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' file:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:">
-<title>SYNC NINJA</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="deckbar.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="standby.css">
+<title>SYNC NINJA</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="deckbar.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="standby.css"><link rel="stylesheet" href="glow.css">
 </head><body>
 <header>
 <div class="credits">
@@ -66,7 +66,7 @@
 </div>
 </section>
 <aside>
-<nav class="segment"><button id="typeTab" class="active" data-t="字体|Type"></button><button id="motionTab" data-t="动效|Motion"></button><button id="stageTab" data-t="画面|Display"></button></nav>
+<nav class="segment"><button id="typeTab" class="active" data-t="字体|Type"></button><button id="motionTab" data-t="动效|Motion"></button><button id="stageTab" data-t="画面|Display"></button><button id="glowTab">GLOW</button></nav>
 <div id="inspector">
 <section id="type">
 <h2 class="row"><span data-t="歌词样式|Lyric style"></span><span class="grow"></span><span id="currentStyle" hidden></span></h2>
@@ -137,12 +137,14 @@
 <select id="lyricFX">
   <option value="auto" data-t="跟随曲风|By genre"></option>
   <option value="random" data-t="每首随机|Shuffle per track"></option>
+  <option value="kinetic" data-t="动态编排 · JIZURA|JIZURA · Kinetic"></option>
   <option value="slice" data-t="信号撕裂|Signal tear"></option>
   <option value="rgb" data-t="色差故障|RGB split"></option>
   <option value="echo" data-t="多重残影|Echo trails"></option>
   <option value="bounce" data-t="节拍弹跳|Beat bounce"></option>
   <option value="off" data-t="关闭|Off"></option>
 </select></label>
+<div class="note" id="kineticNote" hidden data-t="按歌词节奏重排版式，沿用你的字体和颜色。|Recomposes each line using your fonts and colors."></div>
 <label class="line" id="mixRow"><strong data-t="混音特效|Mix FX"></strong>
 <select id="mixFX">
   <option value="genre" data-t="跟随曲风|By genre"></option>
@@ -227,6 +229,60 @@
       <label class="range"><span data-t="Logo 大小|Logo size"></span><input type="range" id="stillSize" min="10" max="72"><output id="stillSizeValue"></output></label>
     </div>
   </div>
+</section>
+<section id="glow" hidden>
+  <div id="glowDevice" class="row">
+    <div class="glowDeviceIcon" aria-hidden="true">
+      <svg viewBox="0 0 28 28"><path d="M3 17V9a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 0-3 3v1"/><path d="M7 10v5m5-5v5m4-5v5m5-5v5"/></svg>
+    </div>
+    <div class="grow"><strong id="glowDeviceName">DayBetter</strong>
+      <div id="glowStatus" role="status"></div>
+    </div>
+    <button id="glowLink"></button>
+  </div>
+  <div id="glowScan" hidden></div>
+  <p id="glowError" role="alert" hidden></p>
+  <button id="glowAnother" class="link" hidden data-t="查找其他灯带|Find another strip"></button>
+  <div class="segment" id="glowModes" role="group" data-tip="灯光模式|Lighting mode">
+    <button data-mode="follow" data-t="主题联动|Follow"></button>
+    <button data-mode="solid" data-t="单色|Solid"></button>
+    <button data-mode="paint" data-t="逐点|Paint"></button>
+    <button data-mode="music" data-t="拾音|Sound"></button>
+  </div>
+  <div class="glowMonitor">
+    <div class="row glowCaption"><span id="glowLabel"></span><span id="glowMonitorTag"></span></div>
+    <div id="glowStrip" role="group" data-tip="灯带分段|Strip zones"></div>
+    <div id="glowIndices" aria-hidden="true"><span>01</span><span>05</span><span>10</span><span>15</span><span>20</span></div>
+    <p id="glowPattern"></p>
+    <div id="glowMic" hidden>
+      <svg viewBox="0 0 44 24" aria-hidden="true"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-8v6m5-10v14m5-16v18m5-14v10m5-7v4"/></svg>
+      <span data-t="使用灯带自带麦克风|Uses the strip’s built-in mic"></span>
+    </div>
+  </div>
+  <label class="range"><span data-t="亮度|Brightness"></span><input type="range" min="1" max="100" id="glowGain"><output id="glowValue"></output></label>
+  <div id="glowFollow">
+    <label class="line"><span data-t="光路|Pattern"></span><select id="glowDirection">
+      <option value="theme" data-t="跟随主题|Match theme"></option>
+      <option value="up" data-t="向上追光|Upward chase"></option>
+      <option value="down" data-t="向下追光|Downward chase"></option>
+      <option value="in" data-t="两端向中心|Edges to center"></option>
+      <option value="out" data-t="中心向两端|Center to edges"></option>
+      <option value="burst" data-t="多点绽放|Multi bloom"></option>
+    </select></label>
+    <label class="line"><span data-t="反转灯序|Reverse strip"></span><input type="checkbox" role="switch" id="glowReverse"></label>
+  </div>
+  <div id="glowSolid" class="row" hidden>
+    <span data-t="颜色|Color"></span><div id="glowChips" class="grow"></div><input type="color" id="glowColor" data-tip="自选颜色|Custom color">
+  </div>
+  <div id="glowTools" class="row" hidden>
+    <button class="grow" id="glowFill" data-t="全部填充|Fill all"></button>
+    <button id="glowUndo" data-t="撤销|Undo"></button>
+  </div>
+  <div id="glowRun" class="row" hidden>
+    <button id="glowGo" class="grow primary"></button>
+    <button id="glowOff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9m5-6a8.5 8.5 0 1 1-10 0"/></svg><span data-t="关灯|Off"></span></button>
+  </div>
+  <p id="glowTip"></p>
 </section>
 </div>
 </aside>
@@ -333,5 +389,6 @@
 <script src="cue.js"></script><script src="live.js"></script><script src="themes.js"></script><script src="ui.js"></script><script src="palette.js"></script>
 <script src="deckmix.js"></script><script src="motion.js"></script><script src="strobe.js"></script><script src="deckbar.js"></script><script src="serato.js"></script><script src="guide.js"></script><script src="mini.js"></script><script src="logos.js"></script><script src="standby.js"></script>
 <!-- stage-extensions -->
+<script src="timeline.js"></script><script src="glow-engine.js"></script><script src="glow.js"></script>
 <script src="app.js"></script>
 </body></html>
